@@ -241,6 +241,7 @@ const ALLOWED_TRANSITIONS: Record<number, number[]> = {
   11: [2, 3, 4, 5, 6, 8],
   12: [],
   13: [],
+  16: [2, 3, 4, 5, 6, 8, 10, 11],
 };
 
 const getStageConfig = (statusNum: number) => {
