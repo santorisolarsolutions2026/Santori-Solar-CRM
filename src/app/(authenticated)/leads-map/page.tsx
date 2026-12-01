@@ -434,12 +434,37 @@ export default function LeadsMapPage() {
     user?.role === 'admin' ||
     user?.role === 'director' ||
     user?.role === 'sales_head' ||
-    (user?.role === 'manager' && (user?.department?.name === 'Sales' || !user?.department?.name)) ||
+    user?.role === 'manager' ||
+    user?.role === 'tl' ||
+    user?.role === 'consultant' ||
+    user?.role === 'psa' ||
+    user?.role === 'operations' ||
+    user?.role === 'operations_head' ||
+    user?.department?.name === 'Sales' ||
+    user?.department?.name === 'Operations' ||
     user?.department?.name === 'IT' ||
     hasPermission('admin:access') ||
     hasPermission('admin:analytics_view') ||
     hasPermission('sales:lead_assign') ||
-    hasPermission('reports:view');
+    hasPermission('reports:view') ||
+    hasPermission('leads:view');
+
+  const isOpsOnly =
+    (user?.role === 'operations' || user?.role === 'operations_head' || user?.department?.name === 'Operations') &&
+    user?.role !== 'admin' &&
+    user?.role !== 'director' &&
+    !hasPermission('admin:access') &&
+    !hasPermission('leads:view') &&
+    !hasPermission('sales:lead_assign');
+
+  const canAssignFromMap =
+    user?.role === 'admin' ||
+    user?.role === 'director' ||
+    user?.role === 'sales_head' ||
+    (user?.role === 'manager' && (user?.department?.name === 'Sales' || !user?.department?.name)) ||
+    user?.department?.name === 'IT' ||
+    hasPermission('admin:access') ||
+    hasPermission('sales:lead_assign');
 
   const isAdmin =
     user?.role === 'admin' ||
@@ -579,11 +604,18 @@ export default function LeadsMapPage() {
   };
 
   useEffect(() => {
-    if (user && canAccessMap) {
+    if (isOpsOnly) {
+      setMapMode('plants');
+      setLoading(false);
+    }
+  }, [isOpsOnly]);
+
+  useEffect(() => {
+    if (user && canAccessMap && !isOpsOnly) {
       fetchData();
       fetchTeamMembers();
     }
-  }, [user, canAccessMap]);
+  }, [user, canAccessMap, isOpsOnly]);
 
   // Preview Area Leads Modal States & In-Memory Fast Page Cache
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -1011,7 +1043,7 @@ export default function LeadsMapPage() {
 
   // Initialize Leaflet Map on Client Side
   useEffect(() => {
-    if (typeof window === 'undefined' || !mapContainerRef.current) return;
+    if (typeof window === 'undefined' || authLoading || !canAccessMap || !mapContainerRef.current || mapInstanceRef.current) return;
 
     let isMounted = true;
 
@@ -1075,7 +1107,7 @@ export default function LeadsMapPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [authLoading, canAccessMap]);
 
   // Update Leaflet Tile Layer when mapStyle changes (Google Satellite or Google Street)
   useEffect(() => {
@@ -1106,27 +1138,45 @@ export default function LeadsMapPage() {
     applyTiles();
   }, [mapStyle]);
 
-  // Fetch installed solar plant coordinates
-  useEffect(() => {
-    let active = true;
-    async function fetchPlantLocations() {
+  // Fetch installed solar plant coordinates with 0ms SWR sessionStorage cache
+  const fetchPlantLocations = async (forceFresh = false) => {
+    if (!forceFresh && typeof window !== 'undefined') {
       try {
-        setPlantsLoading(true);
-        const res = await fetch('/api/v1/orders/plant-locations');
-        const json = await res.json();
-        if (active && json.success && Array.isArray(json.data)) {
-          setPlants(json.data);
+        const cachedRaw = sessionStorage.getItem('crm_plant_locations_cache_v1');
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (Array.isArray(cached)) {
+            setPlants(cached);
+          }
         }
-      } catch (err) {
-        console.error('Error fetching plant locations for map:', err);
-      } finally {
-        if (active) setPlantsLoading(false);
+      } catch {
+        // ignore cache errors
       }
     }
+
+    try {
+      setPlantsLoading(true);
+      const res = await fetch(`/api/v1/orders/plant-locations${forceFresh ? '?fresh=true' : ''}`);
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        setPlants(json.data);
+        if (typeof window !== 'undefined') {
+          try {
+            sessionStorage.setItem('crm_plant_locations_cache_v1', JSON.stringify(json.data));
+          } catch {
+            // ignore storage quota errors
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching plant locations for map:', err);
+    } finally {
+      setPlantsLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchPlantLocations();
-    return () => {
-      active = false;
-    };
   }, []);
 
   // Render Solar Plant Markers
@@ -1658,27 +1708,32 @@ export default function LeadsMapPage() {
                 <Compass className="w-5 h-5" />
               </div>
               <h1 className="text-xl md:text-2xl font-black text-white-force tracking-tight drop-shadow-sm flex items-center gap-2.5" style={{ color: '#FFFFFF' }}>
-                Territory Leads Map
+                {isOpsOnly ? 'Solar Plants Map' : 'Territory Leads Map'}
                 <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/30 backdrop-blur-md text-cyan-200 border border-white/20 uppercase tracking-wider text-white-force" style={{ color: '#a5f3fc' }}>
                   Live Satellite & Street View
                 </span>
               </h1>
             </div>
             <p className="text-xs text-white-force font-medium leading-relaxed pl-0.5" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
-              Explore territory-wise lead distribution, inspect local areas and allocate leads to your team
+              {isOpsOnly
+                ? 'View all installed and commissioned solar plants across operational territories'
+                : 'Explore territory-wise lead distribution, inspect local areas and allocate leads to your team'}
             </p>
           </div>
 
           {/* Action Button: Live Sync / Refresh Glass Button with Active Status Dot */}
           <div className="flex items-center gap-2.5 text-white-force">
             <button
-              onClick={() => fetchData(true)}
-              disabled={loading}
+              onClick={() => {
+                if (!isOpsOnly) fetchData(true);
+                fetchPlantLocations(true);
+              }}
+              disabled={loading || plantsLoading}
               aria-label="Refresh analysis and sync live data"
               className="p-2.5 bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/30 hover:border-white/60 rounded-2xl text-white transition-all cursor-pointer shadow-md disabled:opacity-50 relative group shrink-0"
               title="Refresh Analysis (Live Database Sync)"
             >
-              <RefreshCw className={`w-4 h-4 text-white group-hover:rotate-180 transition-transform duration-500 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 text-white group-hover:rotate-180 transition-transform duration-500 ${loading || plantsLoading ? 'animate-spin' : ''}`} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-emerald-900/40 animate-pulse" />
             </button>
           </div>
@@ -1686,8 +1741,14 @@ export default function LeadsMapPage() {
       </div>
 
       {/* 2. Top Summary KPI Cards (Overlapping Floating Cards - Light/Dark Adaptive) */}
-      <div className="-mt-9 sm:-mt-11 relative z-20 px-2 sm:px-4 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3">
+      <div className={`-mt-9 sm:-mt-11 relative z-20 px-2 sm:px-4 grid gap-2.5 sm:gap-3 ${
+        isOpsOnly
+          ? 'grid-cols-2 max-w-xl'
+          : 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-6'
+      }`}>
         {/* Card 1: Total Leads Pool */}
+        {!isOpsOnly && (
+        <>
         <div className="relative rounded-2xl group cursor-pointer select-none active:scale-[0.98] active:translate-y-1 transition-all duration-300">
           <div className="absolute -inset-1 rounded-2xl overflow-hidden blur-xl opacity-0 group-hover:opacity-65 dark:group-hover:opacity-75 transition-opacity duration-300 pointer-events-none">
             <div className="rainbow-conic-glow" />
@@ -1826,6 +1887,8 @@ export default function LeadsMapPage() {
             </div>
           </div>
         </div>
+        </>
+        )}
 
         {/* Card 5: Total Solar Plants */}
         <div 
@@ -1921,7 +1984,7 @@ export default function LeadsMapPage() {
           className={`transition-all ${
             isFullscreenMap
               ? 'fixed inset-2 sm:inset-4 md:inset-6 z-[9990] bg-[var(--bg-card)] dark:bg-[#0B1015] rounded-2xl border-2 border-black/40 dark:border-white/20 shadow-[0_25px_70px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden box-border'
-              : 'lg:col-span-8 bg-[var(--bg-card)] dark:bg-[#0B1015]/95 border-2 border-black dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-[0_22px_48px_-10px_rgba(0,0,0,0.35),0_10px_20px_-6px_rgba(0,0,0,0.2),inset_0_1.5px_0_rgba(255,255,255,0.45),inset_0_-2px_4px_rgba(0,0,0,0.18)] dark:shadow-[0_28px_60px_-12px_rgba(0,0,0,0.9),0_14px_26px_-6px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_4px_rgba(0,0,0,0.7)] flex flex-col min-h-[600px]'
+              : `${isOpsOnly ? 'lg:col-span-12' : 'lg:col-span-8'} bg-[var(--bg-card)] dark:bg-[#0B1015]/95 border-2 border-black dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-[0_22px_48px_-10px_rgba(0,0,0,0.35),0_10px_20px_-6px_rgba(0,0,0,0.2),inset_0_1.5px_0_rgba(255,255,255,0.45),inset_0_-2px_4px_rgba(0,0,0,0.18)] dark:shadow-[0_28px_60px_-12px_rgba(0,0,0,0.9),0_14px_26px_-6px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_4px_rgba(0,0,0,0.7)] flex flex-col min-h-[600px]`
           }`}
         >
           {/* Top Control Bar with City Quick Switcher & Zoom */}
@@ -1934,19 +1997,21 @@ export default function LeadsMapPage() {
             <div className="flex flex-wrap items-center justify-between gap-2.5 w-full">
               {/* Map View Mode Switcher: Leads Distribution vs Installed Solar Plants */}
               <div className="flex items-center bg-slate-100 dark:bg-black/50 p-1 rounded-xl border border-slate-300 dark:border-white/10">
-                <button
-                  type="button"
-                  onClick={() => setMapMode('leads')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
-                    mapMode === 'leads'
-                      ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white font-bold shadow-xs border border-slate-300/80 dark:border-white/15'
-                      : 'text-slate-700 dark:text-slate-400 hover:text-black dark:hover:text-slate-200'
-                  }`}
-                  title="Show Leads Distribution on Map"
-                >
-                  <MapPin className={`w-3.5 h-3.5 ${mapMode === 'leads' ? 'text-teal-600 dark:text-cyan-400' : 'text-slate-600 dark:text-slate-400'}`} />
-                  <span>Leads</span>
-                </button>
+                {!isOpsOnly && (
+                  <button
+                    type="button"
+                    onClick={() => setMapMode('leads')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+                      mapMode === 'leads'
+                        ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white font-bold shadow-xs border border-slate-300/80 dark:border-white/15'
+                        : 'text-slate-700 dark:text-slate-400 hover:text-black dark:hover:text-slate-200'
+                    }`}
+                    title="Show Leads Distribution on Map"
+                  >
+                    <MapPin className={`w-3.5 h-3.5 ${mapMode === 'leads' ? 'text-teal-600 dark:text-cyan-400' : 'text-slate-600 dark:text-slate-400'}`} />
+                    <span>Leads</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setMapMode('plants')}
@@ -2046,7 +2111,7 @@ export default function LeadsMapPage() {
             </div>
 
             {/* Bottom row: City Selector Pills (Hidden in Solar Plants Mode) */}
-            {mapMode === 'leads' && (
+            {!isOpsOnly && mapMode === 'leads' && (
               <div className="flex items-center gap-2 overflow-x-auto scrollbar-thin w-full">
                 <span className="text-[10px] uppercase font-bold text-slate-700 dark:text-slate-400 shrink-0 flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-teal-600 dark:text-cyan-400" /> City Hub:
@@ -2201,7 +2266,7 @@ export default function LeadsMapPage() {
             )}
 
             {/* Loading Overlay */}
-            {loading && (
+            {(isOpsOnly ? (plantsLoading && plants.length === 0) : loading) && (
               <div className="absolute inset-0 z-30 bg-white/80 dark:bg-black/80 flex flex-col items-center justify-center gap-2 text-xs text-slate-700 dark:text-slate-300">
                 <Loader2 className="w-6 h-6 animate-spin text-teal-600 dark:text-cyan-400" />
                 <span>Loading real satellite & street coordinates...</span>
@@ -2487,7 +2552,7 @@ export default function LeadsMapPage() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleOpenPreviewModal('unassigned', [getLocKey(selectedCity.name, selectedLocality.name)], selectedCity.name)}
+                        onClick={() => handleOpenPreviewModal(canAssignFromMap ? 'unassigned' : 'all', [getLocKey(selectedCity.name, selectedLocality.name)], selectedCity.name)}
                         className="px-3.5 py-1.5 bg-black hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer font-sans shadow-sm"
                         title="Preview leads for this area"
                       >
@@ -2503,7 +2568,7 @@ export default function LeadsMapPage() {
         </div>
 
         {/* Right: Collapsible Hierarchy Tree Explorer (4 Cols Shrunk) */}
-        {!isFullscreenMap && (
+        {!isFullscreenMap && !isOpsOnly && (
           <div className="lg:col-span-4 bg-[var(--bg-card)] dark:bg-[#0B1015]/95 backdrop-blur-xl border-2 border-black dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-[0_22px_48px_-10px_rgba(0,0,0,0.35),0_10px_20px_-6px_rgba(0,0,0,0.2),inset_0_1.5px_0_rgba(255,255,255,0.45),inset_0_-2px_4px_rgba(0,0,0,0.18)] dark:shadow-[0_28px_60px_-12px_rgba(0,0,0,0.9),0_14px_26px_-6px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_4px_rgba(0,0,0,0.7)] flex flex-col min-h-[600px]">
           <div className="space-y-3 border-b border-black/30 dark:border-white/10 pb-4 mb-3">
             <div className="flex items-center justify-between">
@@ -2654,24 +2719,26 @@ export default function LeadsMapPage() {
                                         }`}
                                       >
                                         <div className="flex items-center gap-2 truncate pr-2">
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              toggleLocality(ct.name, div.name);
-                                            }}
-                                            aria-label={isLocSelected ? `Deselect ${div.name}` : `Select ${div.name}`}
-                                            className={`w-3.5 h-3.5 rounded flex items-center justify-center transition-all shrink-0 cursor-pointer ${
-                                              isLocSelected
-                                                ? 'bg-white border-2 border-black text-black shadow-xs'
-                                                : isHighlighted
-                                                ? 'border border-black/40 bg-white hover:border-black'
-                                                : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-black'
-                                            }`}
-                                            title={isLocSelected ? 'Deselect locality' : 'Select locality for assignment'}
-                                          >
-                                            {isLocSelected && <Check className="w-2.5 h-2.5 stroke-[3] !text-black stroke-black" />}
-                                          </button>
+                                          {canAssignFromMap && (
+                                            <button
+                                              type="button"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                toggleLocality(ct.name, div.name);
+                                              }}
+                                              aria-label={isLocSelected ? `Deselect ${div.name}` : `Select ${div.name}`}
+                                              className={`w-3.5 h-3.5 rounded flex items-center justify-center transition-all shrink-0 cursor-pointer ${
+                                                isLocSelected
+                                                  ? 'bg-white border-2 border-black text-black shadow-xs'
+                                                  : isHighlighted
+                                                  ? 'border border-black/40 bg-white hover:border-black'
+                                                  : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-black'
+                                              }`}
+                                              title={isLocSelected ? 'Deselect locality' : 'Select locality for assignment'}
+                                            >
+                                              {isLocSelected && <Check className="w-2.5 h-2.5 stroke-[3] !text-black stroke-black" />}
+                                            </button>
+                                          )}
                                           {isGeolocated ? (
                                             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isHighlighted ? 'bg-emerald-700' : 'bg-emerald-600 dark:bg-emerald-500/80'}`} />
                                           ) : (
@@ -2718,7 +2785,7 @@ export default function LeadsMapPage() {
       </div>
 
       {/* Floating Smart Allocation Dock */}
-      {selectedLocalities.length > 0 && !isFullscreenMap && (
+      {canAssignFromMap && selectedLocalities.length > 0 && !isFullscreenMap && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border border-emerald-500/50 border-t-emerald-300/60 border-b-black/80 rounded-2xl p-3 px-5 shadow-[0_25px_60px_-10px_rgba(0,0,0,0.85),0_12px_24px_-5px_rgba(0,0,0,0.6),inset_0_1.5px_0_rgba(255,255,255,0.3),inset_0_-2px_4px_rgba(0,0,0,0.6)] backdrop-blur-xl flex flex-wrap items-center gap-4 animate-in fade-in slide-in-from-bottom-4 duration-200 max-w-[95vw]">
           <div className="flex items-center gap-2 font-mono text-xs text-white-force" style={{ color: '#ffffff' }}>
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -2767,7 +2834,7 @@ export default function LeadsMapPage() {
       )}
 
       {/* Quick Direct Territory Allocation Modal (Method A - Full Screen Portal with Full Blur & Scroll Lock) */}
-      {showQuickAssignModal &&
+      {canAssignFromMap && showQuickAssignModal &&
         typeof document !== 'undefined' &&
         createPortal(
           <div className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">

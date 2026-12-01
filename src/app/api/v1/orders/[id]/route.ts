@@ -322,6 +322,21 @@ export async function PATCH(
       data: updateData,
     });
 
+    if (
+      latitude !== undefined ||
+      longitude !== undefined ||
+      isInstalled !== undefined ||
+      isCommissioned !== undefined ||
+      status !== undefined
+    ) {
+      try {
+        const { invalidatePlantLocationsCache } = await import('../plant-locations/route');
+        invalidatePlantLocationsCache();
+      } catch {
+        // non-blocking cache invalidation
+      }
+    }
+
     try {
       if (isInstalled !== undefined && !!isInstalled) {
         await prisma.activity.create({

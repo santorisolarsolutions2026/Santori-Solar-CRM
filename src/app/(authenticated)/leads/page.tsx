@@ -3028,7 +3028,7 @@ export default function LeadsPage() {
                 >
                   <option value="UNCHANGED">-- Select Target Stage --</option>
                   {Object.entries(STAGE_BADGES)
-                    .filter(([id]) => !isNaN(Number(id)) && (id !== '1' || (user?.role === 'admin' || user?.role === 'director' || user?.role?.startsWith('admin:'))))
+                    .filter(([id]) => !isNaN(Number(id)) && id !== '0' && (id !== '1' || (user?.role === 'admin' || user?.role === 'director' || user?.role?.startsWith('admin:'))))
                     .map(([id, badge]) => (
                       <option key={id} value={id}>
                         {badge.name} (Stage {id})

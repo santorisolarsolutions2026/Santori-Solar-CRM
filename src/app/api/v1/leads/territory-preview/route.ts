@@ -28,7 +28,7 @@ export async function POST(req: Request) {
       userPermissions.includes('leads:view') ||
       userPermissions.includes('leads:view_all') ||
       userPermissions.includes('sales:lead_assign') ||
-      ['admin', 'director', 'sales_head', 'manager'].includes(userPayload.role);
+      ['admin', 'director', 'sales_head', 'manager', 'tl', 'consultant', 'psa'].includes(userPayload.role);
 
     if (!canView) {
       return NextResponse.json(

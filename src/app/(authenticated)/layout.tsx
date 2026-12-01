@@ -977,8 +977,8 @@ export default function AuthenticatedLayout({
 
 
 
-        {/* Territory Map Widget (Admin & Sales Management) */}
-        {(user?.role === 'admin' || user?.role === 'director' || user?.role === 'sales_head' || (user?.role === 'manager' && (user?.department?.name === 'Sales' || !user?.department?.name)) || user?.department?.name === 'IT' || hasPermission('sales:lead_assign')) && (
+        {/* Territory Map Widget (Admin, Sales Team & Operations Solar Plants) */}
+        {(user?.role === 'admin' || user?.role === 'director' || user?.role === 'sales_head' || user?.role === 'manager' || user?.role === 'tl' || user?.role === 'consultant' || user?.role === 'psa' || user?.role === 'operations' || user?.role === 'operations_head' || user?.department?.name === 'Sales' || user?.department?.name === 'Operations' || user?.department?.name === 'IT' || hasPermission('sales:lead_assign') || hasPermission('leads:view')) && (
           <div className={`border-t border-[var(--border-color)] ${sidebarCollapsed ? 'p-2' : 'px-3 py-2.5'}`}>
             {sidebarCollapsed ? (
               <Link
@@ -1151,7 +1151,7 @@ export default function AuthenticatedLayout({
 
 
             {/* Territory Map Widget (Mobile - Admin & Sales Management) */}
-            {(user?.role === 'admin' || user?.role === 'director' || user?.role === 'sales_head' || (user?.role === 'manager' && (user?.department?.name === 'Sales' || !user?.department?.name)) || user?.department?.name === 'IT' || hasPermission('sales:lead_assign')) && (
+            {(user?.role === 'admin' || user?.role === 'director' || user?.role === 'sales_head' || user?.role === 'manager' || user?.role === 'tl' || user?.role === 'consultant' || user?.role === 'psa' || user?.role === 'operations' || user?.role === 'operations_head' || user?.department?.name === 'Sales' || user?.department?.name === 'Operations' || user?.department?.name === 'IT' || hasPermission('sales:lead_assign') || hasPermission('leads:view')) && (
               <div className="px-4 py-2 border-t border-[var(--border-color)]">
                 <Link
                   href="/leads-map"

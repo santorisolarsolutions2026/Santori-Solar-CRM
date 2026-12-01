@@ -4,11 +4,25 @@ import { getAuthenticatedUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
+let plantLocationsCache: { payload: any; timestamp: number } | null = null;
+const PLANT_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes
+
+export function invalidatePlantLocationsCache() {
+  plantLocationsCache = null;
+}
+
 export async function GET(req: Request) {
   try {
     const userPayload = getAuthenticatedUser(req);
     if (!userPayload) {
       return NextResponse.json({ success: false, message: 'Unauthorized.' }, { status: 401 });
+    }
+
+    const url = new URL(req.url);
+    const forceFresh = url.searchParams.get('fresh') === 'true';
+
+    if (!forceFresh && plantLocationsCache && Date.now() - plantLocationsCache.timestamp < PLANT_CACHE_TTL_MS) {
+      return NextResponse.json(plantLocationsCache.payload);
     }
 
     // High performance query: Only fetch scalar coordinates and essential marker display data
@@ -54,11 +68,15 @@ export async function GET(req: Request) {
       orderBy: { id: 'desc' },
     });
 
-    return NextResponse.json({
+    const payload = {
       success: true,
       data: plants,
       count: plants.length,
-    });
+    };
+
+    plantLocationsCache = { payload, timestamp: Date.now() };
+
+    return NextResponse.json(payload);
   } catch (error: any) {
     console.error('Error fetching plant locations:', error);
     return NextResponse.json(

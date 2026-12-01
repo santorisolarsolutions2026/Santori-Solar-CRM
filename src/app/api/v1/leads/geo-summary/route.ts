@@ -41,12 +41,16 @@ export async function GET(req: Request) {
       userPayload.role === 'director' ||
       userPayload.role === 'sales_head' ||
       userPayload.role === 'manager' ||
+      userPayload.role === 'tl' ||
+      userPayload.role === 'consultant' ||
+      userPayload.role === 'psa' ||
       userPermissions.includes('admin:access') ||
       userPermissions.includes('admin:analytics_view') ||
       userPermissions.includes('sales:lead_assign') ||
       userPermissions.includes('reports:view') ||
       userPermissions.includes('sales:analytics_view') ||
-      userPermissions.includes('ops:analytics_view');
+      userPermissions.includes('ops:analytics_view') ||
+      userPermissions.includes('leads:view');
 
     if (!isAuthorized) {
       return NextResponse.json(

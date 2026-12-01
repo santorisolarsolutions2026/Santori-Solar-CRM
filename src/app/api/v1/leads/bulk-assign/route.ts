@@ -58,6 +58,12 @@ export async function POST(req: Request) {
     }
 
     if (status !== undefined && status !== null && status !== 'UNCHANGED') {
+      if (Number(status) === 0) {
+        return NextResponse.json(
+          { success: false, message: 'Cannot manually move leads to Uninitiated (Stage 0).' },
+          { status: 400 }
+        );
+      }
       updateData.status = Number(status);
     }
 

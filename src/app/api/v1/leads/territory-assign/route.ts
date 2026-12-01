@@ -102,6 +102,12 @@ export async function POST(req: Request) {
       },
     });
 
+    // Promote any Uninitiated (0) leads to Fresh Lead (1) upon territory assignment
+    await prisma.lead.updateMany({
+      where: { id: { in: leadIds }, status: 0 },
+      data: { status: 1 },
+    });
+
     // Calculate exact locality breakdown with counts for assigned leadIds
     let locBreakdownStr = '';
     try {
