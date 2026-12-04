@@ -144,7 +144,7 @@ export default function UserSelect({
                 {selectedUser.name.charAt(0)}
               </div>
               <span className="font-semibold text-slate-900 dark:text-[var(--text-primary)] truncate">{selectedUser.name}</span>
-              <span className="text-[9px] designation-badge px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-350 border-none capitalize font-semibold font-mono truncate hidden sm:inline-block">
+              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300 capitalize font-extrabold tracking-wide truncate hidden sm:inline-block">
                 {getDesignationText(selectedUser)}
               </span>
             </>

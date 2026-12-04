@@ -593,6 +593,7 @@ export default function LeadsPage() {
   const [showBulkAssignModal, setShowBulkAssignModal] = useState(false);
   const [showBulkStageModal, setShowBulkStageModal] = useState(false);
   const [bulkAssigneeId, setBulkAssigneeId] = useState('UNCHANGED');
+  const [bulkAssignStage, setBulkAssignStage] = useState('UNCHANGED');
   const [bulkStage, setBulkStage] = useState('UNCHANGED');
   const [bulkAssigning, setBulkAssigning] = useState(false);
   const [bulkConfirmModal, setBulkConfirmModal] = useState<{ isOpen: boolean; step: 1 | 2 } | null>(null);
@@ -1017,6 +1018,7 @@ export default function LeadsPage() {
       const payload: any = {
         leadIds: selectedIds,
         targetUserId: bulkAssigneeId === 'UNASSIGN' ? null : Number(bulkAssigneeId),
+        status: bulkAssignStage !== 'UNCHANGED' ? Number(bulkAssignStage) : 'UNCHANGED',
       };
 
       const res = await fetch('/api/v1/leads/bulk-assign', {
@@ -1032,6 +1034,7 @@ export default function LeadsPage() {
         setShowBulkAssignModal(false);
         setSelectedIds([]);
         setBulkAssigneeId('UNCHANGED');
+        setBulkAssignStage('UNCHANGED');
         setCustomSelectVal('');
         if (limit === 25 && page === 1) {
           fetchLeads();
@@ -2265,7 +2268,10 @@ export default function LeadsPage() {
             {(hasPermission('leads:assign') || user?.role === 'admin' || user?.role === 'director' || user?.role?.startsWith('admin:')) && (
               <>
                 <button
-                  onClick={() => setShowBulkAssignModal(true)}
+                  onClick={() => {
+                    setBulkAssignStage('UNCHANGED');
+                    setShowBulkAssignModal(true);
+                  }}
                   style={{ backgroundColor: '#6FAF4F', color: '#FFFFFF' }}
                   className="py-2 px-4 hover:brightness-95 text-white rounded-lg font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans"
                 >
@@ -2960,6 +2966,25 @@ export default function LeadsPage() {
                     <p className="text-[10px] text-[var(--text-secondary)] mt-2.5 leading-relaxed bg-[var(--bg-card)]/60 border border-[var(--border-color)]/80 p-2.5 rounded-lg">
                       <span className="font-bold text-[#6FAF4F]">Hierarchy Note:</span> Selecting a team member automatically links their supervisors up the reporting chain. The lead will be visible to the assignee and everyone above them.
                     </p>
+
+                    <div className="mt-4">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                        Stage on Assignment (Optional)
+                      </label>
+                      <CustomSelect
+                        buttonClassName="w-full border-black dark:border-[var(--border-color)]"
+                        options={[
+                          { value: 'UNCHANGED', label: 'Keep Current Stage (Default)' },
+                          { value: '16', label: 'Move to Prospect (Stage 16)' },
+                        ]}
+                        value={bulkAssignStage}
+                        onChange={(val) => setBulkAssignStage(val || 'UNCHANGED')}
+                        placeholder="Keep Current Stage (Default)"
+                      />
+                      <p className="text-[10px] text-[var(--text-secondary)] mt-1.5">
+                        Choose <span className="font-semibold text-sky-400">Prospect</span> when reassigning old/unconverted leads for a second attempt.
+                      </p>
+                    </div>
                   </div>
                 );
               })()}

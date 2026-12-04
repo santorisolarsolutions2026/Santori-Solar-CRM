@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getAuthenticatedUser, getUserPermissions } from '@/lib/auth';
-import { resolveTransferStage } from '@/lib/prospectTransfer';
 
 export async function GET(
   req: Request,
@@ -133,18 +132,9 @@ export async function POST(
       legacyUpdate.assignedConsultantId = empId;
     }
 
-    const transferRes = resolveTransferStage({
-      currentStatus: lead.status,
-      oldConsultantId: lead.assignedConsultantId,
-      newConsultantId: legacyUpdate.assignedConsultantId ?? null,
-      hasAnyNewAssignee: true,
-    });
-
-    if (transferRes.nextStatus !== lead.status) {
-      legacyUpdate.status = transferRes.nextStatus;
-    }
-    if (transferRes.reactivated) {
-      legacyUpdate.isActive = true;
+    const nextStatus = lead.status === 0 ? 1 : lead.status;
+    if (nextStatus !== lead.status) {
+      legacyUpdate.status = nextStatus;
     }
 
     await prisma.lead.update({
@@ -170,11 +160,8 @@ export async function POST(
       data: {
         leadId,
         userId: userPayload.id,
-        fromStatus: transferRes.movedToProspect ? lead.status : null,
-        toStatus: transferRes.nextStatus,
-        remark: `[EMPLOYEE ASSIGNMENT] Lead assigned to ${employee.name} (Priority: ${priority || 'medium'}, Due: ${dueDate || 'none'}).${
-          transferRes.movedToProspect ? ` Moved from Stage ${lead.status} to Prospect on reassignment.` : ''
-        }`,
+        toStatus: nextStatus,
+        remark: `[EMPLOYEE ASSIGNMENT] Lead assigned to ${employee.name} (Priority: ${priority || 'medium'}, Due: ${dueDate || 'none'}).`,
       },
     });
 
