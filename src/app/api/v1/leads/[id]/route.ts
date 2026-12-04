@@ -10,13 +10,15 @@ async function canAccessLead(userId: number, lead: any): Promise<boolean> {
 
   if (permissions.includes('leads:view_all')) return true;
 
-  const { getSubordinateIds, getAncestorIds } = await import('@/lib/hierarchy');
+  const { getSubordinateIds } = await import('@/lib/hierarchy');
   const subordinateIds = await getSubordinateIds(userId);
-  const ancestorIds = await getAncestorIds(userId);
-  const allowedIds = [userId, ...subordinateIds, ...ancestorIds];
+  const allowedIds = [userId, ...subordinateIds];
 
-  const assignedPeople = [lead.assignedConsultantId, lead.assignedTlId, lead.assignedManagerId, lead.createdById].filter((id) => id !== null);
-  const isAssignedToHierarchy = assignedPeople.some((id) => allowedIds.includes(id));
+  const assignedPeople = [lead.assignedConsultantId, lead.assignedTlId, lead.assignedManagerId].filter((id) => id !== null);
+  const isCompletelyUnassigned = !lead.assignedConsultantId && !lead.assignedTlId && !lead.assignedManagerId;
+  const isAssignedToHierarchy =
+    assignedPeople.some((id) => allowedIds.includes(id)) ||
+    (isCompletelyUnassigned && lead.createdById !== null && allowedIds.includes(lead.createdById));
   
   if (baseRole === 'finance') {
     // Finance sees only leads at Stage 13 (Sale Done) AND must be in hierarchy
@@ -40,6 +42,14 @@ async function canAccessLead(userId: number, lead: any): Promise<boolean> {
       where: { leadId: lead.id, assignedExecutiveId: userId }
     });
     if (hasMeeting) return true;
+  }
+
+  if (
+    lead.order?.status === 'draft' &&
+    lead.order?.rejectionReason &&
+    lead.order?.submittedById === userId
+  ) {
+    return true;
   }
 
   return false;

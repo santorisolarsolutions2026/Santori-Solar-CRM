@@ -2086,10 +2086,18 @@ export default function LeadDetailPage({
     }
   };
 
-  if (loading || !lead) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-[#0D1117] flex items-center justify-center">
         <Sun className="w-12 h-12 text-[#4F7D32] animate-spin" />
+      </div>
+    );
+  }
+
+  if (!lead) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center">
+        <p className="text-sm text-[var(--text-secondary)]">Lead not found</p>
       </div>
     );
   }

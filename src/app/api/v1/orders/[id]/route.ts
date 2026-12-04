@@ -2,23 +2,41 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getAuthenticatedUser, getUserPermissions, getUserSession } from '@/lib/auth';
 
-async function canAccessOrder(userId: number, leadId: number, submittedById: number): Promise<boolean> {
+async function canAccessOrder(
+  userId: number,
+  leadId: number,
+  submittedById: number,
+  orderScope?: { status: string; assignedOpsId: number | null; assignedFinanceId: number | null }
+): Promise<boolean> {
   const { role: userRole, permissions: userPermissions } = await getUserSession(userId);
   const baseRole = userRole.includes(':') ? userRole.split(':')[0] : userRole;
 
   if (userPermissions.includes('orders:view_all') || ['admin', 'director', 'sales_head'].includes(baseRole)) return true;
 
+  if (baseRole === 'operations') {
+    if (userPermissions.includes('ops:view_all_orders')) return true;
+    if (!orderScope || !['finance_verified', 'ops_assigned', 'completed'].includes(orderScope.status)) return false;
+    const { getSubordinateIds } = await import('@/lib/hierarchy');
+    const subIds = await getSubordinateIds(userId);
+    const opsAllowedIds = [userId, ...subIds];
+    return orderScope.assignedOpsId !== null && opsAllowedIds.includes(orderScope.assignedOpsId);
+  }
+
+  if (baseRole === 'finance') {
+    if (userPermissions.includes('finance:view_all_orders')) return true;
+    if (!orderScope) return false;
+    const { getSubordinateIds, getAncestorIds } = await import('@/lib/hierarchy');
+    const subIds = await getSubordinateIds(userId);
+    const ancestorIds = await getAncestorIds(userId);
+    const financeAllowedIds = [userId, ...subIds, ...ancestorIds];
+    return orderScope.assignedFinanceId === null || financeAllowedIds.includes(orderScope.assignedFinanceId);
+  }
+
   if (submittedById === userId) return true;
 
-  const userDetail = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { teamId: true }
-  });
-
-  const { getSubordinateIds, getAncestorIds } = await import('@/lib/hierarchy');
+  const { getSubordinateIds } = await import('@/lib/hierarchy');
   const subIds = await getSubordinateIds(userId);
-  const ancestorIds = await getAncestorIds(userId);
-  const allowedIds = [userId, ...subIds, ...ancestorIds];
+  const allowedIds = [userId, ...subIds];
 
   const lead = await prisma.lead.findUnique({
     where: { id: leadId },
@@ -27,22 +45,18 @@ async function canAccessOrder(userId: number, leadId: number, submittedById: num
       assignedTlId: true,
       assignedManagerId: true,
       createdById: true,
-      assignedTeamId: true
     }
   });
 
   if (!lead) return false;
 
-  const assignedPeople = [lead.assignedConsultantId, lead.assignedTlId, lead.assignedManagerId, lead.createdById].filter((id) => id !== null);
-  const isAssignedToHierarchy = assignedPeople.some((id) => allowedIds.includes(id));
+  const assignedPeople = [lead.assignedConsultantId, lead.assignedTlId, lead.assignedManagerId].filter((id) => id !== null);
+  const isCompletelyUnassigned = !lead.assignedConsultantId && !lead.assignedTlId && !lead.assignedManagerId;
+  const isAssignedToHierarchy =
+    assignedPeople.some((id) => allowedIds.includes(id)) ||
+    (isCompletelyUnassigned && lead.createdById !== null && allowedIds.includes(lead.createdById));
 
-  if (isAssignedToHierarchy) return true;
-
-  if (userDetail?.teamId && lead.assignedTeamId === userDetail.teamId) {
-    return true;
-  }
-
-  return false;
+  return isAssignedToHierarchy;
 }
 
 
@@ -102,7 +116,11 @@ export async function GET(
       return NextResponse.json({ success: false, message: 'Forbidden. You do not have permission to view orders.' }, { status: 403 });
     }
 
-    const hasAccess = await canAccessOrder(userPayload.id, order.leadId, order.submittedById);
+    const hasAccess = await canAccessOrder(userPayload.id, order.leadId, order.submittedById, {
+      status: order.status,
+      assignedOpsId: order.assignedOpsId,
+      assignedFinanceId: order.assignedFinanceId,
+    });
     if (!hasAccess) {
       return NextResponse.json({ success: false, message: 'Forbidden. You do not have access to this order.' }, { status: 403 });
     }
@@ -212,16 +230,14 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: 'Forbidden. You do not have permission to change order status.' }, { status: 403 });
     }
 
-    // 3. Scope validation:
-    // Non-view-all users must own the order or be the lead's TL/Manager,
-    // EXCEPT when a Finance/Operations user with correct permissions is updating the status/notes of a non-draft order.
-    const isFinanceOrOpsUpdate = (canVerify || canInstall) && order.status !== 'draft' && !isPunchingUpdate;
-
-    if (!isFinanceOrOpsUpdate) {
-      const hasAccess = await canAccessOrder(userPayload.id, order.leadId, order.submittedById);
-      if (!hasAccess) {
-        return NextResponse.json({ success: false, message: 'Forbidden. You do not have access to edit this order.' }, { status: 403 });
-      }
+    // 3. Scope validation: enforce strict role/hierarchy access on all order edits
+    const hasAccess = await canAccessOrder(userPayload.id, order.leadId, order.submittedById, {
+      status: order.status,
+      assignedOpsId: order.assignedOpsId,
+      assignedFinanceId: order.assignedFinanceId,
+    });
+    if (!hasAccess) {
+      return NextResponse.json({ success: false, message: 'Forbidden. You do not have access to edit this order.' }, { status: 403 });
     }
 
     const updateData: any = {};
