@@ -94,7 +94,7 @@ export async function POST(
       if (existingDoc) {
         // Cleanup old file from Vercel Blob
         try {
-          if (existingDoc.filePath.startsWith('http') || existingDoc.filePath.includes('blob.vercel-storage.com')) {
+          if (existingDoc.filePath.startsWith('r2://') || existingDoc.filePath.startsWith('http') || existingDoc.filePath.includes('blob.vercel-storage.com')) {
             await deleteBlobFile(existingDoc.filePath);
           }
         } catch (err) {

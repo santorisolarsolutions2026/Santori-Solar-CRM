@@ -41,7 +41,7 @@ export async function GET(
       return NextResponse.json({ success: false, message: 'Receipt not found for this payment.' }, { status: 404 });
     }
 
-    if (payment.receiptUrl.startsWith('http') || payment.receiptUrl.includes('blob.vercel-storage.com')) {
+    if (payment.receiptUrl.startsWith('r2://') || payment.receiptUrl.startsWith('http') || payment.receiptUrl.includes('blob.vercel-storage.com')) {
       try {
         const { fetchBlobContent } = await import('@/lib/blob');
         const content = await fetchBlobContent(payment.receiptUrl);

@@ -47,7 +47,7 @@ export async function GET(
     const url = new URL(req.url);
     const isDownload = url.searchParams.get('download') === 'true';
 
-    if (doc.filePath.startsWith('http') || doc.filePath.includes('blob.vercel-storage.com')) {
+    if (doc.filePath.startsWith('r2://') || doc.filePath.startsWith('http') || doc.filePath.includes('blob.vercel-storage.com')) {
       try {
         const { fetchBlobContent } = await import('@/lib/blob');
         const content = await fetchBlobContent(doc.filePath);
@@ -144,7 +144,7 @@ export async function DELETE(
     }
 
     // Delete blob file if it is stored in Vercel Blob
-    if (doc.filePath.startsWith('http') || doc.filePath.includes('blob.vercel-storage.com')) {
+    if (doc.filePath.startsWith('r2://') || doc.filePath.startsWith('http') || doc.filePath.includes('blob.vercel-storage.com')) {
       try {
         const { deleteBlobFile } = await import('@/lib/blob');
         await deleteBlobFile(doc.filePath);

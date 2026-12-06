@@ -1991,19 +1991,45 @@ export default function LeadDetailPage({
     try {
       let finalBlobUrl = '';
 
-      // 1. Try Direct Vercel Blob Client Upload (bypasses 4.5 MB serverless limit for 1.5+ hour files)
+      // 1. Try Direct Storage Client Upload (R2 presigned PUT or Vercel Blob client upload)
       try {
-        const { upload } = await import('@vercel/blob/client');
         const fileExt = blob.type.includes('mp4') ? 'mp4' : 'webm';
-        const clientUploadResult = await upload(
-          `meetings/meeting_${meetingId}_${Date.now()}.${fileExt}`,
-          blob,
-          {
-            access: 'private',
-            handleUploadUrl: '/api/v1/meetings/upload-token',
+        const targetPath = `meetings/meeting_${meetingId}_${Date.now()}.${fileExt}`;
+        const contentTypeHeader = blob.type || 'audio/webm';
+
+        const presignRes = await fetch('/api/v1/meetings/upload-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'presign',
+            pathname: targetPath,
+            contentType: contentTypeHeader,
+          }),
+        });
+        const presignData = presignRes.ok ? await presignRes.json() : null;
+
+        if (presignData?.mode === 'r2' && presignData.uploadUrl) {
+          const putRes = await fetch(presignData.uploadUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': contentTypeHeader },
+            body: blob,
+          });
+          if (!putRes.ok) {
+            throw new Error(`R2 direct upload failed: ${putRes.status}`);
           }
-        );
-        finalBlobUrl = clientUploadResult.url;
+          finalBlobUrl = presignData.fileUrl;
+        } else {
+          const { upload } = await import('@vercel/blob/client');
+          const clientUploadResult = await upload(
+            targetPath,
+            blob,
+            {
+              access: 'private',
+              handleUploadUrl: '/api/v1/meetings/upload-token',
+            }
+          );
+          finalBlobUrl = clientUploadResult.url;
+        }
       } catch (clientUploadErr) {
         console.warn('Direct client upload fallback to server API:', clientUploadErr);
       }

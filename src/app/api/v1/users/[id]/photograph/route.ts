@@ -29,7 +29,7 @@ export async function GET(
       return NextResponse.json({ success: false, message: 'Photograph not found.' }, { status: 404 });
     }
 
-    if (user.photograph.startsWith('http') || user.photograph.includes('blob.vercel-storage.com')) {
+    if (user.photograph.startsWith('r2://') || user.photograph.startsWith('http') || user.photograph.includes('blob.vercel-storage.com')) {
       try {
         const { fetchBlobContent } = await import('@/lib/blob');
         const content = await fetchBlobContent(user.photograph);

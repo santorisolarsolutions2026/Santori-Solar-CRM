@@ -115,7 +115,7 @@ export async function GET(
     let fileBuffer: Uint8Array;
     let contentType = 'audio/webm';
 
-    if (audioPath.startsWith('http://') || audioPath.startsWith('https://') || audioPath.includes('blob.vercel-storage.com')) {
+    if (audioPath.startsWith('r2://') || audioPath.startsWith('http://') || audioPath.startsWith('https://') || audioPath.includes('blob.vercel-storage.com')) {
       try {
         const { fetchBlobContent } = await import('@/lib/blob');
         const content = await fetchBlobContent(audioPath);
@@ -227,7 +227,7 @@ export async function GET(
 }
 
 async function deleteSingleFile(filePath: string) {
-  if (filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.includes('blob.vercel-storage.com')) {
+  if (filePath.startsWith('r2://') || filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.includes('blob.vercel-storage.com')) {
     try {
       const { deleteBlobFile } = await import('@/lib/blob');
       await deleteBlobFile(filePath);

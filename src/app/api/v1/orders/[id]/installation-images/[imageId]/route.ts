@@ -46,7 +46,7 @@ export async function GET(
       return NextResponse.json({ success: false, message: 'Image not found.' }, { status: 404 });
     }
 
-    if (image.filePath.startsWith('http') || image.filePath.includes('blob.vercel-storage.com')) {
+    if (image.filePath.startsWith('r2://') || image.filePath.startsWith('http') || image.filePath.includes('blob.vercel-storage.com')) {
       try {
         const { fetchBlobContent } = await import('@/lib/blob');
         const content = await fetchBlobContent(image.filePath);
@@ -145,7 +145,7 @@ export async function DELETE(
     });
 
     // Delete file from Vercel Blob or disk
-    if (image.filePath.startsWith('http') || image.filePath.includes('blob.vercel-storage.com')) {
+    if (image.filePath.startsWith('r2://') || image.filePath.startsWith('http') || image.filePath.includes('blob.vercel-storage.com')) {
       try {
         const { deleteBlobFile } = await import('@/lib/blob');
         await deleteBlobFile(image.filePath);
