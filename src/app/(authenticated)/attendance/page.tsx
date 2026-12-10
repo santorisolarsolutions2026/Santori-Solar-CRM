@@ -106,7 +106,7 @@ export default function AttendancePage() {
     return d.toISOString().split('T')[0];
   });
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<'team' | 'personal' | 'monthly'>('team');
+  const [activeTab, setActiveTab] = useState<'team' | 'personal' | 'monthly' | 'summary'>('team');
 
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [teamRoster, setTeamRoster] = useState<TeamRosterItem[]>([]);
@@ -119,6 +119,12 @@ export default function AttendancePage() {
   const [monthlyRecords, setMonthlyRecords] = useState<AttendanceRecord[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [monthlyLoading, setMonthlyLoading] = useState(false);
+  const [monthlyViewMode, setMonthlyViewMode] = useState<'calendar' | 'list'>('calendar');
+  const [selectedCalendarDay, setSelectedCalendarDay] = useState<string | null>(null);
+  const [summaryRows, setSummaryRows] = useState<any[]>([]);
+  const [summaryDaysInMonth, setSummaryDaysInMonth] = useState<number>(30);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [summarySearch, setSummarySearch] = useState('');
 
   // Holidays and Overrides states
   const isIT = user?.department?.name?.toLowerCase().trim() === 'it';
@@ -276,7 +282,7 @@ export default function AttendancePage() {
     try {
       setMonthlyLoading(true);
       const isSelf = targetId === user?.id?.toString();
-      const res = await fetch(`/api/v1/attendance?scope=${isSelf ? 'personal' : 'team'}&user_id=${targetId}&month=${selectedMonth}&year=${selectedYear}`);
+      const res = await fetch(`/api/v1/attendance?scope=${isSelf ? 'personal' : 'team'}&user_id=${targetId}&month=${selectedMonth}&year=${selectedYear}`, { cache: 'no-store' });
       const data = await res.json();
       if (data.success && data.data) {
         setMonthlyRecords(data.data.records || []);
@@ -294,6 +300,22 @@ export default function AttendancePage() {
     window.open(`/api/v1/attendance/monthly-report?month=${targetMonth}&year=${targetYear}&format=csv`, '_blank');
   };
 
+  const fetchAllStaffSummary = async () => {
+    try {
+      setSummaryLoading(true);
+      const res = await fetch(`/api/v1/attendance/monthly-report?month=${selectedMonth}&year=${selectedYear}&format=json`, { cache: 'no-store' });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setSummaryRows(data.data.registerRows || []);
+        setSummaryDaysInMonth(data.data.daysInMonth || 30);
+      }
+    } catch (err) {
+      console.error('Error fetching staff summary:', err);
+    } finally {
+      setSummaryLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (user) {
       fetchEmployees();
@@ -304,6 +326,8 @@ export default function AttendancePage() {
   useEffect(() => {
     if (activeTab === 'monthly') {
       fetchMonthlyRecords();
+    } else if (activeTab === 'summary' && (isAdmin || user?.role === 'director')) {
+      fetchAllStaffSummary();
     }
   }, [selectedEmployeeId, selectedMonth, selectedYear, activeTab, user?.id]);
 
@@ -314,7 +338,7 @@ export default function AttendancePage() {
   const fetchAttendanceData = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`/api/v1/attendance?date=${selectedDate}&scope=${activeTab}`);
+      const res = await fetch(`/api/v1/attendance?date=${selectedDate}&scope=${activeTab}`, { cache: 'no-store' });
       const data = await res.json();
       if (data.success && data.data) {
         setRecords(data.data.records || []);
@@ -329,7 +353,7 @@ export default function AttendancePage() {
 
   const fetchTodayAttendance = async () => {
     try {
-      const res = await fetch('/api/v1/attendance/today');
+      const res = await fetch('/api/v1/attendance/today', { cache: 'no-store' });
       const data = await res.json();
       if (data.success) {
         setTodayAttendance(data.data);
@@ -340,7 +364,9 @@ export default function AttendancePage() {
   };
 
   useEffect(() => {
-    fetchAttendanceData();
+    if (activeTab === 'team' || activeTab === 'personal') {
+      fetchAttendanceData();
+    }
     fetchTodayAttendance();
   }, [selectedDate, activeTab]);
 
@@ -439,16 +465,70 @@ export default function AttendancePage() {
   const avgWorkMin = completedDays.length > 0 ? Math.round(totalWorkMin / completedDays.length) : 0;
   const avgWorkHoursStr = `${Math.floor(avgWorkMin / 60)}h ${avgWorkMin % 60}m`;
 
-  const lateMarksCount = monthlyRecords.filter(r => r.status === 'late' || (r.notes && (r.notes.includes('between 10:06 AM - 10:15 AM') || r.notes.includes('Late check-in')))).length;
+  const lateMarksCount = monthlyRecords.filter(
+    r =>
+      r.status !== 'half_day' &&
+      r.status !== 'absent' &&
+      r.status !== 'leave' &&
+      (r.status === 'late' || (r.notes && r.notes.includes('between 10:06 AM - 10:15 AM')))
+  ).length;
   const lateCheckinsCount = lateMarksCount;
 
-  const halfDaysCount = monthlyRecords.filter(r => r.status === 'half_day' || (r.notes && (r.notes.includes('Half Day') || r.notes.includes('Auto-closed')))).length;
-  const fullDaysCount = monthlyRecords.filter(r => (r.status === 'completed' || r.status === 'present') && (!r.notes || !r.notes.includes('Half Day'))).length;
+  const isHalfDayRecord = (r: any) =>
+    r.status === 'half_day' ||
+    (r.status !== 'completed' && r.status !== 'present' && r.status !== 'late' && Boolean(r.notes && r.notes.includes('Half Day')));
+
+  const halfDaysCount = monthlyRecords.filter(isHalfDayRecord).length;
+  const fullDaysCount = monthlyRecords.filter(
+    r => (r.status === 'completed' || r.status === 'present' || r.status === 'late') && !isHalfDayRecord(r)
+  ).length;
 
   const lateDeduction = Math.floor(lateMarksCount / 3) * 0.5;
-  const effectiveAttendance = Math.max(0, parseFloat((fullDaysCount + (halfDaysCount * 0.5) - lateDeduction).toFixed(1)));
 
-  const todayDateStr = new Date().toISOString().split('T')[0];
+  const todayDateStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const recordsByDate = new Map(monthlyRecords.map(r => [r.date.split('T')[0], r]));
+  const dayStatusList = monthlyDays.map(dayDate => {
+    const dayStr = dayDate.toISOString().split('T')[0];
+    const isMon = dayDate.getUTCDay() === 1;
+    const isHol = holidays.some(h => h.date.split('T')[0] === dayStr);
+    if (isMon || isHol) {
+      return { dayStr, kind: isMon ? 'MON' : 'H' };
+    }
+    const rec = recordsByDate.get(dayStr);
+    if (rec) {
+      return { dayStr, kind: rec.status === 'absent' || rec.status === 'leave' ? 'A' : 'W' };
+    }
+    return { dayStr, kind: dayStr <= todayDateStr ? 'A' : '-' };
+  });
+
+  let paidOffDays = 0;
+  let sandwichedOffDays = 0;
+  let idx = 0;
+  while (idx < dayStatusList.length) {
+    if (dayStatusList[idx].kind === 'MON' || dayStatusList[idx].kind === 'H') {
+      const spanStart = idx;
+      while (idx < dayStatusList.length && (dayStatusList[idx].kind === 'MON' || dayStatusList[idx].kind === 'H')) {
+        idx++;
+      }
+      const spanEnd = idx - 1;
+      const prevKind = spanStart > 0 ? dayStatusList[spanStart - 1].kind : null;
+      const nextKind = spanEnd < dayStatusList.length - 1 ? dayStatusList[spanEnd + 1].kind : null;
+      const isSandwiched = (prevKind === 'A' || prevKind === 'A(S)') && nextKind === 'A';
+      for (let s = spanStart; s <= spanEnd; s++) {
+        if (isSandwiched) {
+          dayStatusList[s].kind = 'A(S)';
+          if (dayStatusList[s].dayStr <= todayDateStr) sandwichedOffDays++;
+        } else if (dayStatusList[s].dayStr <= todayDateStr) {
+          paidOffDays++;
+        }
+      }
+    } else {
+      idx++;
+    }
+  }
+
+  const effectiveAttendance = Math.max(0, parseFloat((fullDaysCount + (halfDaysCount * 0.5) + paidOffDays - lateDeduction).toFixed(1)));
+
   const pastWorkingDays = monthlyDays.filter(dayDate => {
     const dayStr = dayDate.toISOString().split('T')[0];
     const isMon = dayDate.getUTCDay() === 1;
@@ -688,7 +768,7 @@ export default function AttendancePage() {
       {/* Filter and Search Controls */}
       <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row gap-4 justify-between items-center">
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-          {activeTab !== 'monthly' && (
+          {activeTab !== 'monthly' && activeTab !== 'summary' && (
             <div className="flex items-center gap-2 bg-[var(--bg-main)] border border-[var(--border-color)] px-3 py-2 rounded-xl text-xs text-[var(--text-primary)]">
               <Calendar className="w-4 h-4 text-[#4F7D32] shrink-0" />
               <input
@@ -730,6 +810,17 @@ export default function AttendancePage() {
             >
               Monthly History
             </button>
+            {(isAdmin || user?.role === 'director') && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('summary')}
+                className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  activeTab === 'summary' ? 'bg-[#4F7D32] hover:bg-[#436A2B] text-white shadow' : 'text-slate-450 hover:text-white'
+                }`}
+              >
+                All Staff Summary
+              </button>
+            )}
           </div>
         </div>
 
@@ -797,13 +888,88 @@ export default function AttendancePage() {
                 />
               </div>
             </div>
+            {/* View Toggle (Calendar | List) */}
+            <div className="flex bg-[var(--bg-main)] border border-[var(--border-color)] p-1 rounded-xl">
+              <button
+                type="button"
+                onClick={() => setMonthlyViewMode('calendar')}
+                className={`py-1 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  monthlyViewMode === 'calendar' ? 'bg-[#4F7D32] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                Calendar
+              </button>
+              <button
+                type="button"
+                onClick={() => setMonthlyViewMode('list')}
+                className={`py-1 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  monthlyViewMode === 'list' ? 'bg-[#4F7D32] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                List
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'summary' && (
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <div className="relative w-full sm:w-56">
+              <input
+                type="text"
+                value={summarySearch}
+                onChange={(e) => setSummarySearch(e.target.value)}
+                placeholder="Search employee, ID or dept..."
+                className="block w-full pl-9 pr-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#4F7D32]/50 text-xs"
+              />
+              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-2.5" />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold shrink-0">Month:</span>
+              <div className="w-36">
+                <CustomDropdown
+                  options={Array.from({ length: 12 }, (_, i) => i + 1).map((m) => ({
+                    value: m.toString(),
+                    label: new Date(2000, m - 1, 1).toLocaleString('default', { month: 'long' }),
+                  }))}
+                  value={selectedMonth.toString()}
+                  onChange={(val) => setSelectedMonth(parseInt(val, 10))}
+                  placeholder="Select Month..."
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold shrink-0">Year:</span>
+              <div className="w-28">
+                <CustomDropdown
+                  options={[-2, -1, 0, 1].map((offset) => {
+                    const y = new Date().getFullYear() + offset;
+                    return { value: y.toString(), label: y.toString() };
+                  })}
+                  value={selectedYear.toString()}
+                  onChange={(val) => setSelectedYear(parseInt(val, 10))}
+                  placeholder="Select Year..."
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleDownloadAttendanceRegister()}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4F7D32] hover:bg-[#436A2B] text-white text-xs font-bold cursor-pointer transition-colors"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              CSV
+            </button>
           </div>
         )}
       </div>
 
       {/* Attendance Roster Table */}
       <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-xl">
-        {loading ? (
+        {loading && (activeTab === 'team' || activeTab === 'personal') ? (
           <div className="p-12 text-center text-[var(--text-secondary)] flex flex-col items-center gap-3">
             <Loader2 className="w-6 h-6 animate-spin text-[#4F7D32]" />
             <span className="text-xs font-semibold">Loading daily attendance records...</span>
@@ -1007,7 +1173,7 @@ export default function AttendancePage() {
               </tbody>
             </table>
           </div>
-        ) : (
+        ) : activeTab === 'monthly' ? (
           <div className="space-y-6">
             {/* Monthly Stats Summary Cards - 6 Separate Clear Metric Blocks */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 p-5 bg-[var(--bg-card)]/20 border-b border-[var(--border-color)]">
@@ -1016,7 +1182,10 @@ export default function AttendancePage() {
                 <div>
                   <span className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold block">Effective Attendance</span>
                   <span className="text-lg font-extrabold text-[#4F7D32] mt-0.5 block font-mono">
-                    {effectiveAttendance} <span className="text-xs text-[var(--text-muted)] font-sans font-normal">/ {totalWorkingDays} days</span>
+                    {effectiveAttendance} <span className="text-xs text-[var(--text-muted)] font-sans font-normal">/ {monthlyDays.length} days</span>
+                  </span>
+                  <span className="text-[10px] text-[var(--text-muted)] block mt-0.5 font-medium">
+                    +{paidOffDays} Paid Off{paidOffDays === 1 ? '' : 's'}{sandwichedOffDays > 0 ? ` • ${sandwichedOffDays} Sandwich` : ''}
                   </span>
                 </div>
                 <div className="flex items-center justify-center text-[#4F7D32] shrink-0">
@@ -1097,11 +1266,206 @@ export default function AttendancePage() {
               </div>
             </div>
 
-            {/* Monthly Calendar Tabular List */}
+            {/* Monthly Calendar Grid or Tabular List */}
             {monthlyLoading ? (
               <div className="p-12 text-center text-[var(--text-secondary)] flex flex-col items-center gap-3">
                 <Loader2 className="w-6 h-6 animate-spin text-[#4F7D32]" />
                 <span className="text-xs font-semibold">Loading monthly logs...</span>
+              </div>
+            ) : monthlyViewMode === 'calendar' ? (
+              <div className="p-5 space-y-4">
+                {/* Compact Legend */}
+                <div className="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-700 dark:text-[var(--text-secondary)]">
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#CBE5BC] border border-[#4F7D32] dark:bg-[#4F7D32]/35 dark:border-[#6EA846] inline-block" /> Present (P)</span>
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-amber-200 border border-amber-500 dark:bg-amber-500/25 dark:border-amber-500/50 inline-block" /> Half Day (HD)</span>
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-rose-200 border border-rose-500 dark:bg-rose-500/25 dark:border-rose-500/50 inline-block" /> Absent (A)</span>
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-orange-200 border border-orange-500 dark:bg-orange-500/25 dark:border-orange-500/50 inline-block" /> Sandwich A(S)</span>
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-slate-200 border border-slate-400 dark:bg-slate-500/25 dark:border-slate-500/40 inline-block" /> Weekly Off (WO)</span>
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-indigo-200 border border-indigo-500 dark:bg-indigo-500/25 dark:border-indigo-500/50 inline-block" /> Holiday (H)</span>
+                </div>
+
+                {/* 7-Column Calendar Grid (Mon - Sun) */}
+                <div className="overflow-x-auto">
+                  <div className="min-w-[700px]">
+                    <div className="grid grid-cols-7 gap-2 mb-2">
+                      {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+                        <div key={d} className="text-center text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-[var(--text-muted)] py-1">
+                          {d}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-2">
+                      {Array.from({ length: monthlyDays.length > 0 ? (monthlyDays[0].getUTCDay() + 6) % 7 : 0 }).map((_, emptyIdx) => (
+                        <div key={`empty-${emptyIdx}`} className="min-h-[84px] rounded-xl bg-slate-100/60 dark:bg-[var(--bg-main)]/20 border border-transparent" />
+                      ))}
+
+                      {monthlyDays.map((dayDate, dayIdx) => {
+                        const dayStr = dayDate.toISOString().split('T')[0];
+                        const dayNum = dayDate.getUTCDate();
+                        const record = recordsByDate.get(dayStr);
+                        const dayKind = dayStatusList[dayIdx]?.kind || '-';
+                        const holidayObj = holidays.find(h => h.date.split('T')[0] === dayStr);
+                        const isToday = dayStr === todayDateStr;
+                        const isFuture = dayStr > todayDateStr;
+                        const isSelected = selectedCalendarDay === dayStr;
+
+                        let cellStyle = 'bg-slate-100 border-slate-300 dark:bg-[var(--bg-main)]/40 dark:border-[var(--border-color)]';
+                        let codeLabel = '-';
+                        let codeClass = 'text-slate-600 dark:text-[var(--text-muted)]';
+                        let todayRingClass = 'ring-2 ring-slate-700 dark:ring-slate-300';
+
+                        if (dayKind === 'A(S)') {
+                          cellStyle = 'bg-orange-100 border-orange-400 dark:bg-orange-500/10 dark:border-orange-500/30';
+                          codeLabel = 'A(S)';
+                          codeClass = 'text-orange-800 dark:text-orange-400';
+                          todayRingClass = 'ring-2 ring-orange-700 dark:ring-orange-400';
+                        } else if (dayKind === 'MON') {
+                          cellStyle = 'bg-slate-200 border-slate-400 dark:bg-slate-500/10 dark:border-slate-500/20';
+                          codeLabel = 'WO';
+                          codeClass = 'text-slate-800 dark:text-slate-400';
+                          todayRingClass = 'ring-2 ring-slate-700 dark:ring-slate-300';
+                        } else if (dayKind === 'H') {
+                          cellStyle = 'bg-indigo-100 border-indigo-400 dark:bg-indigo-500/10 dark:border-indigo-500/25';
+                          codeLabel = 'H';
+                          codeClass = 'text-indigo-800 dark:text-indigo-400';
+                          todayRingClass = 'ring-2 ring-indigo-700 dark:ring-indigo-400';
+                        } else if (isFuture && !record) {
+                          cellStyle = 'bg-slate-100 border-slate-300 dark:bg-[var(--bg-main)]/30 dark:border-[var(--border-color)] opacity-85 dark:opacity-60';
+                          codeLabel = '-';
+                          codeClass = 'text-slate-500 dark:text-[var(--text-muted)]';
+                          todayRingClass = 'ring-2 ring-slate-600 dark:ring-slate-400';
+                        } else if (record) {
+                          if (isHalfDayRecord(record)) {
+                            cellStyle = 'bg-amber-100 border-amber-400 dark:bg-amber-500/10 dark:border-amber-500/25';
+                            codeLabel = 'HD';
+                            codeClass = 'text-amber-800 dark:text-amber-400';
+                            todayRingClass = 'ring-2 ring-amber-700 dark:ring-amber-400';
+                          } else if (record.status === 'absent' || record.status === 'leave') {
+                            cellStyle = 'bg-rose-100 border-rose-400 dark:bg-rose-500/10 dark:border-rose-500/25';
+                            codeLabel = record.status === 'leave' ? 'L' : 'A';
+                            codeClass = 'text-rose-800 dark:text-rose-400';
+                            todayRingClass = 'ring-2 ring-rose-700 dark:ring-rose-400';
+                          } else if (record.status === 'checked_in') {
+                            cellStyle = 'bg-[#E6F2DF] border-[#4F7D32] dark:bg-[#4F7D32]/20 dark:border-[#4F7D32]/60';
+                            codeLabel = 'Active';
+                            codeClass = 'text-[#2E5218] dark:text-[#86CE5A]';
+                            todayRingClass = 'ring-2 ring-[#2E5218] dark:ring-[#86CE5A]';
+                          } else {
+                            const isLate = record.status === 'late' || (record.notes && (record.notes.includes('between 10:06 AM - 10:15 AM') || record.notes.includes('Late check-in')));
+                            cellStyle = 'bg-[#E6F2DF] border-[#4F7D32] dark:bg-[#4F7D32]/20 dark:border-[#4F7D32]/55';
+                            codeLabel = isLate ? 'P (L)' : 'P';
+                            codeClass = 'text-[#2E5218] dark:text-[#86CE5A]';
+                            todayRingClass = 'ring-2 ring-[#2E5218] dark:ring-[#86CE5A]';
+                          }
+                        } else if (!isFuture) {
+                          cellStyle = 'bg-rose-100 border-rose-400 dark:bg-rose-500/10 dark:border-rose-500/25';
+                          codeLabel = 'A';
+                          codeClass = 'text-rose-800 dark:text-rose-400';
+                          todayRingClass = 'ring-2 ring-rose-700 dark:ring-rose-400';
+                        }
+
+                        const hrsStr = record?.workDurationMin
+                          ? `${Math.floor(record.workDurationMin / 60)}h ${record.workDurationMin % 60}m`
+                          : null;
+
+                        return (
+                          <button
+                            key={dayStr}
+                            type="button"
+                            onClick={() => setSelectedCalendarDay(isSelected ? null : dayStr)}
+                            className={`min-h-[84px] p-2.5 rounded-xl border text-left flex flex-col justify-between transition-colors cursor-pointer hover:border-[#4F7D32]/60 ${cellStyle} ${
+                              isToday ? todayRingClass : ''
+                            } ${isSelected ? 'ring-2 ring-black dark:ring-white' : ''}`}
+                          >
+                            <div className="flex items-center justify-between w-full">
+                              <span className={`text-[13px] font-bold font-sans tabular-nums ${isToday ? 'text-[#4F7D32]' : 'text-slate-900 dark:text-[var(--text-primary)]'}`}>
+                                {dayNum}
+                              </span>
+                              <span className={`text-[10px] font-extrabold uppercase tracking-wide ${codeClass}`}>
+                                {codeLabel}
+                              </span>
+                            </div>
+
+                            <div className="mt-2 space-y-0.5">
+                              {holidayObj ? (
+                                <span className="text-[10px] text-indigo-700 dark:text-indigo-300 font-semibold block truncate" title={holidayObj.name}>
+                                  {holidayObj.name}
+                                </span>
+                              ) : hrsStr ? (
+                                <>
+                                  <span className="text-xs font-sans tabular-nums font-bold text-slate-900 dark:text-[var(--text-primary)] block">{hrsStr}</span>
+                                  <span className="text-[10px] font-sans tabular-nums font-medium text-slate-600 dark:text-[var(--text-muted)] block truncate">
+                                    {new Date(record!.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                    {record!.checkOut ? ` - ${new Date(record!.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+                                  </span>
+                                </>
+                              ) : dayKind === 'A(S)' ? (
+                                <span className="text-[10px] text-orange-700 dark:text-orange-400 font-semibold block">Sandwich</span>
+                              ) : dayKind === 'MON' ? (
+                                <span className="text-[10px] text-slate-600 dark:text-[var(--text-muted)] font-medium block">Monday Off</span>
+                              ) : null}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Selected Date Detail Strip */}
+                {selectedCalendarDay && (() => {
+                  const selDate = monthlyDays.find(d => d.toISOString().split('T')[0] === selectedCalendarDay);
+                  const selIdx = monthlyDays.findIndex(d => d.toISOString().split('T')[0] === selectedCalendarDay);
+                  const selRec = recordsByDate.get(selectedCalendarDay);
+                  const isWeekend = selDate ? selDate.getUTCDay() === 1 : false;
+                  const isFuture = selectedCalendarDay > todayDateStr;
+                  const selKind = selIdx >= 0 ? dayStatusList[selIdx]?.kind : undefined;
+
+                  return (
+                    <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-slate-300 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="font-bold text-[var(--text-primary)]">
+                            {selDate?.toLocaleDateString('default', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                          </span>
+                          {renderStatusBadge(selRec, isFuture, isWeekend, selectedCalendarDay)}
+                          {selKind === 'A(S)' && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-500/15 text-orange-500">Sandwich Penalty</span>
+                          )}
+                        </div>
+                        {selRec ? (
+                          <div className="text-[11px] text-[var(--text-secondary)] flex flex-wrap gap-x-4 gap-y-1 font-mono">
+                            <span>In: {new Date(selRec.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            <span>Out: {selRec.checkOut ? new Date(selRec.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-'}</span>
+                            {selRec.workDurationMin && <span>Hours: {Math.floor(selRec.workDurationMin / 60)}h {selRec.workDurationMin % 60}m</span>}
+                            {selRec.checkInLocation && <span className="font-sans">Loc: {selRec.checkInLocation}</span>}
+                          </div>
+                        ) : (
+                          <p className="text-[11px] text-[var(--text-muted)]">No check-in record for this date.</p>
+                        )}
+                        {selRec?.notes && (
+                          <p className="text-[11px] text-[var(--text-muted)] italic">{selRec.notes}</p>
+                        )}
+                      </div>
+
+                      {user?.role === 'admin' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOverrideUserId(parseInt(selectedEmployeeId, 10));
+                            setOverrideDate(selectedCalendarDay);
+                            setOverrideStatus(selRec ? selRec.status : 'absent');
+                            setShowOverrideModal(true);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-[#4F7D32] hover:bg-[#436A2B] text-white text-xs font-bold cursor-pointer shrink-0 self-start sm:self-center"
+                        >
+                          Override Status
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -1207,6 +1571,87 @@ export default function AttendancePage() {
                   </tbody>
                 </table>
               </div>
+            )}
+          </div>
+        ) : null}
+
+        {activeTab === 'summary' && (
+          <div className="overflow-x-auto">
+            {summaryLoading ? (
+              <div className="p-12 text-center text-[var(--text-secondary)] flex flex-col items-center gap-3">
+                <Loader2 className="w-6 h-6 animate-spin text-[#4F7D32]" />
+                <span className="text-xs font-semibold">Loading all staff attendance summary...</span>
+              </div>
+            ) : (
+              <table className="w-full text-left border-collapse min-w-[900px]">
+                <thead>
+                  <tr className="border-b border-[var(--border-color)] bg-[var(--bg-card)]/40 text-slate-700 dark:text-[var(--text-secondary)] text-[11px] font-bold uppercase tracking-wider">
+                    <th className="py-3.5 px-5">Employee</th>
+                    <th className="py-3.5 px-3 text-center">Full (P)</th>
+                    <th className="py-3.5 px-3 text-center">Half (HD)</th>
+                    <th className="py-3.5 px-3 text-center">Late (Cut)</th>
+                    <th className="py-3.5 px-3 text-center">Absent (A)</th>
+                    <th className="py-3.5 px-3 text-center">Sandwich</th>
+                    <th className="py-3.5 px-3 text-center">Paid Offs</th>
+                    <th className="py-3.5 px-5 text-right">Payable Days</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-xs font-medium text-[var(--text-primary)]">
+                  {summaryRows
+                    .filter((r) => {
+                      const q = summarySearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        r.name?.toLowerCase().includes(q) ||
+                        r.employeeId?.toLowerCase().includes(q) ||
+                        r.department?.toLowerCase().includes(q)
+                      );
+                    })
+                    .map((row) => (
+                      <tr
+                        key={row.userId}
+                        className="hover:bg-slate-100/70 dark:hover:bg-[var(--bg-card)]/40 transition-colors"
+                      >
+                        <td className="py-3 px-5">
+                          <span className="font-bold text-slate-900 dark:text-[var(--text-primary)] block">{row.name}</span>
+                          <span className="text-[11px] text-slate-600 dark:text-[var(--text-muted)]">
+                            {row.employeeId} • {row.department}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-center font-sans tabular-nums font-bold text-[#2E5218] dark:text-[#86CE5A]">
+                          {row.presentDays}
+                        </td>
+                        <td className="py-3 px-3 text-center font-sans tabular-nums font-bold text-amber-700 dark:text-amber-400">
+                          {row.halfDays}
+                        </td>
+                        <td className="py-3 px-3 text-center font-sans tabular-nums text-slate-700 dark:text-[var(--text-secondary)]">
+                          {row.lateDays} {row.lateDeduction > 0 ? <span className="text-rose-600 dark:text-rose-400 font-bold">(-{row.lateDeduction})</span> : ''}
+                        </td>
+                        <td className="py-3 px-3 text-center font-sans tabular-nums font-bold text-rose-700 dark:text-rose-400">
+                          {row.absentDays}
+                        </td>
+                        <td className="py-3 px-3 text-center font-sans tabular-nums font-semibold text-orange-700 dark:text-orange-400">
+                          {row.sandwichDays || 0}
+                        </td>
+                        <td className="py-3 px-3 text-center font-sans tabular-nums font-semibold text-slate-700 dark:text-[var(--text-secondary)]">
+                          +{row.paidHolidayDays || 0}
+                        </td>
+                        <td className="py-3 px-5 text-right font-sans tabular-nums">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#E6F2DF] border border-[#4F7D32]/50 text-[#2E5218] dark:bg-[#4F7D32]/20 dark:border-[#4F7D32]/55 dark:text-[#86CE5A] font-extrabold text-xs">
+                            {row.totalPayableDays} / {summaryDaysInMonth}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  {summaryRows.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="py-10 text-center text-xs text-[var(--text-muted)]">
+                        No attendance records found for this month.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             )}
           </div>
         )}

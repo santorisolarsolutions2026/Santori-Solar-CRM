@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getAuthenticatedUser, getUserSession } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: Request) {
   try {
     const userPayload = getAuthenticatedUser(req);
@@ -26,15 +28,15 @@ export async function GET(req: Request) {
     const startDateStr = `${year}-${String(month).padStart(2, '0')}-01`;
     const endDateStr = `${year}-${String(month).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
 
-    // 1. Fetch holidays in this month range
-    const startOfMonthDate = new Date(year, month - 1, 1, 0, 0, 0, 0);
-    const endOfMonthDate = new Date(year, month, 0, 23, 59, 59, 999);
+    // 1. Fetch holidays in this month range (UTC midnight aligned with attendance.date)
+    const startOfMonthDate = new Date(Date.UTC(year, month - 1, 1));
+    const endOfMonthDate = new Date(Date.UTC(year, month, 1));
 
     const holidaysList = await prisma.gazettedHoliday.findMany({
       where: {
         date: {
           gte: startOfMonthDate,
-          lte: endOfMonthDate,
+          lt: endOfMonthDate,
         },
       },
     });
@@ -66,7 +68,7 @@ export async function GET(req: Request) {
       where: {
         date: {
           gte: startOfMonthDate,
-          lte: endOfMonthDate,
+          lt: endOfMonthDate,
         },
       },
     });
@@ -78,7 +80,7 @@ export async function GET(req: Request) {
       attendanceMap.set(`${rec.userId}_${recDateStr}`, rec);
     });
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 
     // Build Register rows
     const registerRows = allUsers.map((emp) => {
@@ -109,7 +111,11 @@ export async function GET(req: Request) {
         } else {
           totalWorkingDays++;
           if (rec) {
-            const isLateMark = rec.status === 'late' || (rec.notes && rec.notes.includes('between 10:06 AM - 10:15 AM'));
+            const isLateMark =
+              rec.status !== 'half_day' &&
+              rec.status !== 'absent' &&
+              rec.status !== 'leave' &&
+              (rec.status === 'late' || (rec.notes && rec.notes.includes('between 10:06 AM - 10:15 AM')));
             if (isLateMark) {
               lateDays++;
             }
@@ -123,9 +129,11 @@ export async function GET(req: Request) {
             } else if (rec.status === 'leave') {
               dayStatuses[day] = 'L';
               absentDays++;
-            } else if (rec.status === 'late' || rec.status === 'checked_in') {
+            } else if (rec.status === 'late') {
               dayStatuses[day] = isLateMark ? 'P(L)' : 'P';
               presentDays++;
+            } else if (rec.status === 'checked_in') {
+              dayStatuses[day] = 'ACT';
             } else {
               dayStatuses[day] = 'A';
               absentDays++;
@@ -174,9 +182,19 @@ export async function GET(req: Request) {
         }
       }
 
+      // Count non-sandwiched Weekly Offs (Mondays) & Gazetted Holidays up to today
+      let paidHolidayDays = 0;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        if ((dayStatuses[day] === 'MON' || dayStatuses[day] === 'H') && dateStr <= todayStr) {
+          paidHolidayDays++;
+        }
+      }
+
       // Apply 3 Late Marks = 1 Half Day (-0.5) deduction
       const lateDeduction = Math.floor(lateDays / 3) * 0.5;
       const totalEffectivePresent = Math.max(0, parseFloat((presentDays + halfDays * 0.5 - lateDeduction).toFixed(2)));
+      const totalPayableDays = Math.max(0, parseFloat((totalEffectivePresent + paidHolidayDays).toFixed(2)));
 
       return {
         userId: emp.id,
@@ -193,8 +211,10 @@ export async function GET(req: Request) {
         lateDeduction,
         absentDays,
         holidayDays,
+        paidHolidayDays,
         sandwichDays,
         totalEffectivePresent,
+        totalPayableDays,
       };
     });
 
@@ -217,9 +237,11 @@ export async function GET(req: Request) {
       const lateDeductRow = ['Late Penalty Deduction', ...registerRows.map((r) => `-${r.lateDeduction || 0} days`)];
       const absentRow = ['Absent / Leaves', ...registerRows.map((r) => String(r.absentDays))];
       const sandwichRow = ['Sandwich Leaves (Monday Penalty)', ...registerRows.map((r) => String(r.sandwichDays || 0))];
-      const effectiveRow = ['FINAL EFFECTIVE ATTENDANCE', ...registerRows.map((r) => String(r.totalEffectivePresent))];
+      const paidOffsRow = ['Paid Offs (Non-Sandwiched Mon + Holidays)', ...registerRows.map((r) => String(r.paidHolidayDays || 0))];
+      const effectiveRow = ['Worked Effective Days', ...registerRows.map((r) => String(r.totalEffectivePresent))];
+      const payableRow = ['TOTAL PAYABLE DAYS (SALARY)', ...registerRows.map((r) => String(r.totalPayableDays))];
 
-      [empIdRow, desigRow, locRow, totalWorkRow, presentRow, halfDaysRow, lateMarksRow, lateDeductRow, absentRow, sandwichRow, effectiveRow].forEach((rowArr) => {
+      [empIdRow, desigRow, locRow, totalWorkRow, presentRow, halfDaysRow, lateMarksRow, lateDeductRow, absentRow, sandwichRow, paidOffsRow, effectiveRow, payableRow].forEach((rowArr) => {
         csv += rowArr.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',') + '\n';
       });
 

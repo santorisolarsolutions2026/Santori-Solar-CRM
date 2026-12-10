@@ -3,6 +3,8 @@ import { prisma, Prisma } from '@/lib/db';
 import { getAuthenticatedUser, getUserPermissions } from '@/lib/auth';
 import { autoCloseAttendanceRecord } from '@/lib/attendanceAutoClose';
 
+export const dynamic = 'force-dynamic';
+
 function getAttendanceModel() {
   const model = (prisma as any).attendance;
   if (!model) {
