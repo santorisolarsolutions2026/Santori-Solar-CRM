@@ -34,6 +34,7 @@ import {
   Lock,
   Settings,
   Download,
+  Phone,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -43,6 +44,7 @@ import { LeadTrackingTimeline } from '@/components/LeadTrackingTimeline';
 import { getLeadAssignedDisplay } from '@/lib/permissions';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import AdvancedQueryBuilder, { Group } from '@/components/AdvancedQueryBuilder';
+import { addLeadsToDialerQueue, DialerLead } from '@/lib/dialerQueue';
 
 interface Lead {
   id: number;
@@ -588,6 +590,47 @@ export default function LeadsPage() {
   // Multiple selection and bulk actions states
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [customSelectVal, setCustomSelectVal] = useState('');
+  const [sendingToDialer, setSendingToDialer] = useState(false);
+
+  const handleSendToDialer = async () => {
+    if (!user?.id || selectedIds.length === 0 || sendingToDialer) return;
+    setSendingToDialer(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`/api/v1/leads/dialer-queue?ids=${selectedIds.join(',')}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Failed to queue leads for Power Dialer');
+      }
+      const fetchedLeads: DialerLead[] = Array.isArray(data.data) ? data.data : [];
+      if (fetchedLeads.length === 0) {
+        const msg = 'No callable leads found in your selection (closed/won leads cannot be queued).';
+        if ((window as any).showToast) (window as any).showToast(msg, 'warning');
+        else alert(msg);
+        return;
+      }
+
+      const { added, skippedDuplicates } = addLeadsToDialerQueue(user.id, fetchedLeads);
+      const nonCallableCount = Math.max(0, selectedIds.length - fetchedLeads.length);
+      const parts: string[] = [];
+      if (added > 0) parts.push(`${added} lead${added > 1 ? 's' : ''} added to Power Dialer (Tools → Power Dialer)`);
+      if (skippedDuplicates > 0) parts.push(`${skippedDuplicates} already in queue`);
+      if (nonCallableCount > 0) parts.push(`${nonCallableCount} non-callable skipped`);
+
+      const summaryMsg = parts.join(' • ') || 'Queue updated';
+      if ((window as any).showToast) (window as any).showToast(summaryMsg, added > 0 ? 'success' : 'info');
+      else alert(summaryMsg);
+      setSelectedIds([]);
+    } catch (err: any) {
+      const msg = err?.message || 'Failed to send leads to Power Dialer';
+      if ((window as any).showToast) (window as any).showToast(msg, 'error');
+      else alert(msg);
+    } finally {
+      setSendingToDialer(false);
+    }
+  };
 
   // Bulk Reassignment States
   const [showBulkAssignModal, setShowBulkAssignModal] = useState(false);
@@ -2248,6 +2291,21 @@ export default function LeadsPage() {
             </span>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={handleSendToDialer}
+              disabled={sendingToDialer}
+              style={{ backgroundColor: '#4F7D32', color: '#FFFFFF' }}
+              className="py-2 px-4 hover:brightness-95 text-white rounded-lg font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Send selected leads to your personal Power Dialer queue (Tools → Power Dialer)"
+            >
+              {sendingToDialer ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Phone className="w-3.5 h-3.5" />
+              )}
+              <span>Send to Dialer ({selectedIds.length})</span>
+            </button>
             {isAdmin && (
               <button
                 type="button"

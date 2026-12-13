@@ -81,7 +81,7 @@ export async function POST(
     }
 
     const body = await req.json();
-    const { to_status, remark, sub_status, followup_at, formB, formC, clearHistory, rescheduleDate, rescheduleTime } = body;
+    const { to_status, remark, sub_status, followup_at, formB, formC, clearHistory, rescheduleDate, rescheduleTime, isDialerCall, callDurationSec } = body;
 
     const toStatusNum = parseInt(to_status, 10);
     if (isNaN(toStatusNum) || toStatusNum < 1 || toStatusNum > 14) {
@@ -675,7 +675,7 @@ export async function POST(
         activityType = 'SALE_DONE';
       } else if (finalStatusNum === 3) {
         activityType = 'FOLLOW_UP';
-      } else if ([2, 5, 10, 11].includes(finalStatusNum)) {
+      } else if ([2, 5, 10, 11].includes(finalStatusNum) || isDialerCall) {
         activityType = 'CALL_MADE';
       }
 
@@ -688,6 +688,7 @@ export async function POST(
             fromStatus: lead.status,
             toStatus: finalStatusNum,
             remark,
+            ...(isDialerCall ? { source: 'power_dialer', callDurationSec: Number(callDurationSec) || 0 } : {}),
           }),
         },
       });

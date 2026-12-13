@@ -47,6 +47,7 @@ import {
   Globe,
   ShieldAlert,
   Radio,
+  Phone,
 } from 'lucide-react';
 import Link from 'next/link';
 import LeaderboardDrawer from '@/components/LeaderboardDrawer';
@@ -106,6 +107,7 @@ export default function AuthenticatedLayout({
   };
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     workspace: true,
+    tools: true,
     hr: true,
     admin: true,
   });
@@ -795,6 +797,18 @@ export default function AuthenticatedLayout({
           path: '/orders/completed',
           icon: PackageCheck,
           permission: 'ops:delivered_orders',
+        },
+      ]
+    },
+    {
+      id: 'tools',
+      title: 'Tools',
+      items: [
+        {
+          name: 'Power Dialer',
+          path: '/dialer',
+          icon: Phone,
+          permission: 'leads:view',
         },
       ]
     },
