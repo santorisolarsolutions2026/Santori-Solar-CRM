@@ -44,7 +44,6 @@ import { LeadTrackingTimeline } from '@/components/LeadTrackingTimeline';
 import { getLeadAssignedDisplay } from '@/lib/permissions';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import AdvancedQueryBuilder, { Group } from '@/components/AdvancedQueryBuilder';
-import { addLeadsToDialerQueue, DialerLead } from '@/lib/dialerQueue';
 
 interface Lead {
   id: number;
@@ -597,23 +596,30 @@ export default function LeadsPage() {
     setSendingToDialer(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`/api/v1/leads/dialer-queue?ids=${selectedIds.join(',')}`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const res = await fetch('/api/v1/dialer-queue', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ leadIds: selectedIds }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.message || 'Failed to queue leads for Power Dialer');
       }
-      const fetchedLeads: DialerLead[] = Array.isArray(data.data) ? data.data : [];
-      if (fetchedLeads.length === 0) {
+
+      const added = Number(data.added || 0);
+      const skippedDuplicates = Number(data.skippedDuplicates || 0);
+      const nonCallableCount = Number(data.nonCallableCount || 0);
+
+      if (added === 0 && skippedDuplicates === 0 && nonCallableCount > 0) {
         const msg = 'No callable leads found in your selection (closed/won leads cannot be queued).';
         if ((window as any).showToast) (window as any).showToast(msg, 'warning');
         else alert(msg);
         return;
       }
 
-      const { added, skippedDuplicates } = addLeadsToDialerQueue(user.id, fetchedLeads);
-      const nonCallableCount = Math.max(0, selectedIds.length - fetchedLeads.length);
       const parts: string[] = [];
       if (added > 0) parts.push(`${added} lead${added > 1 ? 's' : ''} added to Power Dialer (Tools → Power Dialer)`);
       if (skippedDuplicates > 0) parts.push(`${skippedDuplicates} already in queue`);

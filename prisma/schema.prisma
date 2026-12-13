@@ -75,6 +75,7 @@ model User {
   recordedPayments     Payment[]
   sessions             UserSession[]
   starredLeads         StarredLead[]
+  dialerQueueItems     DialerQueueItem[]
 }
 
 model Lead {
@@ -127,6 +128,7 @@ model Lead {
   notifications        Notification[]
   activities           Activity[]
   starredBy            StarredLead[]
+  dialerQueueItems     DialerQueueItem[]
 
   @@index([mobile])
   @@index([status])
@@ -485,5 +487,25 @@ model StarredLead {
 
   @@unique([userId, leadId])
   @@index([userId, priority])
+  @@index([leadId])
+}
+
+model DialerQueueItem {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  leadId        Int
+  bucket        String    @default("to_call") // 'to_call' | 'completed'
+  outcomeStatus Int?
+  outcomeLabel  String?
+  remark        String?
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, leadId])
+  @@index([userId, bucket])
   @@index([leadId])
 }

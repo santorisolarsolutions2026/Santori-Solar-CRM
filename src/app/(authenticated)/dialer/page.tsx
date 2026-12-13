@@ -23,12 +23,6 @@ import {
   DialerLead,
   DialerCompletedItem,
   UserDialerQueue,
-  getDialerQueue,
-  moveLeadToCompleted,
-  requeueCompletedLead,
-  removeLeadFromToCall,
-  clearCompletedQueue,
-  saveDialerQueue,
 } from '@/lib/dialerQueue';
 
 const STAGE_LABELS: Record<number, { name: string; badge: string }> = {
@@ -65,6 +59,7 @@ export default function PowerDialerPage() {
   const canViewLeads = hasPermission('leads:view');
 
   const [queue, setQueue] = useState<UserDialerQueue>({ toCall: [], completed: [] });
+  const [loadingQueue, setLoadingQueue] = useState(true);
   const [activeTab, setActiveTab] = useState<'to_call' | 'completed'>('to_call');
   const [checkedIds, setCheckedIds] = useState<number[]>([]);
   const [activeLeadId, setActiveLeadId] = useState<number | null>(null);
@@ -77,13 +72,37 @@ export default function PowerDialerPage() {
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Load per-user queue
+  // Load per-user queue from database
   useEffect(() => {
     if (!user?.id) return;
-    const loaded = getDialerQueue(user.id);
-    setQueue(loaded);
-    setCheckedIds(loaded.toCall.map((l) => l.id));
-    setActiveLeadId(loaded.toCall[0]?.id ?? null);
+    let cancelled = false;
+    const loadQueue = async () => {
+      setLoadingQueue(true);
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('/api/v1/dialer-queue', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const json = await res.json();
+        if (!cancelled && res.ok && json.success && json.data) {
+          const loaded: UserDialerQueue = {
+            toCall: Array.isArray(json.data.toCall) ? json.data.toCall : [],
+            completed: Array.isArray(json.data.completed) ? json.data.completed : [],
+          };
+          setQueue(loaded);
+          setCheckedIds(loaded.toCall.map((l) => l.id));
+          setActiveLeadId(loaded.toCall[0]?.id ?? null);
+        }
+      } catch {
+        // Ignore load error
+      } finally {
+        if (!cancelled) setLoadingQueue(false);
+      }
+    };
+    loadQueue();
+    return () => {
+      cancelled = true;
+    };
   }, [user?.id]);
 
   const activeLead: DialerLead | null = useMemo(() => {
@@ -123,9 +142,12 @@ export default function PowerDialerPage() {
     }
   };
 
-  const handleRemoveFromToCall = (leadId: number) => {
+  const handleRemoveFromToCall = async (leadId: number) => {
     if (!user?.id) return;
-    const next = removeLeadFromToCall(user.id, leadId);
+    const next: UserDialerQueue = {
+      toCall: queue.toCall.filter((l) => l.id !== leadId),
+      completed: queue.completed,
+    };
     setQueue(next);
     setCheckedIds((prev) => prev.filter((id) => id !== leadId));
     if (activeLeadId === leadId) {
@@ -133,31 +155,74 @@ export default function PowerDialerPage() {
       setActiveLeadId(nextChecked?.id ?? next.toCall[0]?.id ?? null);
       resetCallForm();
     }
+    try {
+      const token = localStorage.getItem('token');
+      await fetch(`/api/v1/dialer-queue?leadId=${leadId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // Ignore delete error
+    }
   };
 
-  const handleClearToCall = () => {
+  const handleClearToCall = async () => {
     if (!user?.id) return;
-    const next: UserDialerQueue = { toCall: [], completed: queue.completed };
-    saveDialerQueue(user.id, next);
-    setQueue(next);
+    setQueue({ toCall: [], completed: queue.completed });
     setCheckedIds([]);
     setActiveLeadId(null);
     resetCallForm();
+    try {
+      const token = localStorage.getItem('token');
+      await fetch('/api/v1/dialer-queue?bucket=to_call', {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // Ignore delete error
+    }
   };
 
-  const handleClearCompleted = () => {
+  const handleClearCompleted = async () => {
     if (!user?.id) return;
-    const next = clearCompletedQueue(user.id);
-    setQueue(next);
+    setQueue({ toCall: queue.toCall, completed: [] });
+    try {
+      const token = localStorage.getItem('token');
+      await fetch('/api/v1/dialer-queue?bucket=completed', {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // Ignore delete error
+    }
   };
 
-  const handleRequeue = (leadId: number) => {
+  const handleRequeue = async (leadId: number) => {
     if (!user?.id) return;
-    const next = requeueCompletedLead(user.id, leadId);
+    const item = queue.completed.find((c) => c.lead.id === leadId);
+    if (!item) return;
+    const alreadyInToCall = queue.toCall.some((l) => l.id === leadId);
+    const next: UserDialerQueue = {
+      toCall: alreadyInToCall ? queue.toCall : [...queue.toCall, item.lead],
+      completed: queue.completed.filter((c) => c.lead.id !== leadId),
+    };
     setQueue(next);
     setCheckedIds((prev) => (prev.includes(leadId) ? prev : [...prev, leadId]));
     if (!activeLeadId) {
       setActiveLeadId(leadId);
+    }
+    try {
+      const token = localStorage.getItem('token');
+      await fetch('/api/v1/dialer-queue', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: 'requeue', leadId }),
+      });
+    } catch {
+      // Ignore requeue error
     }
   };
 
@@ -188,12 +253,12 @@ export default function PowerDialerPage() {
       const token = localStorage.getItem('token');
       const finalRemark = remark.trim() || outcomeMeta.defaultRemark;
       const bodyPayload: Record<string, unknown> = {
-        status: selectedOutcome,
+        to_status: selectedOutcome,
         remark: finalRemark,
         isDialerCall: true,
       };
       if (selectedOutcome === 3 || selectedOutcome === 5) {
-        bodyPayload.status_sub = subStatus;
+        bodyPayload.sub_status = subStatus;
         bodyPayload.followup_at = new Date(followupAt).toISOString();
       }
 
@@ -216,15 +281,39 @@ export default function PowerDialerPage() {
       const remainingToCall = queue.toCall.filter((l) => l.id !== activeLead.id);
       const nextCheckedIds = checkedIds.filter((id) => id !== activeLead.id);
 
-      const nextQueue = moveLeadToCompleted(user.id, activeLead.id, {
+      const completedItem: DialerCompletedItem = {
+        lead: {
+          ...activeLead,
+          status: selectedOutcome,
+          lastRemark: finalRemark,
+        },
         outcomeStatus: selectedOutcome,
         outcomeLabel: outcomeMeta.label,
         callDurationSec: 0,
         remark: finalRemark,
-      });
+        completedAt: new Date().toISOString(),
+      };
 
-      setQueue(nextQueue);
+      setQueue({
+        toCall: remainingToCall,
+        completed: [completedItem, ...queue.completed.filter((c) => c.lead.id !== activeLead.id)],
+      });
       setCheckedIds(nextCheckedIds);
+
+      await fetch('/api/v1/dialer-queue', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          action: 'complete',
+          leadId: activeLead.id,
+          outcomeStatus: selectedOutcome,
+          outcomeLabel: outcomeMeta.label,
+          remark: finalRemark,
+        }),
+      });
 
       // Pick next checked lead (preferring the one after the current position)
       const checkedPool = remainingToCall.filter((l) => nextCheckedIds.includes(l.id));
@@ -354,7 +443,12 @@ export default function PowerDialerPage() {
               )}
 
               <div className="max-h-[540px] overflow-y-auto divide-y divide-[var(--border-color)]">
-                {queue.toCall.length === 0 ? (
+                {loadingQueue ? (
+                  <div className="p-8 text-center text-xs text-[var(--text-secondary)] flex items-center justify-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#4F7D32]" />
+                    <span>Loading your queue...</span>
+                  </div>
+                ) : queue.toCall.length === 0 ? (
                   <div className="p-8 text-center space-y-3">
                     <p className="text-sm font-semibold text-[var(--text-primary)]">
                       To Call queue is empty
