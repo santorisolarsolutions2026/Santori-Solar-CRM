@@ -23,6 +23,7 @@ import {
   DialerLead,
   DialerCompletedItem,
   UserDialerQueue,
+  canAccessPowerDialer,
 } from '@/lib/dialerQueue';
 
 const STAGE_LABELS: Record<number, { name: string; badge: string }> = {
@@ -56,7 +57,7 @@ function getDefaultFollowupInput(): string {
 
 export default function PowerDialerPage() {
   const { user, hasPermission } = useAuth();
-  const canViewLeads = hasPermission('leads:view');
+  const canViewLeads = hasPermission('leads:view') && canAccessPowerDialer(user);
 
   const [queue, setQueue] = useState<UserDialerQueue>({ toCall: [], completed: [] });
   const [loadingQueue, setLoadingQueue] = useState(true);

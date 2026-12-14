@@ -53,6 +53,7 @@ import Link from 'next/link';
 import LeaderboardDrawer from '@/components/LeaderboardDrawer';
 import BroadcastDrawer from '@/components/BroadcastDrawer';
 import { parseBroadcastBody } from '@/lib/broadcastUtils';
+import { canAccessPowerDialer } from '@/lib/dialerQueue';
 
 interface Notification {
   id: number;
@@ -808,7 +809,7 @@ export default function AuthenticatedLayout({
           name: 'Power Dialer',
           path: '/dialer',
           icon: Phone,
-          permission: 'leads:view',
+          permission: 'dialer:deepak_only',
         },
       ]
     },
@@ -849,6 +850,9 @@ export default function AuthenticatedLayout({
 
   const visibleGroups = sidebarGroups.map(group => {
     const filteredItems = group.items.filter(item => {
+      if (item.permission === 'dialer:deepak_only') {
+        return canAccessPowerDialer(user);
+      }
       if (item.permission === 'logs:view_only_it_admin') {
         return isCurrentUserAdmin || isITUser;
       }

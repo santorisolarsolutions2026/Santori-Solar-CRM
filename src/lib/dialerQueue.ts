@@ -29,6 +29,18 @@ export interface UserDialerQueue {
   completed: DialerCompletedItem[];
 }
 
+/** Temporary rollout guard: restrict Power Dialer visibility to Deepak Pandey (Admin). */
+export function canAccessPowerDialer(
+  user?: { name?: string | null; role?: string | null; employeeCode?: string | null } | null
+): boolean {
+  if (!user) return false;
+  const isAdminRole = user.role === 'admin' || user.role?.startsWith('admin:');
+  const isDeepakPandey =
+    user.name?.trim().toLowerCase() === 'deepak pandey' ||
+    user.employeeCode?.trim().toUpperCase() === 'SSS25001';
+  return Boolean(isAdminRole && isDeepakPandey);
+}
+
 const EMPTY_QUEUE: UserDialerQueue = { toCall: [], completed: [] };
 
 function getStorageKey(userId: number): string {
