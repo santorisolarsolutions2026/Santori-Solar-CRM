@@ -101,48 +101,52 @@ export default function DashboardChart({ trend, type = 'sales' }: DashboardChart
   const rightName = isFinance ? 'Verified Orders' : isOps ? 'Plant Commissioned' : 'Sales Closed';
 
   return (
-    <ResponsiveContainer width="100%" height="100%">
-      <ComposedChart data={trend} margin={{ top: 12, right: 10, left: -15, bottom: 0 }}>
-        {/* Soft Glowing Purple Gradient for Area Spline Wave */}
-        <defs>
-          <linearGradient id="salesTrendGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8B5CF6" stopOpacity={0.32} />
-            <stop offset="65%" stopColor="#8B5CF6" stopOpacity={0.06} />
-            <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0.0} />
-          </linearGradient>
-        </defs>
+    <div className="w-full h-full outline-none [&_*]:outline-none select-none">
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart data={trend} margin={{ top: 10, right: 4, left: 0, bottom: 0 }}>
+          {/* Soft Glowing Purple Gradient for Area Spline Wave */}
+          <defs>
+            <linearGradient id="salesTrendGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#8B5CF6" stopOpacity={0.32} />
+              <stop offset="65%" stopColor="#8B5CF6" stopOpacity={0.06} />
+              <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0.0} />
+            </linearGradient>
+          </defs>
 
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" vertical={false} opacity={0.4} />
-        
-        {/* X Axis */}
-        <XAxis
-          dataKey="date"
-          stroke="var(--text-muted)"
-          fontSize={10}
-          tickLine={false}
-          axisLine={{ stroke: 'var(--border-color)' }}
-        />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" vertical={false} opacity={0.4} />
+          
+          {/* X Axis */}
+          <XAxis
+            dataKey="date"
+            stroke="var(--text-muted)"
+            fontSize={10}
+            tickLine={false}
+            minTickGap={22}
+            axisLine={{ stroke: 'var(--border-color)' }}
+          />
 
-        {/* Left Y Axis (Volume: Leads / Orders in Soft Pink) */}
-        <YAxis
-          yAxisId="left"
-          stroke="#F472B6"
-          fontSize={10}
-          tickLine={false}
-          axisLine={false}
-          allowDecimals={false}
-        />
+          {/* Left Y Axis (Volume: Leads / Orders in Soft Pink) */}
+          <YAxis
+            yAxisId="left"
+            width={26}
+            stroke="#F472B6"
+            fontSize={10}
+            tickLine={false}
+            axisLine={false}
+            allowDecimals={false}
+          />
 
-        {/* Right Y Axis (Closures / Milestones in Purple) */}
-        <YAxis
-          yAxisId="right"
-          orientation="right"
-          stroke="#A78BFA"
-          fontSize={10}
-          tickLine={false}
-          axisLine={false}
-          allowDecimals={false}
-        />
+          {/* Right Y Axis (Closures / Milestones in Purple) */}
+          <YAxis
+            yAxisId="right"
+            orientation="right"
+            width={26}
+            stroke="#A78BFA"
+            fontSize={10}
+            tickLine={false}
+            axisLine={false}
+            allowDecimals={false}
+          />
 
         <Tooltip content={<CustomTooltip type={type} />} cursor={{ fill: 'var(--bg-main)', opacity: 0.4 }} />
 
@@ -175,6 +179,7 @@ export default function DashboardChart({ trend, type = 'sales' }: DashboardChart
           }}
         />
       </ComposedChart>
-    </ResponsiveContainer>
+      </ResponsiveContainer>
+    </div>
   );
 }

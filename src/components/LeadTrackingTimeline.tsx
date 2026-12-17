@@ -372,26 +372,26 @@ export function LeadTrackingTimeline({ lead }: LeadTrackingProps) {
   filteredEvents.sort((a, b) => b.timestamp - a.timestamp);
 
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-xl space-y-6">
+    <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-3.5 sm:p-6 shadow-xl space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#4F7D32]/10 border border-[#4F7D32]/20 flex items-center justify-center text-[#4F7D32] shadow-inner">
-            <Truck className="w-5 h-5 text-[#4F7D32]" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3 sm:pb-4">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#4F7D32]/10 border border-[#4F7D32]/20 flex items-center justify-center text-[#4F7D32] shadow-inner">
+            <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-[#4F7D32]" />
           </div>
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-2">
+          <div className="min-w-0">
+            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span>Track Lead Journey</span>
-              <span className="text-[10px] bg-[#4F7D32]/10 text-[#4F7D32] border border-[#4F7D32]/20 px-2 py-0.5 rounded-full font-mono">
+              <span className="text-[10px] bg-[#4F7D32]/10 text-[#4F7D32] border border-[#4F7D32]/20 px-2 py-0.5 rounded-full font-mono whitespace-nowrap">
                 #{lead.leadCode}
               </span>
             </h3>
-            <p className="text-[11px] text-[var(--text-secondary)]">Live progress tracking showing all completed actions and pipeline activity for this lead.</p>
+            <p className="text-[11px] leading-snug text-[var(--text-secondary)] mt-0.5">Live progress tracking showing all completed actions and pipeline activity for this lead.</p>
           </div>
         </div>
-        <div className="text-right">
+        <div className="flex sm:block items-center justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--border-color)]/60 text-left sm:text-right shrink-0">
           <span className="text-[10px] uppercase font-bold text-[var(--text-muted)] block">Current Stage</span>
-          <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border inline-block mt-0.5 ${STAGE_BADGES[lead.status]?.class || 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]'}`}>
+          <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border inline-block sm:mt-0.5 whitespace-nowrap ${STAGE_BADGES[lead.status]?.class || 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]'}`}>
             {lead.status === 13 && lead.order && lead.order.status !== 'draft'
               ? 'Order Punched'
               : lead.status === 13 && lead.order?.status === 'draft' && lead.order?.rejectionReason
@@ -402,16 +402,16 @@ export function LeadTrackingTimeline({ lead }: LeadTrackingProps) {
       </div>
 
       {/* Dynamic Delivery Tracking Timeline UI (Only Real Completed Events) */}
-      <div className="py-2 px-2 sm:px-4">
+      <div className="py-1 sm:py-2 px-0 sm:px-4">
         <div className="space-y-0 relative">
           {filteredEvents.map((event, idx) => {
             const isLatest = idx === 0;
             const isVisualLast = idx === filteredEvents.length - 1;
 
             return (
-              <div key={event.id} className="flex items-start gap-4 sm:gap-6 relative group pb-8 last:pb-0">
+              <div key={event.id} className="flex items-start gap-2.5 sm:gap-6 relative group pb-5 sm:pb-8 last:pb-0">
                 {/* Left Column: Date */}
-                <div className="w-16 sm:w-20 shrink-0 pt-0.5 text-right">
+                <div className="hidden sm:block w-16 sm:w-20 shrink-0 pt-0.5 text-right">
                   <span className="text-xs font-bold font-mono text-[var(--text-muted)]">
                     {event.date}
                   </span>
@@ -435,7 +435,7 @@ export function LeadTrackingTimeline({ lead }: LeadTrackingProps) {
                 </div>
 
                 {/* Right Column: Title & Detailed Subtext */}
-                <div className="flex-1 pt-0.5 space-y-2 bg-[var(--bg-card)]/40 border border-[var(--border-color)] hover:border-[var(--border-color)] p-3.5 rounded-xl transition-all">
+                <div className="flex-1 min-w-0 pt-0.5 space-y-1.5 sm:space-y-2 bg-[var(--bg-card)]/40 border border-[var(--border-color)] hover:border-[var(--border-color)] p-3 sm:p-3.5 rounded-xl transition-all">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-2">
                       <span>{event.title}</span>
@@ -468,7 +468,7 @@ export function LeadTrackingTimeline({ lead }: LeadTrackingProps) {
                     {event.description}
                   </p>
                   
-                  <div className="flex items-center justify-between pt-1 border-t border-[var(--border-color)] text-[10px] text-[var(--text-muted)] font-mono">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-1.5 border-t border-[var(--border-color)] text-[10px] text-[var(--text-muted)] font-mono">
                     <span>{event.fullDate}</span>
                     {event.user && <span className="text-[var(--text-secondary)] font-sans">By: {event.user}</span>}
                   </div>

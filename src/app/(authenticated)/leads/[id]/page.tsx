@@ -2282,18 +2282,18 @@ export default function LeadDetailPage({
   ];
 
   return (
-    <div className="space-y-6 pb-64">
+    <div className="space-y-4 sm:space-y-6 pb-24 sm:pb-64">
       {/* Sequential Department Workflow Stepper */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-xl">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-6 relative">
+      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-3 sm:p-5 shadow-xl">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-6 relative">
           {steps.map((step, idx) => {
             const isCompleted = idx < currentStep;
             const isActive = idx === currentStep;
 
             return (
-              <div key={idx} className="flex items-start md:flex-col gap-3 relative">
+              <div key={idx} className="flex flex-col items-center text-center md:items-start md:text-left gap-1.5 sm:gap-3 relative">
                 {idx < steps.length - 1 && (
-                  <div className="hidden md:block absolute left-[34px] top-4 w-[calc(100%-12px)] h-0.5 bg-black dark:bg-[var(--border-color)] z-0">
+                  <div className="block absolute left-[calc(50%+16px)] md:left-[34px] top-3.5 md:top-4 w-[calc(100%-26px)] md:w-[calc(100%-12px)] h-0.5 bg-black dark:bg-[var(--border-color)] z-0">
                     <div
                       className="h-full transition-all duration-500"
                       style={{
@@ -2305,7 +2305,7 @@ export default function LeadDetailPage({
                 )}
                 
                 <div
-                  className={`w-8 h-8 rounded-full border-2 flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300 z-10 ${
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center font-bold text-[11px] sm:text-xs shrink-0 transition-all duration-300 z-10 ${
                     isCompleted
                       ? 'border-black text-white shadow-sm'
                       : isActive
@@ -2315,21 +2315,21 @@ export default function LeadDetailPage({
                   style={isCompleted ? { backgroundColor: '#4F7D32' } : {}}
                 >
                   {isCompleted ? (
-                    <Check className="w-4 h-4 text-white stroke-[3]" stroke="#FFFFFF" />
+                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white stroke-[3]" stroke="#FFFFFF" />
                   ) : (
                     idx + 1
                   )}
                 </div>
 
-                <div className="min-w-0 z-10">
-                  <p className={`text-[11px] font-extrabold uppercase tracking-wider ${
+                <div className="min-w-0 z-10 w-full">
+                  <p className={`text-[8px] sm:text-[11px] font-extrabold uppercase tracking-tight sm:tracking-wider leading-tight ${
                     isActive || isCompleted
                       ? 'text-[#4F7D32]'
                       : 'text-black dark:text-[var(--text-secondary)]'
                   }`}>
                     {step.label}
                   </p>
-                  <p className="text-[9px] text-gray-700 dark:text-[var(--text-muted)] mt-0.5 font-semibold truncate uppercase">{step.desc}</p>
+                  <p className="hidden sm:block text-[9px] text-gray-700 dark:text-[var(--text-muted)] mt-0.5 font-semibold truncate uppercase">{step.desc}</p>
                 </div>
               </div>
             );
@@ -2338,46 +2338,59 @@ export default function LeadDetailPage({
       </div>
 
       {/* Back button & Title Header */}
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 sm:gap-4">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
           <Link
             href="/leads"
-            className="p-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white transition-all focus:outline-none"
+            className="p-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white transition-all focus:outline-none shrink-0 mt-0.5 sm:mt-0"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <div>
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-0.5 sm:mb-1 flex-wrap">
               <Link href="/leads" className="hover:text-[#4F7D32] transition-colors">Leads</Link>
               <span>/</span>
               <span>{isEditing ? 'Edit Lead' : 'Lead Workspace'}</span>
               <span>/</span>
               <span className="text-[var(--text-secondary)] font-mono">{lead.leadCode}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-white tracking-wide">{lead.customerName}</h1>
-              <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-lg ${stageBadge.class}`}>
-                {stageBadge.name}
-              </span>
-              {lead.isUnreachable && lead.status !== 13 && lead.status !== 6 && (
-                <span className="text-[10px] bg-red-500/10 text-red-400 rounded-lg px-2.5 py-1 font-extrabold">
-                  Unreachable
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <h1 className="text-lg sm:text-xl font-bold text-white tracking-wide break-words">{lead.customerName}</h1>
+                <span className={`text-[10px] font-extrabold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg ${stageBadge.class}`}>
+                  {stageBadge.name}
                 </span>
+                {lead.isUnreachable && lead.status !== 13 && lead.status !== 6 && (
+                  <span className="text-[10px] bg-red-500/10 text-red-400 rounded-lg px-2 py-0.5 font-extrabold">
+                    Unreachable
+                  </span>
+                )}
+              </div>
+              {hasPermission('leads:delete') && (
+                <button
+                  type="button"
+                  onClick={() => handleDeleteLead(lead.id)}
+                  className="sm:hidden py-1 px-2 bg-transparent hover:bg-red-50 dark:hover:bg-red-950/25 border border-red-600 dark:border-red-500 !text-red-700 dark:!text-red-400 rounded-lg font-bold text-[10px] shadow-sm transition-all flex items-center gap-1 cursor-pointer font-sans shrink-0 whitespace-nowrap"
+                  title={lead.isActive ? "Deactivate Opportunity" : "Delete Lead"}
+                >
+                  <Trash2 className="w-3 h-3 !text-red-700 dark:!text-red-400 shrink-0" />
+                  <span className="!text-red-700 dark:!text-red-400 font-bold">{lead.isActive ? "Deactivate" : "Delete"}</span>
+                </button>
               )}
             </div>
-            <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)] mt-1.5 flex-wrap">
+            <div className="flex items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs text-[var(--text-secondary)] mt-1 flex-wrap">
               <span>Lead ID: <strong className="text-white font-mono">#{lead.leadCode}</strong></span>
-              <span className="text-slate-650">•</span>
+              <span className="hidden sm:inline text-slate-650">•</span>
               <span>Mobile: <strong className="text-white font-mono">{lead.mobile}</strong></span>
               {lead.mobileAlt && (
                 <>
-                  <span className="text-slate-650">•</span>
+                  <span className="hidden sm:inline text-slate-650">•</span>
                   <span>Alt Mobile: <strong className="text-white font-mono">{lead.mobileAlt}</strong></span>
                 </>
               )}
               {lead.city && (
                 <>
-                  <span className="text-slate-650">•</span>
+                  <span className="hidden sm:inline text-slate-650">•</span>
                   <span>Location: <strong className="text-white">{lead.city}</strong>{lead.division ? ` (${lead.division})` : ''}</span>
                 </>
               )}
@@ -2414,7 +2427,7 @@ export default function LeadDetailPage({
             {hasPermission('leads:delete') && (
               <button
                 onClick={() => handleDeleteLead(lead.id)}
-                className="py-2 px-4 bg-transparent hover:bg-red-50 dark:hover:bg-red-950/25 border border-red-600 dark:border-red-500 !text-red-700 dark:!text-red-400 rounded-lg font-bold text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer font-sans"
+                className="hidden sm:flex py-2 px-4 bg-transparent hover:bg-red-50 dark:hover:bg-red-950/25 border border-red-600 dark:border-red-500 !text-red-700 dark:!text-red-400 rounded-lg font-bold text-xs shadow-sm transition-all items-center gap-1.5 cursor-pointer font-sans"
               >
                 <Trash2 className="w-3.5 h-3.5 !text-red-700 dark:!text-red-400 shrink-0" />
                 <span className="!text-red-700 dark:!text-red-400 font-bold">{lead.isActive ? "Deactivate Opportunity" : "Delete Lead"}</span>
@@ -2527,14 +2540,14 @@ export default function LeadDetailPage({
                   )}
 
                   {roleFilteredNextStages.length > 0 ? (
-                    <div className="bg-[#161B22] border border-[var(--border-color)] rounded-xl p-6 space-y-6">
-                      <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] border-b border-[var(--border-color)] pb-3 flex items-center gap-2">
+                    <div className="bg-[#161B22] border border-[var(--border-color)] rounded-xl p-3.5 sm:p-6 space-y-4 sm:space-y-6">
+                      <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] border-b border-[var(--border-color)] pb-2.5 sm:pb-3 flex items-center gap-2">
                         <Layers className="w-4 h-4 text-[#4F7D32]" />
                         <span>Pipeline Stage Control</span>
                       </h3>
 
                       {/* Mandatory Stage Tasks Checklist */}
-                      <div className="p-4 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl space-y-4 shadow-inner">
+                      <div className="p-3 sm:p-4 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl space-y-2.5 sm:space-y-4 shadow-inner">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-2">
                           <Check className="w-3.5 h-3.5 text-[#4F7D32]" />
                           <span>Workflow Requirements Checklist</span>
@@ -2580,8 +2593,8 @@ export default function LeadDetailPage({
                       <form onSubmit={handleStatusSubmit} className="space-y-4">
                         {/* Visual Custom Status Selector */}
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2.5">Select Next Status</label>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[350px] overflow-y-auto pr-1">
+                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2 sm:mb-2.5">Select Next Status</label>
+                          <div className="grid grid-cols-2 gap-2 max-h-none sm:max-h-[350px] sm:overflow-y-auto sm:pr-1">
                             {roleFilteredNextStages.map((statusNum) => {
                               const config = getStageConfig(statusNum);
                               const isSelected = newStatus === statusNum.toString();
@@ -2590,26 +2603,26 @@ export default function LeadDetailPage({
                                   key={statusNum}
                                   type="button"
                                   onClick={() => setNewStatus(statusNum.toString())}
-                                  className={`flex items-start gap-3 p-2.5 rounded-xl border text-left transition-all duration-200 cursor-pointer outline-none relative overflow-hidden ${
+                                  className={`flex items-center sm:items-start gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-xl border text-left transition-all duration-200 cursor-pointer outline-none relative overflow-hidden ${
                                     isSelected
-                                      ? `${config.text} ${config.bg} border-[#4F7D32] bg-[#4F7D32]/[0.03] ring-1 ring-[#4F7D32]/20 translate-x-[2px]`
+                                      ? `${config.text} ${config.bg} border-[#4F7D32] bg-[#4F7D32]/[0.03] ring-1 ring-[#4F7D32]/20 sm:translate-x-[2px]`
                                       : `border-[var(--border-color)]/80 bg-[var(--bg-main)] text-[var(--text-secondary)] hover:border-[var(--border-color)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]`
                                   }`}
                                 >
-                                  <div className={`p-1.5 rounded-lg border ${
+                                  <div className={`p-1 sm:p-1.5 rounded-lg border shrink-0 ${
                                     isSelected
                                       ? `bg-[#4F7D32]/10 border-[#4F7D32]/30 text-[#4F7D32]`
                                       : `bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-secondary)]`
                                   } transition-all`}>
-                                    {renderStageIcon(config.icon, "w-4 h-4")}
+                                    {renderStageIcon(config.icon, "w-3.5 h-3.5 sm:w-4 sm:h-4")}
                                   </div>
-                                  <div className="flex-1 min-w-0 pr-4">
-                                    <p className="text-xs font-bold uppercase tracking-wider">{config.name}</p>
-                                    <p className="text-[10px] text-[var(--text-muted)] font-medium truncate mt-0.5">{config.desc}</p>
+                                  <div className="flex-1 min-w-0 pr-3 sm:pr-4">
+                                    <p className="text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider leading-tight">{config.name}</p>
+                                    <p className="hidden sm:block text-[10px] text-[var(--text-muted)] font-medium truncate mt-0.5">{config.desc}</p>
                                   </div>
                                   {isSelected && (
-                                    <div className="absolute right-3 top-3.5 w-4 h-4 rounded-full bg-[#4F7D32] text-white flex items-center justify-center">
-                                      <Check className="w-3 h-3 stroke-[3]" />
+                                    <div className="absolute right-1.5 top-1.5 sm:right-3 sm:top-3.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#4F7D32] text-white flex items-center justify-center">
+                                      <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
                                     </div>
                                   )}
                                 </button>
@@ -2810,8 +2823,8 @@ export default function LeadDetailPage({
               {activeTab === 'info' && (
                 <div>
                   {isLeadUnassigned ? (
-                    <div className="text-xs flex items-start gap-3 mb-6 animate-fade-in-up">
-                      <Lock className="w-5 h-5 shrink-0 text-[#581c87] dark:text-purple-300 mt-0.5" />
+                    <div className="p-3 sm:p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-[11px] sm:text-xs flex items-start gap-2.5 sm:gap-3 mb-4 sm:mb-6 animate-fade-in-up">
+                      <Lock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#581c87] dark:text-purple-300 mt-0.5" />
                       <div>
                         <strong className="text-[var(--text-primary)] font-bold block mb-0.5">Lead is Unassigned (Locked)</strong>
                         <p className="text-[#581c87] dark:text-purple-300 font-medium leading-relaxed">
@@ -2820,8 +2833,8 @@ export default function LeadDetailPage({
                       </div>
                     </div>
                   ) : isLeadLocked && (
-                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-xl text-xs flex items-start gap-3 shadow-md mb-6 animate-fade-in-up">
-                      <Lock className="w-5 h-5 shrink-0" />
+                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 sm:p-4 rounded-xl text-[11px] sm:text-xs flex items-start gap-2.5 sm:gap-3 shadow-md mb-4 sm:mb-6 animate-fade-in-up">
+                      <Lock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                       <div>
                         <strong className="text-white font-bold block mb-0.5">Lead Details Locked</strong>
                         {isPsaLocked
@@ -2831,38 +2844,38 @@ export default function LeadDetailPage({
                     </div>
                   )}
                   {!isEditing ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-8">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 sm:gap-y-6 sm:gap-x-8">
                       <div>
                         <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Full Name</p>
-                        <p className="text-sm font-semibold text-white mt-1.5">{lead.customerName}</p>
+                        <p className="text-xs sm:text-sm font-semibold text-white mt-1 sm:mt-1.5 break-words">{lead.customerName}</p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Primary Mobile</p>
-                        <p className="text-sm font-mono text-white mt-1.5">{lead.mobile}</p>
+                        <p className="text-xs sm:text-sm font-mono text-white mt-1 sm:mt-1.5">{lead.mobile}</p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Alternate Mobile</p>
-                        <p className="text-sm font-mono text-white mt-1.5">{lead.mobileAlt || '-'}</p>
+                        <p className="text-xs sm:text-sm font-mono text-white mt-1 sm:mt-1.5">{lead.mobileAlt || '-'}</p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Connection Type</p>
-                        <p className="text-sm capitalize text-white mt-1.5">{lead.connectionType}</p>
+                        <p className="text-xs sm:text-sm capitalize text-white mt-1 sm:mt-1.5">{lead.connectionType}</p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Sanctioned Load (kW)</p>
-                        <p className="text-sm text-white mt-1.5">{lead.sanctionedLoadKw ? `${lead.sanctionedLoadKw} kW` : '-'}</p>
+                        <p className="text-xs sm:text-sm text-white mt-1 sm:mt-1.5">{lead.sanctionedLoadKw ? `${lead.sanctionedLoadKw} kW` : '-'}</p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Lead Source</p>
-                        <p className="text-sm capitalize text-white mt-1.5">{lead.leadSource || '-'}</p>
+                        <p className="text-xs sm:text-sm capitalize text-white mt-1 sm:mt-1.5">{lead.leadSource || '-'}</p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">DisCom Name</p>
-                        <p className="text-sm text-white mt-1.5">{lead.discomName || '-'}</p>
+                        <p className="text-xs sm:text-sm text-white mt-1 sm:mt-1.5 break-words">{lead.discomName || '-'}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Account ID / Connection No / Consumer No</p>
-                        <p className="text-sm font-mono text-white mt-1.5">{lead.connectionNumber || '-'}</p>
+                        <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Account ID / Connection No</p>
+                        <p className="text-xs sm:text-sm font-mono text-white mt-1 sm:mt-1.5 break-all">{lead.connectionNumber || '-'}</p>
                       </div>
                       {(() => {
                         const siblings = lead.siblingLeads || [];
@@ -2957,9 +2970,9 @@ export default function LeadDetailPage({
                           </div>
                         );
                       })()}
-                      <div className="md:col-span-2">
+                      <div className="col-span-2">
                         <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Full Address</p>
-                        <p className="text-sm text-white mt-1.5 leading-relaxed">{lead.address}</p>
+                        <p className="text-xs sm:text-sm text-white mt-1 sm:mt-1.5 leading-relaxed">{lead.address}</p>
                       </div>
                       <div>
                         <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Pincode / Location</p>
@@ -2992,7 +3005,7 @@ export default function LeadDetailPage({
                         try {
                           const parsed = JSON.parse(lead.otherData);
                           return (
-                            <div className="md:col-span-2 pt-4 border-t border-[var(--border-color)]/80">
+                            <div className="col-span-2 pt-4 border-t border-[var(--border-color)]/80">
                               <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider mb-2">CSV Metadata / Extra Fields</p>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[var(--bg-main)] p-4 rounded-xl border border-[var(--border-color)]/40">
                                 {Object.entries(parsed).map(([key, val]: [string, any]) => (
@@ -3011,18 +3024,18 @@ export default function LeadDetailPage({
 
                       {/* Single Member Assignment Panel */}
                       {(hasPermission('leads:assign') || user?.role === 'admin' || user?.role === 'director' || user?.role?.startsWith('admin:')) && (
-                        <div className="md:col-span-2 pt-6 mt-6 border-t border-[var(--border-color)]/80 animate-fade-in">
-                          <div className="bg-[#D1EDD3] border border-[var(--border-color)] rounded-2xl p-5 space-y-4 shadow-lg" style={{ backgroundColor: '#D1EDD3' }}>
+                        <div className="col-span-2 pt-4 sm:pt-6 mt-2 sm:mt-6 border-t border-[var(--border-color)]/80 animate-fade-in">
+                          <div className="bg-[#D1EDD3] border border-[var(--border-color)] rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-4 shadow-lg" style={{ backgroundColor: '#D1EDD3' }}>
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] dark:!text-slate-900 flex items-center gap-2">
-                                <UserCheck className="w-4 h-4 text-[#4F7D32]" />
+                                <UserCheck className="w-4 h-4 text-[#4F7D32] shrink-0" />
                                 <span className="dark:!text-slate-900">Assign Lead to 1 Member</span>
                               </h4>
-                              <span className="text-[10px] text-[var(--text-secondary)] dark:!text-slate-800 bg-[var(--bg-card)] dark:!bg-white/80 border border-[var(--border-color)] dark:!border-slate-300/80 px-2.5 py-0.5 rounded-full font-mono font-medium shadow-sm">
+                              <span className="hidden sm:inline-block text-[10px] text-[var(--text-secondary)] dark:!text-slate-800 bg-[var(--bg-card)] dark:!bg-white/80 border border-[var(--border-color)] dark:!border-slate-300/80 px-2.5 py-0.5 rounded-full font-mono font-medium shadow-sm">
                                 Visible to assigned member & hierarchy above
                               </span>
                             </div>
-                            <p className="text-[11px] text-[var(--text-secondary)] dark:!text-slate-800 leading-relaxed font-medium">
+                            <p className="hidden sm:block text-[11px] text-[var(--text-secondary)] dark:!text-slate-800 leading-relaxed font-medium">
                               Select 1 team member to assign this lead to. The lead will automatically become visible to him and everyone above him in the reporting hierarchy.
                             </p>
 
@@ -3233,18 +3246,18 @@ export default function LeadDetailPage({
 
               {/* 3. MEETING TAB */}
               {activeTab === 'meeting' && (
-                <div className="space-y-6">
+                <div className="space-y-4 sm:space-y-6">
                   {lead.meetings.length === 0 ? (
-                    <div className="p-6 text-center text-[var(--text-muted)] text-xs italic bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl">
+                    <div className="p-5 sm:p-6 text-center text-[var(--text-muted)] text-xs italic bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl">
                       No meetings booked for this lead.
                     </div>
                   ) : (
                     lead.meetings.map((meet, index) => (
                       <div
                         key={meet.id}
-                        className="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-4 shadow-sm"
+                        className="p-3.5 sm:p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-3 sm:space-y-4 shadow-sm"
                       >
-                        <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-2.5">
+                        <div className="flex flex-wrap justify-between items-center gap-2 border-b border-[var(--border-color)] pb-2 sm:pb-2.5">
                           <h4 className="text-xs font-bold text-[#4F7D32] uppercase tracking-wider">
                             Meeting Booking #{lead.meetings.length - index}
                           </h4>
@@ -3261,10 +3274,10 @@ export default function LeadDetailPage({
                           )}
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                          <div>
-                            <span className="text-[var(--text-muted)] uppercase tracking-wider font-semibold">Scheduled Date / Time</span>
-                            <p className="text-sm font-semibold text-white mt-1">
+                        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 text-xs">
+                          <div className="min-w-0">
+                            <span className="text-[10px] sm:text-xs text-[var(--text-muted)] uppercase tracking-wider font-semibold block">Scheduled Date / Time</span>
+                            <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] mt-0.5 sm:mt-1 break-words">
                               {new Date(meet.meetingDate).toLocaleDateString('en-IN', {
                                 day: '2-digit',
                                 month: 'short',
@@ -3273,48 +3286,48 @@ export default function LeadDetailPage({
                               at {meet.meetingTime}
                             </p>
                           </div>
-                          <div>
-                            <span className="text-[var(--text-muted)] uppercase tracking-wider font-semibold">Monthly Electricity Bill</span>
-                            <p className="text-sm font-bold text-white mt-1">₹ {meet.avgMonthlyBill.toLocaleString('en-IN')}</p>
+                          <div className="min-w-0">
+                            <span className="text-[10px] sm:text-xs text-[var(--text-muted)] uppercase tracking-wider font-semibold block">Monthly Bill</span>
+                            <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-0.5 sm:mt-1">₹ {meet.avgMonthlyBill.toLocaleString('en-IN')}</p>
                           </div>
-                          <div>
-                            <span className="text-[var(--text-muted)] uppercase tracking-wider font-semibold">Meeting Contact</span>
-                            <p className="text-sm text-white mt-1 font-mono">{meet.mobile}</p>
+                          <div className="min-w-0">
+                            <span className="text-[10px] sm:text-xs text-[var(--text-muted)] uppercase tracking-wider font-semibold block">Meeting Contact</span>
+                            <p className="text-xs sm:text-sm text-[var(--text-primary)] mt-0.5 sm:mt-1 font-mono break-all">{meet.mobile}</p>
                           </div>
-                          <div>
-                            <span className="text-[var(--text-muted)] uppercase tracking-wider font-semibold">Connection Class</span>
-                            <p className="text-sm text-white mt-1 capitalize">{meet.connectionType}</p>
+                          <div className="min-w-0">
+                            <span className="text-[10px] sm:text-xs text-[var(--text-muted)] uppercase tracking-wider font-semibold block">Connection Class</span>
+                            <p className="text-xs sm:text-sm text-[var(--text-primary)] mt-0.5 sm:mt-1 capitalize">{meet.connectionType}</p>
                           </div>
-                          <div className="sm:col-span-2">
-                            <span className="text-[var(--text-muted)] uppercase tracking-wider font-semibold">Visit Address</span>
-                            <p className="text-sm text-white mt-1 leading-relaxed">{meet.address} ({meet.pinCode})</p>
+                          <div className="col-span-2 min-w-0">
+                            <span className="text-[10px] sm:text-xs text-[var(--text-muted)] uppercase tracking-wider font-semibold block">Visit Address</span>
+                            <p className="text-xs sm:text-sm text-[var(--text-primary)] mt-0.5 sm:mt-1 leading-relaxed break-words">{meet.address} ({meet.pinCode})</p>
                           </div>
                           {meet.notes && (
-                            <div className="sm:col-span-2">
-                              <span className="text-[var(--text-muted)] uppercase tracking-wider font-semibold">Special Instructions</span>
-                              <p className="text-sm text-[var(--text-secondary)] mt-1 leading-normal italic bg-[var(--bg-main)] p-2.5 rounded-lg border border-[var(--border-color)]">
+                            <div className="col-span-2 min-w-0">
+                              <span className="text-[10px] sm:text-xs text-[var(--text-muted)] uppercase tracking-wider font-semibold block">Special Instructions</span>
+                              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-normal italic bg-[var(--bg-main)] p-2 sm:p-2.5 rounded-lg border border-[var(--border-color)] break-words">
                                 "{meet.notes}"
                               </p>
                             </div>
                           )}
                           
                           {/* Assigned Sales Team Member Info & Assignment Button */}
-                          <div className="sm:col-span-2 pt-3 border-t border-[var(--border-color)]/80 flex items-center justify-between flex-wrap gap-3">
-                            <div>
+                          <div className="col-span-2 pt-2.5 sm:pt-3 border-t border-[var(--border-color)]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                            <div className="min-w-0">
                               <span className="text-[var(--text-muted)] uppercase tracking-wider font-semibold text-[10px] block">
                                 Assigned Sales Executive
                               </span>
                               {lead.consultant || lead.tl || lead.manager ? (
                                 <div className="flex items-center gap-2 mt-1">
-                                  <span className="w-2 h-2 rounded-full bg-[#4F7D32] animate-pulse" />
-                                  <span className="text-xs font-bold text-white">
+                                  <span className="w-2 h-2 rounded-full bg-[#4F7D32] animate-pulse shrink-0" />
+                                  <span className="text-xs font-bold text-[var(--text-primary)] break-words">
                                     {getLeadAssignedDisplay(lead, user)?.name || lead.consultant?.name || lead.tl?.name || lead.manager?.name} ({getLeadAssignedDisplay(lead, user)?.role || 'Sales'})
                                   </span>
                                 </div>
                               ) : (
                                 <div className="flex items-center gap-2 mt-1">
-                                  <span className="w-2 h-2 rounded-full bg-amber-400" />
-                                  <span className="text-xs text-amber-300 italic font-medium">
+                                  <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                                  <span className="text-xs text-amber-500 dark:text-amber-300 italic font-medium">
                                     Unassigned (No Sales Member Assigned)
                                   </span>
                                 </div>
@@ -3325,7 +3338,7 @@ export default function LeadDetailPage({
                               <button
                                 type="button"
                                 onClick={() => setShowPostMeetingAssignModal(true)}
-                                className="py-1.5 px-3.5 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer shrink-0"
+                                className="w-full sm:w-auto justify-center py-2 sm:py-1.5 px-3.5 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer shrink-0"
                               >
                                 <UserCheck className="w-3.5 h-3.5" />
                                 <span>{hasAssignedSalesMember ? 'Reassign Sales Team' : 'Assign Sales Team'}</span>
@@ -3336,14 +3349,14 @@ export default function LeadDetailPage({
 
                         {/* Interactive Meeting Controls for Active Lead Meeting */}
                         {canRecordMeeting && lead.status === 8 && index === 0 && (
-                          <div className="border-t border-[var(--border-color)]/80 pt-4 space-y-4">
+                          <div className="border-t border-[var(--border-color)]/80 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
                             <h5 className="text-[11px] font-bold text-slate-700 dark:text-slate-350 uppercase tracking-wide">
                               Live Meeting Tracker
                             </h5>
                             
                              {!meet.meetingStartedAt ? (
                               !hasAssignedSalesMember ? (
-                                <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div className="p-3 sm:p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-4">
                                   <div className="text-left space-y-0.5">
                                     <span className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                                       <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 animate-pulse" />
@@ -4401,17 +4414,27 @@ export default function LeadDetailPage({
       {/* ============================================================== */}
       {/* Form B Modal: Meeting Booking Form */}
       {mounted && showFormB && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md px-4 overflow-y-auto">
-          <div className="w-full max-w-xl bg-[#161B22] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden animate-fade-in-up my-auto">
-            <div className="p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] flex justify-between items-center">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">Form B: Schedule Meeting / Site Visit</h3>
-              <button onClick={handleCancelFormB} className="text-[var(--text-secondary)] hover:text-white cursor-pointer">
+        <div className="fixed inset-0 z-[9999] flex items-stretch sm:items-center justify-center bg-[var(--bg-main)] sm:bg-black/80 sm:backdrop-blur-md p-0 sm:px-4 overflow-y-auto">
+          <div className="w-full min-h-screen sm:min-h-0 sm:max-w-xl bg-[var(--bg-main)] sm:bg-[#161B22] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl overflow-y-auto sm:overflow-hidden animate-fade-in-up sm:my-auto flex flex-col">
+            <div className="p-3.5 sm:p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] flex justify-between items-center gap-2.5 sticky top-0 z-10 sm:static shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={handleCancelFormB}
+                  aria-label="Back"
+                  className="sm:hidden p-2 -ml-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] sm:text-white leading-tight truncate">Form B: Schedule Meeting / Site Visit</h3>
+              </div>
+              <button type="button" onClick={handleCancelFormB} className="hidden sm:block text-[var(--text-secondary)] hover:text-white cursor-pointer shrink-0">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleFormBSubmit} className="p-6 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <form onSubmit={handleFormBSubmit} className="p-3.5 sm:p-6 space-y-3.5 sm:space-y-4 flex-1 flex flex-col justify-between">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                 <div>
                   <label className="block text-[10px] font-semibold uppercase text-[var(--text-secondary)] mb-1">Meeting Date *</label>
                   <input
@@ -4419,7 +4442,7 @@ export default function LeadDetailPage({
                     required
                     value={formBData.meetingDate}
                     onChange={(e) => setFormBData({ ...formBData, meetingDate: e.target.value })}
-                    className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:border-[#4F7D32] focus:outline-none"
+                    className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:border-[#4F7D32] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -4429,17 +4452,17 @@ export default function LeadDetailPage({
                     required
                     value={formBData.meetingTime}
                     onChange={(e) => setFormBData({ ...formBData, meetingTime: e.target.value })}
-                    className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:border-[#4F7D32] focus:outline-none"
+                    className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:border-[#4F7D32] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold uppercase text-[var(--text-secondary)] mb-1">Average Monthly Bill (₹) *</label>
+                  <label className="block text-[10px] font-semibold uppercase text-[var(--text-secondary)] mb-1 truncate">Avg Monthly Bill (₹) *</label>
                   <input
                     type="number"
                     required
                     value={formBData.avgMonthlyBill}
                     onChange={(e) => setFormBData({ ...formBData, avgMonthlyBill: e.target.value })}
-                    className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:border-[#4F7D32] focus:outline-none"
+                    className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:border-[#4F7D32] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -4454,13 +4477,13 @@ export default function LeadDetailPage({
                     ]}
                   />
                 </div>
-                <div className="sm:col-span-2">
+                <div className="col-span-2">
                   <label className="block text-[10px] font-semibold uppercase text-[var(--text-secondary)] mb-1">Visit Full Address *</label>
                   <textarea
                     required
                     value={formBData.address}
                     onChange={(e) => setFormBData({ ...formBData, address: e.target.value })}
-                    className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs h-16 focus:border-[#4F7D32] focus:outline-none"
+                    className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs h-12 sm:h-16 focus:border-[#4F7D32] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -4470,7 +4493,7 @@ export default function LeadDetailPage({
                     required
                     value={formBData.pinCode}
                     onChange={(e) => setFormBData({ ...formBData, pinCode: e.target.value })}
-                    className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs font-mono focus:border-[#4F7D32] focus:outline-none"
+                    className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs font-mono focus:border-[#4F7D32] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -4480,32 +4503,32 @@ export default function LeadDetailPage({
                     required
                     value={formBData.mobile}
                     onChange={(e) => setFormBData({ ...formBData, mobile: e.target.value })}
-                    className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs font-mono focus:border-[#4F7D32] focus:outline-none"
+                    className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs font-mono focus:border-[#4F7D32] focus:outline-none"
                   />
                 </div>
-                <div className="sm:col-span-2">
+                <div className="col-span-2">
                   <label className="block text-[10px] font-semibold uppercase text-[var(--text-secondary)] mb-1">Special Executive Instructions</label>
                   <textarea
                     value={formBData.notes}
                     onChange={(e) => setFormBData({ ...formBData, notes: e.target.value })}
                     placeholder="Terrace accessibility details, shading objects information, etc."
-                    className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs h-16 focus:border-[#4F7D32] focus:outline-none"
+                    className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs h-12 sm:h-16 focus:border-[#4F7D32] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="flex gap-3 border-t border-[var(--border-color)]/80 pt-4 justify-end">
+              <div className="flex gap-2.5 sm:gap-3 border-t border-[var(--border-color)]/80 pt-3.5 sm:pt-4 justify-end mt-auto">
                 <button
                   type="button"
                   onClick={handleCancelFormB}
-                  className="py-2 px-4 bg-[var(--bg-card)] border border-black/20 dark:border-[var(--border-color)] text-[var(--text-primary)] rounded-lg font-bold text-xs cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="flex-1 sm:flex-none py-2.5 sm:py-2 px-4 bg-[var(--bg-card)] border border-black/20 dark:border-[var(--border-color)] text-[var(--text-primary)] rounded-lg font-bold text-xs cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isFormBSubmitting}
-                  className="py-2 px-5 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-lg font-bold text-xs shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-[2] sm:flex-none py-2.5 sm:py-2 px-4 sm:px-5 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-lg font-bold text-xs shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   {isFormBSubmitting ? (
                     <>

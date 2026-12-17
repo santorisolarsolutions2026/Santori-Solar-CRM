@@ -36,9 +36,9 @@ export default function LandingHeader({
         background: 'linear-gradient(110deg, #0e876a 0%, #1a7e8b 26%, #2874af 58%, #c79522 100%)' 
       }}
     >
-      <div className="w-full px-6 sm:px-10 lg:px-14 h-16 flex items-center justify-between relative z-10">
-        <div className="flex items-center gap-3">
-          <div className="relative w-7 h-7 overflow-hidden rounded-md flex items-center justify-center bg-white p-0.5 shadow-xs">
+      <div className="w-full px-4 sm:px-10 lg:px-14 h-16 flex items-center justify-between gap-2 relative z-10">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="relative w-7 h-7 overflow-hidden rounded-md flex items-center justify-center bg-white p-0.5 shadow-xs shrink-0">
             <Image 
               src="/logo.png" 
               alt="Santori Solar Logo" 
@@ -48,18 +48,20 @@ export default function LandingHeader({
               priority
             />
           </div>
-          <span className="text-sm font-bold tracking-tight text-white">
+          <span className="text-sm font-bold tracking-tight text-white truncate">
             Santori Solar CRM
           </span>
         </div>
 
         {showButton && (
-          <div>
+          <div className="shrink-0">
             <Link 
               href={portalLink}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-white text-slate-900 hover:bg-slate-100 shadow-xs transition-colors flex items-center gap-1.5"
+              aria-label="Launch CRM Portal"
+              className="w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 text-xs font-semibold rounded-full sm:rounded-lg bg-white text-slate-900 hover:bg-slate-100 shadow-xs transition-colors flex items-center justify-center sm:gap-1.5"
             >
-              Launch CRM Portal →
+              <span className="hidden sm:inline">Launch CRM Portal</span>
+              <span className="text-sm sm:text-xs leading-none">→</span>
             </Link>
           </div>
         )}

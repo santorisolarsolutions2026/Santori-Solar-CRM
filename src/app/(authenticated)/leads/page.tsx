@@ -35,6 +35,7 @@ import {
   Settings,
   Download,
   Phone,
+  MoreVertical,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -591,6 +592,8 @@ export default function LeadsPage() {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [customSelectVal, setCustomSelectVal] = useState('');
   const [sendingToDialer, setSendingToDialer] = useState(false);
+  const [showMobileMoreMenu, setShowMobileMoreMenu] = useState(false);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const handleSendToDialer = async () => {
     if (!user?.id || selectedIds.length === 0 || sendingToDialer) return;
@@ -1873,14 +1876,115 @@ export default function LeadsPage() {
   return (
     <div className="space-y-6">
       {/* Header Panel */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-white tracking-wide">Sales Leads Pipeline</h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">
-            Nurture, track, and close solar customer deals.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold text-white tracking-wide">Sales Leads Pipeline</h1>
+            <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5 sm:mt-1">
+              Nurture, track, and close solar customer deals.
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
+
+        {/* Mobile Compact Action Bar (Starred + New Lead + More Menu) */}
+        <div className="flex sm:hidden items-center gap-2 w-full">
+          <button
+            type="button"
+            onClick={() => setShowStarredDrawer(true)}
+            style={{
+              backgroundColor: starredFilter ? '#C654C3' : 'var(--bg-card)',
+              color: starredFilter ? '#FFFFFF' : 'var(--text-primary)',
+              borderColor: '#C654C3',
+            }}
+            className="py-2 px-3 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all border shadow-sm cursor-pointer ring-1 ring-[#C654C3]/40 whitespace-nowrap"
+            title="Open Personal Priority Bucket Drawer"
+          >
+            <Star className="w-3.5 h-3.5 fill-[#C654C3] text-[#C654C3] shrink-0" />
+            <span>Starred</span>
+          </button>
+
+          {(hasPermission('sales:lead_add') || hasPermission('leads:create')) && (
+            <Link
+              href="/leads/new"
+              className="flex-1 justify-center py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md flex items-center gap-1.5 transition-all whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5 shrink-0" />
+              <span>Add New Lead</span>
+            </Link>
+          )}
+
+          {(isAdmin || hasPermission('sales:lead_import') || hasPermission('leads:import')) && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowMobileMoreMenu((v) => !v)}
+                className="p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center shadow-sm cursor-pointer"
+                aria-label="More actions"
+              >
+                <MoreVertical className="w-4 h-4" />
+              </button>
+              {showMobileMoreMenu && (
+                <div className="absolute right-0 mt-2 w-56 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-2xl py-1.5 z-50">
+                  {isAdmin && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMobileMoreMenu(false);
+                          handleExportPdf({ mode: 'selected' });
+                        }}
+                        className="w-full text-left px-3.5 py-2 text-xs font-semibold text-[#4F7D32] dark:text-[#7bb05c] hover:bg-[#4F7D32]/10 flex items-center justify-between cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Export Selected PDF</span>
+                        </span>
+                        <span className="text-[10px] font-mono">{selectedIds.length}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMobileMoreMenu(false);
+                          handleExportPdf({ mode: '50' });
+                        }}
+                        className="w-full text-left px-3.5 py-2 text-xs text-[var(--text-primary)] hover:bg-white/5 flex items-center gap-2 cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                        <span>Export Top 50 PDF</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMobileMoreMenu(false);
+                          handleExportPdf({ mode: '100' });
+                        }}
+                        className="w-full text-left px-3.5 py-2 text-xs text-[var(--text-primary)] hover:bg-white/5 flex items-center gap-2 cursor-pointer border-b border-[var(--border-color)]/60"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                        <span>Export Top 100 PDF</span>
+                      </button>
+                    </>
+                  )}
+                  {(hasPermission('sales:lead_import') || hasPermission('leads:import')) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileMoreMenu(false);
+                        setShowImportModal(true);
+                      }}
+                      className="w-full text-left px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-white/5 flex items-center gap-2 cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                      <span>Import CSV</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="hidden sm:flex sm:items-center gap-3 w-auto">
           {/* Quick Starred (Personal Priority Bucket) Button - Opens Right Slide Drawer */}
           <button
             type="button"
@@ -1890,32 +1994,32 @@ export default function LeadsPage() {
               color: starredFilter ? '#FFFFFF' : 'var(--text-primary)',
               borderColor: '#C654C3',
             }}
-            className="py-2.5 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all border shadow-md hover:brightness-95 cursor-pointer ring-1 ring-[#C654C3]/40 hover:ring-[#C654C3]"
+            className="w-full sm:w-auto justify-center py-2 px-2.5 sm:py-2.5 sm:px-3.5 rounded-xl font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition-all border shadow-md hover:brightness-95 cursor-pointer ring-1 ring-[#C654C3]/40 hover:ring-[#C654C3] whitespace-nowrap"
             title="Open Personal Priority Bucket Drawer"
           >
-            <Star className="w-4 h-4 fill-[#C654C3] text-[#C654C3]" />
+            <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#C654C3] text-[#C654C3] shrink-0" />
             <span>Starred Bucket</span>
           </button>
 
           {/* Export PDF Dropdown (Admin Only) */}
           {isAdmin && (
-            <div className="relative" ref={pdfDropdownRef}>
+            <div className="relative w-full sm:w-auto" ref={pdfDropdownRef}>
               <button
                 type="button"
                 onClick={() => setShowPdfExportDropdown(!showPdfExportDropdown)}
                 disabled={pdfExporting}
-                className="py-2.5 px-4 bg-[var(--bg-card)] hover:bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32]/50 text-white rounded-lg font-bold text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
+                className="w-full sm:w-auto justify-center py-2 px-2.5 sm:py-2.5 sm:px-4 bg-[var(--bg-card)] hover:bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32]/50 text-white rounded-lg font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer whitespace-nowrap"
               >
                 {pdfExporting ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#4F7D32] dark:text-[#7bb05c]" />
+                  <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin text-[#4F7D32] dark:text-[#7bb05c] shrink-0" />
                 ) : (
-                  <Download className="w-4 h-4 text-[#4F7D32] dark:text-[#7bb05c]" />
+                  <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4F7D32] dark:text-[#7bb05c] shrink-0" />
                 )}
                 <span>{pdfExporting ? 'Generating PDF...' : 'Export PDF'}</span>
               </button>
 
               {showPdfExportDropdown && (
-                <div className="absolute right-0 mt-2 w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-2xl py-1.5 z-50">
+                <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-32px)] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-2xl py-1.5 z-50">
                   <div className="px-3 py-1.5 border-b border-[var(--border-color)] text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
                     Download Pipeline Leads
                   </div>
@@ -1959,18 +2063,18 @@ export default function LeadsPage() {
           {(hasPermission('sales:lead_import') || hasPermission('leads:import')) && (
             <button
               onClick={() => setShowImportModal(true)}
-              className="py-2.5 px-4 bg-[var(--bg-card)] hover:bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--border-color)] text-white rounded-lg font-bold text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
+              className="w-full sm:w-auto justify-center py-2 px-2.5 sm:py-2.5 sm:px-4 bg-[var(--bg-card)] hover:bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--border-color)] text-white rounded-lg font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer whitespace-nowrap"
             >
-              <Upload className="w-4 h-4" />
+              <Upload className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>Import CSV</span>
             </button>
           )}
           {(hasPermission('sales:lead_add') || hasPermission('leads:create')) && (
             <Link
               href="/leads/new"
-              className="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs shadow-lg shadow-emerald-500/10 flex items-center gap-1.5 transition-all w-fit"
+              className="w-full sm:w-auto justify-center py-2 px-2.5 sm:py-2.5 sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] sm:text-xs shadow-lg shadow-emerald-500/10 flex items-center gap-1.5 transition-all whitespace-nowrap"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>Add New Lead</span>
             </Link>
           )}
@@ -1978,35 +2082,51 @@ export default function LeadsPage() {
       </div>
 
       {/* Filter and Search Bar Card */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-5 shadow-lg space-y-4">
-        <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row items-center justify-between gap-4">
-          {/* Live Search */}
-          <div className="relative flex-1 w-full">
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Customer Name / Mobile / Lead Code..."
-              className="block w-full pl-9 pr-10 py-2.5 bg-slate-955/60 border border-black dark:border-[var(--border-color)] rounded-xl text-[var(--text-primary)] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-600 text-xs transition-all shadow-inner"
-            />
-            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-            {search && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  setPage(1);
-                }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer p-0.5 rounded-full hover:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-3 sm:p-5 shadow-lg space-y-2.5 sm:space-y-4">
+        <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row items-center justify-between gap-2.5 sm:gap-4">
+          {/* Live Search + Mobile Filter Toggle */}
+          <div className="flex items-center gap-2 w-full md:flex-1">
+            <div className="relative flex-1 w-full">
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search Name / Mobile / Lead Code..."
+                className="block w-full pl-9 pr-9 py-2 sm:py-2.5 bg-slate-955/60 border border-black dark:border-[var(--border-color)] rounded-xl text-[var(--text-primary)] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-600 text-xs transition-all shadow-inner"
+              />
+              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setPage(1);
+                  }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer p-0.5 rounded-full hover:bg-white/10 flex items-center justify-center"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowMobileFilters((v) => !v)}
+              className={`md:hidden py-2 px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-all bg-[var(--bg-card)] ${
+                showMobileFilters || statusFilter || unassignedFilter || prospectPoolFilter || isAdvancedFilterActive || getActiveFilterCount() > 0
+                  ? 'border-[#4F7D32] text-[#4F7D32] dark:text-[#7bb05c] ring-1 ring-[#4F7D32]/40'
+                  : 'text-[var(--text-primary)] border-[var(--border-color)]'
+              }`}
+              title="Toggle Filters"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filters</span>
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto shrink-0 justify-end">
+          <div className={`${showMobileFilters ? 'grid' : 'hidden'} grid-cols-2 md:flex md:flex-wrap md:items-center gap-2 sm:gap-3 w-full md:w-auto shrink-0 md:justify-end`}>
             {/* Quick Stage Select */}
-            <div className="w-56">
+            <div className="col-span-2 w-full md:w-56">
               <CustomSelect
                 buttonClassName="border-black dark:border-[var(--border-color)]"
                 disabled={isAdvancedFilterActive}
@@ -2042,7 +2162,7 @@ export default function LeadsPage() {
                 }
               }}
               style={{ backgroundColor: '#FFD16A', color: '#000000', borderColor: '#000000' }}
-              className={`py-2.5 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all border border-black text-black shadow-md hover:brightness-95 ${
+              className={`w-full md:w-auto justify-center py-2 px-2.5 sm:py-2.5 sm:px-3.5 rounded-xl font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition-all border border-black text-black shadow-md hover:brightness-95 whitespace-nowrap ${
                 isAdvancedFilterActive
                   ? 'opacity-40 cursor-not-allowed'
                   : unassignedFilter
@@ -2051,7 +2171,7 @@ export default function LeadsPage() {
               }`}
               title="Filter leads that have not been assigned to any team member"
             >
-              <UserCheck className="w-4 h-4 text-black" />
+              <UserCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black shrink-0" />
               <span>Unassigned Only</span>
             </button>
 
@@ -2071,14 +2191,14 @@ export default function LeadsPage() {
                 color: prospectPoolFilter ? '#FFFFFF' : 'var(--text-primary)',
                 borderColor: prospectPoolFilter ? '#1D4ED8' : 'var(--border-color)',
               }}
-              className={`py-2.5 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all border shadow-md hover:brightness-95 ${
+              className={`w-full md:w-auto justify-center py-2 px-2.5 sm:py-2.5 sm:px-3.5 rounded-xl font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition-all border shadow-md hover:brightness-95 whitespace-nowrap ${
                 prospectPoolFilter
                   ? 'ring-2 ring-blue-500 ring-offset-1 cursor-pointer'
                   : 'cursor-pointer'
               }`}
               title="Prospect Pool: Worked / Contacted leads (Stage 2, 3, 4, 5, 7, 10, 11, 14) ready for assignment"
             >
-              <Zap className={`w-4 h-4 ${prospectPoolFilter ? 'text-white' : 'text-blue-500'}`} />
+              <Zap className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${prospectPoolFilter ? 'text-white' : 'text-blue-500'}`} />
               <span>Prospect Pool</span>
             </button>
 
@@ -2088,13 +2208,13 @@ export default function LeadsPage() {
               disabled={isAdvancedFilterActive}
               onClick={() => setShowDetailedFilterModal(true)}
               style={{ backgroundColor: '#6FAF4F', color: '#FFFFFF' }}
-              className={`py-2.5 px-4 rounded-xl font-bold text-xs shadow-md flex items-center gap-2 transition-all hover:brightness-95 ${
+              className={`w-full md:w-auto justify-center py-2 px-2.5 sm:py-2.5 sm:px-4 rounded-xl font-bold text-[11px] sm:text-xs shadow-md flex items-center gap-1.5 sm:gap-2 transition-all hover:brightness-95 whitespace-nowrap ${
                 isAdvancedFilterActive
                   ? 'opacity-40 cursor-not-allowed text-white'
                   : 'text-white cursor-pointer'
               }`}
             >
-              <SlidersHorizontal className="w-4 h-4" />
+              <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>Filters</span>
               {getActiveFilterCount() > 0 && (
                 <span className="bg-slate-955 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-white/20">
@@ -2112,13 +2232,13 @@ export default function LeadsPage() {
                 setPage(1);
               }}
               style={{ backgroundColor: '#AEC4D4', color: '#000000', borderColor: '#000000' }}
-              className={`py-2.5 px-4 rounded-xl font-bold text-xs shadow-md flex items-center gap-2 transition-all cursor-pointer border border-black hover:brightness-95 text-black ${
+              className={`w-full md:w-auto justify-center py-2 px-2.5 sm:py-2.5 sm:px-4 rounded-xl font-bold text-[11px] sm:text-xs shadow-md flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer border border-black hover:brightness-95 text-black whitespace-nowrap ${
                 isAdvancedFilterActive
                   ? 'ring-2 ring-black ring-offset-1'
                   : ''
               }`}
             >
-              <Settings className="w-4 h-4 animate-spin-slow text-black" />
+              <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin-slow text-black shrink-0" />
               <span>Advanced Filters</span>
             </button>
 
@@ -2290,27 +2410,27 @@ export default function LeadsPage() {
 
       {/* Bulk Actions Banner */}
       {selectedIds.length > 0 && (
-        <div className="bg-[var(--bg-card)]/60 border border-[var(--border-color)]/80 rounded-xl p-4 flex items-center justify-between shadow-lg">
+        <div className="bg-[var(--bg-card)]/60 border border-[var(--border-color)]/80 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
           <div className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping" />
+            <div className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping shrink-0" />
             <span className="text-xs font-semibold text-[var(--text-primary)]">
               <strong>{selectedIds.length}</strong> leads selected {selectedIds.length === total ? "(all matching leads across pages)" : ""}
             </span>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:flex-wrap w-full sm:w-auto">
             {canAccessPowerDialer(user) && (
               <button
                 type="button"
                 onClick={handleSendToDialer}
                 disabled={sendingToDialer}
                 style={{ backgroundColor: '#4F7D32', color: '#FFFFFF' }}
-                className="py-2 px-4 hover:brightness-95 text-white rounded-lg font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto justify-center py-2 px-2.5 sm:px-4 hover:brightness-95 text-white rounded-lg font-bold text-[11px] sm:text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                 title="Send selected leads to your personal Power Dialer queue (Tools → Power Dialer)"
               >
                 {sendingToDialer ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                 ) : (
-                  <Phone className="w-3.5 h-3.5" />
+                  <Phone className="w-3.5 h-3.5 shrink-0" />
                 )}
                 <span>Send to Dialer ({selectedIds.length})</span>
               </button>
@@ -2321,13 +2441,13 @@ export default function LeadsPage() {
                 onClick={() => handleExportPdf({ mode: 'selected' })}
                 disabled={pdfExporting}
                 style={{ borderColor: '#4F7D32' }}
-                className="py-2 px-4 bg-transparent hover:bg-[#4F7D32]/10 border !text-[#4F7D32] dark:!text-[#7bb05c] rounded-lg font-bold text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer font-sans disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto justify-center py-2 px-2.5 sm:px-4 bg-transparent hover:bg-[#4F7D32]/10 border !text-[#4F7D32] dark:!text-[#7bb05c] rounded-lg font-bold text-[11px] sm:text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer font-sans disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                 title="Download selected leads as a formatted PDF report"
               >
                 {pdfExporting ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin !text-[#4F7D32] dark:!text-[#7bb05c]" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin !text-[#4F7D32] dark:!text-[#7bb05c] shrink-0" />
                 ) : (
-                  <Download className="w-3.5 h-3.5 !text-[#4F7D32] dark:!text-[#7bb05c]" />
+                  <Download className="w-3.5 h-3.5 !text-[#4F7D32] dark:!text-[#7bb05c] shrink-0" />
                 )}
                 <span>Download PDF ({selectedIds.length})</span>
               </button>
@@ -2340,9 +2460,9 @@ export default function LeadsPage() {
                     setShowBulkAssignModal(true);
                   }}
                   style={{ backgroundColor: '#6FAF4F', color: '#FFFFFF' }}
-                  className="py-2 px-4 hover:brightness-95 text-white rounded-lg font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans"
+                  className="w-full sm:w-auto justify-center py-2 px-2.5 sm:px-4 hover:brightness-95 text-white rounded-lg font-bold text-[11px] sm:text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans whitespace-nowrap"
                 >
-                  <UserCheck className="w-3.5 h-3.5" />
+                  <UserCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>Assign Member</span>
                 </button>
                 <button
@@ -2351,9 +2471,9 @@ export default function LeadsPage() {
                     setShowBulkStageModal(true);
                   }}
                   style={{ backgroundColor: '#6FAF4F', color: '#FFFFFF' }}
-                  className="py-2 px-4 hover:brightness-95 text-white rounded-lg font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans"
+                  className="w-full sm:w-auto justify-center py-2 px-2.5 sm:px-4 hover:brightness-95 text-white rounded-lg font-bold text-[11px] sm:text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans whitespace-nowrap"
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
                   <span>Change Stage</span>
                 </button>
               </>
@@ -2366,18 +2486,18 @@ export default function LeadsPage() {
                   setShowBulkRevertFreshModal(true);
                 }}
                 style={{ backgroundColor: '#6FAF4F', color: '#FFFFFF' }}
-                className="py-2 px-4 hover:brightness-95 text-white rounded-lg font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans"
+                className="w-full sm:w-auto justify-center py-2 px-2.5 sm:px-4 hover:brightness-95 text-white rounded-lg font-bold text-[11px] sm:text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer font-sans whitespace-nowrap"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                 <span>Revert to Fresh</span>
               </button>
             )}
             {hasPermission('leads:delete') && (
               <button
                 onClick={handleBulkDelete}
-                className="py-2 px-4 bg-transparent hover:bg-red-50 dark:hover:bg-red-950/25 border border-red-600 dark:border-red-500 !text-red-700 dark:!text-red-400 rounded-lg font-bold text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer font-sans"
+                className="w-full sm:w-auto justify-center py-2 px-2.5 sm:px-4 bg-transparent hover:bg-red-50 dark:hover:bg-red-950/25 border border-red-600 dark:border-red-500 !text-red-700 dark:!text-red-400 rounded-lg font-bold text-[11px] sm:text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer font-sans whitespace-nowrap"
               >
-                <Trash2 className="w-3.5 h-3.5 !text-red-700 dark:!text-red-400" />
+                <Trash2 className="w-3.5 h-3.5 !text-red-700 dark:!text-red-400 shrink-0" />
                 <span>Delete Leads</span>
               </button>
             )}
@@ -2440,7 +2560,176 @@ export default function LeadsPage() {
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (Zero Horizontal Scroll) */}
+        <div className="md:hidden">
+          {leads.length > 0 && !loading && (
+            <div className="px-3.5 py-2.5 border-b border-[var(--border-color)] bg-[var(--bg-main)]/30 flex items-center justify-between">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={leads.length > 0 && leads.map(l => l.id).every((id) => selectedIds.includes(id))}
+                  onChange={handleSelectAllToggle}
+                  className="w-4 h-4 rounded border-[var(--border-color)] bg-[var(--bg-main)] text-emerald-600 focus:ring-0 cursor-pointer"
+                />
+                <span>Select All on Page ({leads.length})</span>
+              </label>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="py-10 text-center text-[var(--text-muted)] text-xs">
+              Fetching active opportunities...
+            </div>
+          ) : leads.length === 0 ? (
+            <div className="py-10 text-center text-[var(--text-muted)] text-xs">
+              No leads found matching current criteria.
+            </div>
+          ) : (
+            <div className="p-3 space-y-2.5">
+              {leads.map((lead) => {
+                const stage = getLeadEffectiveStage(lead);
+                const connectionClass = CONNECTION_BADGES[lead.connectionType] || 'bg-slate-200 text-slate-800 dark:bg-slate-900/80 dark:text-slate-300 font-extrabold';
+                const assigned = getLeadAssignedDisplay(lead, user);
+                const leadStar = lead.starredBy && lead.starredBy.length > 0 ? lead.starredBy[0] : null;
+                const isUnassigned = !lead.consultant?.id && !lead.tl?.id && !lead.manager?.id && !lead.consultant && !lead.tl && !lead.manager;
+                const displayMobile = lead.mobile?.startsWith('AID-') ? 'N/A' : (lead.mobile?.includes('-#') ? lead.mobile.split('-#')[0] : lead.mobile);
+
+                return (
+                  <div
+                    key={`mobile-${lead.id}`}
+                    onClick={(e) => {
+                      const target = e.target as HTMLElement;
+                      if (target.closest('input, button, a')) return;
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      if (e.clientX >= rect.left + rect.width / 2) {
+                        handleNavigateToLead(lead.id, e);
+                      }
+                    }}
+                    className={`rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)]/35 p-3 space-y-2 transition-all ${
+                      selectedIds.includes(lead.id) ? 'ring-1 ring-[#4F7D32] bg-emerald-600/[0.05]' : ''
+                    } ${lead.isUnreachable ? 'border-l-2 border-l-red-500' : ''} ${!lead.isActive ? 'opacity-75' : ''}`}
+                  >
+                    {/* Top Row: Checkbox + Lead Code + Stage & Connection Badges */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(lead.id)}
+                          onChange={() => handleSelectToggle(lead.id)}
+                          className="w-4 h-4 rounded border-[var(--border-color)] bg-[var(--bg-main)] text-emerald-600 focus:ring-0 shrink-0 cursor-pointer"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => handleNavigateToLead(lead.id, e)}
+                          className="font-mono font-bold text-[11px] text-[var(--text-secondary)] hover:text-emerald-500 cursor-pointer shrink-0"
+                        >
+                          {lead.leadCode}
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${connectionClass}`}>
+                          {lead.connectionType}
+                        </span>
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${stage.class}`}>
+                          {stage.name}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Customer Name */}
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={(e) => handleNavigateToLead(lead.id, e)}
+                        className="text-sm font-bold text-[var(--text-primary)] hover:text-emerald-500 text-left truncate cursor-pointer"
+                      >
+                        {lead.customerName}
+                      </button>
+                      {lead.isUnreachable && (
+                        <span className="text-[9px] bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/20 rounded-full px-1.5 py-0.5 font-bold uppercase shrink-0">
+                          Unreachable
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Details Grid: Mobile, City/Division, Assigned To */}
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] pt-0.5">
+                      <div className="flex items-center gap-1.5 text-[var(--text-primary)] font-mono">
+                        <Phone className="w-3 h-3 text-[#4F7D32] shrink-0" />
+                        <span className="truncate">{displayMobile}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[var(--text-secondary)] justify-end min-w-0">
+                        <MapPin className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                        <span className="truncate">{[lead.city, lead.division].filter(Boolean).join(', ') || '—'}</span>
+                      </div>
+                    </div>
+
+                    {/* Bottom Row: Assigned To + Quick Actions */}
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-color)]/60">
+                      <div className="text-[11px] truncate">
+                        <span className="text-[var(--text-muted)]">Assigned: </span>
+                        {assigned ? (
+                          <Link href={`/team?userId=${assigned.id}`} className="font-semibold text-[var(--text-primary)] hover:underline">
+                            {assigned.name}
+                          </Link>
+                        ) : (
+                          <span className="text-[var(--text-muted)] italic">Unassigned</span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => handleOpenStarModal(lead, e)}
+                          className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                            leadStar
+                              ? 'bg-[#C654C3]/15 text-[#C654C3] border-[#C654C3]/30'
+                              : 'border-[var(--border-color)] text-slate-400 hover:text-[#C654C3]'
+                          }`}
+                          title="Priority Bucket"
+                        >
+                          <Star className={`w-3.5 h-3.5 ${leadStar ? 'fill-[#C654C3] text-[#C654C3]' : ''}`} />
+                        </button>
+
+                        {isUnassigned ? (
+                          <span className="p-1.5 text-[#4F7D32]" title="Unassigned — locked">
+                            <Lock className="w-3.5 h-3.5" />
+                          </span>
+                        ) : (
+                          <>
+                            {(hasPermission('sales:lead_track') || hasPermission('leads:track')) && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenTracker(lead)}
+                                style={{ backgroundColor: '#6FAF4F', color: '#FFFFFF', borderColor: '#5e9942' }}
+                                className="p-1.5 rounded-lg border cursor-pointer"
+                                title="Track Lead Journey"
+                              >
+                                <Truck className="w-3.5 h-3.5 text-white" />
+                              </button>
+                            )}
+                            {hasPermission('leads:edit') && (
+                              <Link
+                                href={`/leads/${lead.id}?edit=true`}
+                                style={{ backgroundColor: '#6FAF4F', color: '#FFFFFF', borderColor: '#5e9942' }}
+                                className="p-1.5 rounded-lg border"
+                                title="Edit Lead Info"
+                              >
+                                <Edit2 className="w-3.5 h-3.5 text-white" />
+                              </Link>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[1100px]">
             <thead>
               <tr className="border-b border-[var(--border-color)] bg-[var(--bg-card)]/10 text-[var(--text-secondary)] text-xs font-semibold uppercase tracking-wider">

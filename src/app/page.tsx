@@ -23,25 +23,25 @@ export default async function LandingPage() {
   const portalLink = token ? '/dashboard' : '/login';
 
   return (
-    <div className="min-h-screen bg-[#FBFDFD] text-slate-900 font-sans antialiased selection:bg-emerald-600 selection:text-white">
+    <div className="min-h-screen bg-[#FBFDFD] text-slate-900 font-sans antialiased selection:bg-emerald-600 selection:text-white overflow-x-hidden">
       {/* 1. Header / Navbar - Full Width Container */}
       <LandingHeader portalLink={portalLink} />
 
       {/* 2. Main Content - Full Width Container */}
-      <main className="w-full px-6 sm:px-10 lg:px-14 pt-12 pb-4">
+      <main className="w-full px-4 sm:px-10 lg:px-14 pt-8 sm:pt-12 pb-4">
         {/* Top Tag Badge & Headline */}
         <FadeIn>
-          <div className="inline-block px-3 py-1 rounded-md bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-bold tracking-wider uppercase mb-5">
+          <div className="inline-block px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-md bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase mb-3 sm:mb-5">
             ENTERPRISE SOLAR EPC OPERATING SYSTEM
           </div>
 
           {/* Main Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.12] max-w-4xl mb-5">
+          <h1 className="text-2xl sm:text-5xl lg:text-6xl font-bold sm:font-extrabold text-slate-900 tracking-tight leading-snug sm:leading-[1.12] max-w-4xl mb-3 sm:mb-5">
             One connected workspace for every solar lead, site audit, and rooftop solar project.
           </h1>
 
           {/* Subtitle */}
-          <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-3xl mb-6 font-normal">
+          <p className="text-slate-600 text-sm sm:text-lg leading-relaxed max-w-3xl mb-4 sm:mb-6 font-normal">
             Built specifically for solar operations. Unify 250,000+ clean energy inquiries, satellite territory clustering, field rooftop audits, and net-metering in one platform.
           </p>
 
@@ -82,44 +82,44 @@ export default async function LandingPage() {
 
         {/* 3. Customer Solar Value & Benefits Showcase */}
         <FadeIn>
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 mb-16 w-full shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-slate-100 mb-6 gap-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-8 mb-10 sm:mb-16 w-full shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-5 border-b border-slate-100 mb-4 sm:mb-6 gap-2.5 sm:gap-3">
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
                   Customer Solar Advantage
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                <h2 className="text-lg sm:text-2xl font-bold sm:font-extrabold text-slate-900 tracking-tight">
                   Key Benefits of Installing Solar for Home &amp; Business
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-slate-200">
                   PM Surya Ghar Approved
                 </span>
-                <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-slate-200">
                   Net-Metering Ready
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 w-full">
               {/* Card 1: Bill Reduction */}
-              <div className="rounded-2xl border border-slate-800 bg-[#0B1528] p-5 sm:p-6 hover:border-pink-500/30 transition-all duration-200 flex flex-col justify-between">
-                <div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-800/90 border border-slate-700/60 text-pink-300 flex items-center justify-center mb-3">
+              <div className="aspect-square sm:aspect-auto rounded-full sm:rounded-2xl border border-slate-800 bg-[#0B1528] p-3.5 sm:p-6 hover:border-pink-500/30 transition-all duration-200 flex flex-col items-center justify-center text-center sm:items-stretch sm:justify-between sm:text-left">
+                <div className="flex flex-col items-center sm:items-start">
+                  <div className="hidden sm:flex w-8 h-8 rounded-lg bg-slate-800/90 border border-slate-700/60 text-pink-300 items-center justify-center mb-3">
                     <Zap className="w-4 h-4 text-pink-300" />
                   </div>
-                  <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-pink-300 mb-1">
+                  <div className="text-base sm:text-3xl font-bold sm:font-extrabold tracking-tight text-pink-300 mb-0.5 sm:mb-1">
                     Up to 90%
                   </div>
-                  <div className="text-sm sm:text-base font-bold text-white tracking-tight mb-1.5">
+                  <div className="text-[11px] leading-tight sm:text-base font-semibold sm:font-bold text-white tracking-tight sm:mb-1.5">
                     Electricity Bill Reduction
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed mb-4 font-normal">
+                  <p className="hidden sm:block text-xs text-slate-300 leading-relaxed mb-4 font-normal">
                     Offset daytime consumption with bidirectional net-metering. Monthly power bills drop to minimum fixed charges.
                   </p>
                 </div>
-                <div className="pt-3.5 border-t border-slate-800 space-y-2 text-xs">
+                <div className="hidden sm:block pt-3.5 border-t border-slate-800 space-y-2 text-xs">
                   <div className="flex items-center gap-2 text-slate-200 font-medium">
                     <div className="w-4 h-4 rounded-full bg-pink-500/10 border border-pink-400/20 flex items-center justify-center shrink-0">
                       <Check className="w-2.5 h-2.5 text-pink-300" />
@@ -136,9 +136,9 @@ export default async function LandingPage() {
               </div>
 
               {/* Card 2: Direct Govt Subsidy */}
-              <div className="rounded-2xl border border-pink-500/25 bg-[#0B1528] p-5 sm:p-6 hover:border-pink-400/40 transition-all duration-200 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
+              <div className="aspect-square sm:aspect-auto rounded-full sm:rounded-2xl border border-pink-500/25 bg-[#0B1528] p-3.5 sm:p-6 hover:border-pink-400/40 transition-all duration-200 flex flex-col items-center justify-center text-center sm:items-stretch sm:justify-between sm:text-left">
+                <div className="flex flex-col items-center sm:items-stretch">
+                  <div className="hidden sm:flex items-center justify-between mb-3">
                     <div className="w-8 h-8 rounded-lg bg-slate-800/90 border border-slate-700/60 text-pink-300 flex items-center justify-center">
                       <ShieldCheck className="w-4 h-4 text-pink-300" />
                     </div>
@@ -146,17 +146,17 @@ export default async function LandingPage() {
                       Direct DBT
                     </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-pink-300 mb-1">
+                  <div className="text-base sm:text-3xl font-bold sm:font-extrabold tracking-tight text-pink-300 mb-0.5 sm:mb-1">
                     ₹1,08,000
                   </div>
-                  <div className="text-sm sm:text-base font-bold text-white tracking-tight mb-1.5">
+                  <div className="text-[11px] leading-tight sm:text-base font-semibold sm:font-bold text-white tracking-tight sm:mb-1.5">
                     Direct Government Subsidy
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed mb-4 font-normal">
+                  <p className="hidden sm:block text-xs text-slate-300 leading-relaxed mb-4 font-normal">
                     Direct Benefit Transfer (DBT) deposited straight to customer bank accounts under the national PM Surya Ghar scheme.
                   </p>
                 </div>
-                <div className="pt-3.5 border-t border-slate-800 space-y-2 text-xs">
+                <div className="hidden sm:block pt-3.5 border-t border-slate-800 space-y-2 text-xs">
                   <div className="flex items-center gap-2 text-slate-200 font-medium">
                     <div className="w-4 h-4 rounded-full bg-pink-500/10 border border-pink-400/20 flex items-center justify-center shrink-0">
                       <Check className="w-2.5 h-2.5 text-pink-300" />
@@ -173,22 +173,22 @@ export default async function LandingPage() {
               </div>
 
               {/* Card 3: Payback & Warranty */}
-              <div className="rounded-2xl border border-slate-800 bg-[#0B1528] p-5 sm:p-6 hover:border-pink-500/30 transition-all duration-200 flex flex-col justify-between">
-                <div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-800/90 border border-slate-700/60 text-pink-300 flex items-center justify-center mb-3">
+              <div className="aspect-square sm:aspect-auto rounded-full sm:rounded-2xl border border-slate-800 bg-[#0B1528] p-3.5 sm:p-6 hover:border-pink-500/30 transition-all duration-200 flex flex-col items-center justify-center text-center sm:items-stretch sm:justify-between sm:text-left">
+                <div className="flex flex-col items-center sm:items-start">
+                  <div className="hidden sm:flex w-8 h-8 rounded-lg bg-slate-800/90 border border-slate-700/60 text-pink-300 items-center justify-center mb-3">
                     <Clock className="w-4 h-4 text-pink-300" />
                   </div>
-                  <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-pink-300 mb-1">
+                  <div className="text-base sm:text-3xl font-bold sm:font-extrabold tracking-tight text-pink-300 mb-0.5 sm:mb-1">
                     3–4 Years
                   </div>
-                  <div className="text-sm sm:text-base font-bold text-white tracking-tight mb-1.5">
+                  <div className="text-[11px] leading-tight sm:text-base font-semibold sm:font-bold text-white tracking-tight sm:mb-1.5">
                     Complete Investment Payback
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed mb-4 font-normal">
+                  <p className="hidden sm:block text-xs text-slate-300 leading-relaxed mb-4 font-normal">
                     Solar setup cost is fully recovered within 36 to 48 months, delivering over two decades of free electricity.
                   </p>
                 </div>
-                <div className="pt-3.5 border-t border-slate-800 space-y-2 text-xs">
+                <div className="hidden sm:block pt-3.5 border-t border-slate-800 space-y-2 text-xs">
                   <div className="flex items-center gap-2 text-slate-200 font-medium">
                     <div className="w-4 h-4 rounded-full bg-pink-500/10 border border-pink-400/20 flex items-center justify-center shrink-0">
                       <Check className="w-2.5 h-2.5 text-pink-300" />
@@ -205,22 +205,22 @@ export default async function LandingPage() {
               </div>
 
               {/* Card 4: Grid Independence */}
-              <div className="rounded-2xl border border-slate-800 bg-[#0B1528] p-5 sm:p-6 hover:border-pink-500/30 transition-all duration-200 flex flex-col justify-between">
-                <div>
-                  <div className="w-8 h-8 rounded-lg bg-slate-800/90 border border-slate-700/60 text-pink-300 flex items-center justify-center mb-3">
+              <div className="aspect-square sm:aspect-auto rounded-full sm:rounded-2xl border border-slate-800 bg-[#0B1528] p-3.5 sm:p-6 hover:border-pink-500/30 transition-all duration-200 flex flex-col items-center justify-center text-center sm:items-stretch sm:justify-between sm:text-left">
+                <div className="flex flex-col items-center sm:items-start">
+                  <div className="hidden sm:flex w-8 h-8 rounded-lg bg-slate-800/90 border border-slate-700/60 text-pink-300 items-center justify-center mb-3">
                     <Layers className="w-4 h-4 text-pink-300" />
                   </div>
-                  <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-pink-300 mb-1">
+                  <div className="text-base sm:text-3xl font-bold sm:font-extrabold tracking-tight text-pink-300 mb-0.5 sm:mb-1">
                     24 / 7
                   </div>
-                  <div className="text-sm sm:text-base font-bold text-white tracking-tight mb-1.5">
+                  <div className="text-[11px] leading-tight sm:text-base font-semibold sm:font-bold text-white tracking-tight sm:mb-1.5">
                     Continuous Power Reliability
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed mb-4 font-normal">
+                  <p className="hidden sm:block text-xs text-slate-300 leading-relaxed mb-4 font-normal">
                     Hybrid inverter compatibility supports heavy domestic loads like air conditioners, coolers, and pumps during outages.
                   </p>
                 </div>
-                <div className="pt-3.5 border-t border-slate-800 space-y-2 text-xs">
+                <div className="hidden sm:block pt-3.5 border-t border-slate-800 space-y-2 text-xs">
                   <div className="flex items-center gap-2 text-slate-200 font-medium">
                     <div className="w-4 h-4 rounded-full bg-pink-500/10 border border-pink-400/20 flex items-center justify-center shrink-0">
                       <Check className="w-2.5 h-2.5 text-pink-300" />
@@ -242,45 +242,45 @@ export default async function LandingPage() {
         {/* 4. Real-Time Operations Metrics Strip - Gradient Card Centered */}
         <FadeIn>
           <div 
-            className="my-14 sm:my-18 mx-auto max-w-5xl rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border border-white/10"
+            className="my-10 sm:my-18 mx-auto max-w-5xl rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border border-white/10"
             style={{ background: 'linear-gradient(110deg, #0e876a 0%, #1a7e8b 26%, #2874af 58%, #c79522 100%)' }}
           >
-            <div className="p-7 sm:p-10 lg:p-11 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 text-white relative">
+            <div className="p-5 sm:p-10 lg:p-11 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10 text-white relative">
               {/* Left Column */}
-              <div className="space-y-8 sm:space-y-10 md:pr-8">
+              <div className="space-y-5 sm:space-y-10 md:pr-8">
                 <div>
-                  <div className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
+                  <div className="text-2xl sm:text-5xl lg:text-6xl font-bold sm:font-extrabold tracking-tight text-white">
                     250,000+
                   </div>
-                  <div className="text-sm sm:text-base text-white/90 mt-2 font-medium">
+                  <div className="text-xs sm:text-base text-white/90 mt-1 sm:mt-2 font-medium">
                     Clean energy inquiries evaluated
                   </div>
                 </div>
                 <div>
-                  <div className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
+                  <div className="text-2xl sm:text-5xl lg:text-6xl font-bold sm:font-extrabold tracking-tight text-white">
                     ₹1,08,000
                   </div>
-                  <div className="text-sm sm:text-base text-white/90 mt-2 font-medium">
+                  <div className="text-xs sm:text-base text-white/90 mt-1 sm:mt-2 font-medium">
                     Max PM Surya Ghar subsidy processed per household
                   </div>
                 </div>
               </div>
 
               {/* Right Column with Left Divider Line */}
-              <div className="space-y-8 sm:space-y-10 md:pl-10 md:border-l md:border-white/25">
+              <div className="space-y-5 sm:space-y-10 md:pl-10 pt-5 md:pt-0 border-t md:border-t-0 md:border-l border-white/25">
                 <div>
-                  <div className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
+                  <div className="text-2xl sm:text-5xl lg:text-6xl font-bold sm:font-extrabold tracking-tight text-white">
                     Pan India
                   </div>
-                  <div className="text-sm sm:text-base text-white/90 mt-2 font-medium leading-relaxed">
+                  <div className="text-xs sm:text-base text-white/90 mt-1 sm:mt-2 font-medium leading-relaxed">
                     Active nationwide coverage: Varanasi HQ &amp; solar installation network across India
                   </div>
                 </div>
                 <div>
-                  <div className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
+                  <div className="text-2xl sm:text-5xl lg:text-6xl font-bold sm:font-extrabold tracking-tight text-white">
                     30,000+
                   </div>
-                  <div className="text-sm sm:text-base text-white/90 mt-2 font-medium">
+                  <div className="text-xs sm:text-base text-white/90 mt-1 sm:mt-2 font-medium">
                     Rooftop audits &amp; feasibility checks completed
                   </div>
                 </div>
@@ -291,16 +291,16 @@ export default async function LandingPage() {
 
         {/* 5. Territory Satellite GIS Map Section (Page 3 of Reference PDF) - Full Width */}
         <FadeIn>
-          <div id="workflow" className="mb-20 w-full">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
+          <div id="workflow" className="mb-12 sm:mb-20 w-full">
+          <h2 className="text-xl sm:text-3xl lg:text-4xl font-bold sm:font-extrabold text-slate-900 tracking-tight mb-2">
             Allocate Thousands of Leads with Zero Territory Overlap.
           </h2>
-          <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-4xl mb-8 font-normal">
+          <p className="text-slate-600 text-xs sm:text-base leading-relaxed max-w-4xl mb-5 sm:mb-8 font-normal">
             Territory GIS plots every lead on satellite imagery, then splits the city into zones your teams own.
           </p>
 
           {/* 3 Core Points Row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 w-full">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6 mb-6 sm:mb-10 w-full">
             <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-sky-400 transition-colors duration-200">
               <h3 className="text-sm font-bold text-slate-900 mb-1.5">Discrete Locality Clustering</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -324,16 +324,16 @@ export default async function LandingPage() {
           {/* Territory GIS Satellite Map Component Widget - Wide Expansive */}
           <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-950 shadow-sm w-full">
             {/* Widget Top Header */}
-            <div className="bg-slate-900/90 border-b border-slate-800/80 px-6 py-4 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="font-semibold text-slate-200 text-xs sm:text-sm">Territory GIS · Satellite view</span>
+            <div className="bg-slate-900/90 border-b border-slate-800/80 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span className="font-semibold text-slate-200 text-xs sm:text-sm truncate">Territory GIS · Satellite view</span>
               </div>
-              <span className="font-mono text-slate-400 font-medium">3 zones · 31,674 leads</span>
+              <span className="font-mono text-slate-400 font-medium text-[11px] sm:text-xs shrink-0">3 zones · 31,674 leads</span>
             </div>
 
             {/* Dark Satellite Surface with Realistic GIS Terrain & Solid Red Lead Points */}
-            <div className="relative h-[380px] sm:h-[440px] lg:h-[480px] bg-[#070b14] p-4 sm:p-8 overflow-hidden flex items-center justify-center">
+            <div className="relative min-h-[340px] sm:h-[440px] lg:h-[480px] bg-[#070b14] p-4 sm:p-8 overflow-hidden flex items-center justify-center">
               {/* Detailed GIS Topographic & Satellite Vector Map Base */}
               <div className="absolute inset-0 pointer-events-none overflow-hidden">
                 {/* Lat/Long Grid Matrix */}
@@ -526,7 +526,7 @@ export default async function LandingPage() {
             </div>
 
             {/* Bottom 3 Zones Summary Bar */}
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-800 bg-slate-900 px-6 py-4 border-t border-slate-800/80">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-800 bg-slate-900 px-4 sm:px-6 py-3 sm:py-4 border-t border-slate-800/80">
               <div className="py-2 md:py-0 md:pr-4">
                 <div className="text-xs font-semibold text-emerald-400">Zone 1 · Prayagraj Core</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">Civil Lines & Katra</div>
@@ -552,54 +552,54 @@ export default async function LandingPage() {
         {/* 9. Meet the Experts / Leadership Section */}
         <FadeIn>
           <section className="mb-12 sm:mb-16 w-full">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-4xl font-bold sm:font-extrabold text-slate-900 tracking-tight">
               Leadership &amp; Vision
             </h2>
-            <p className="text-slate-500 text-sm sm:text-base mt-2.5 font-normal">
+            <p className="text-slate-500 text-xs sm:text-base mt-2 sm:mt-2.5 font-normal">
               Guided by experienced leaders driving India&apos;s clean energy transition.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-10 sm:gap-14 lg:gap-20 max-w-5xl mx-auto">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-start sm:items-center justify-center gap-4 sm:gap-14 lg:gap-20 max-w-5xl mx-auto">
             {/* Deepak Pandey - CEO & Founder */}
             <div className="flex flex-col items-center text-center group">
-              <div className="w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white shadow-[0_10px_25px_rgba(0,0,0,0.12)] bg-white relative transition-transform duration-300 group-hover:scale-105">
+              <div className="w-28 h-28 sm:w-44 sm:h-44 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white shadow-[0_10px_25px_rgba(0,0,0,0.12)] bg-white relative transition-transform duration-300 group-hover:scale-105">
                 <Image
                   src="/images/team-deepak-pandey.png"
                   alt="Deepak Pandey - CEO & Founder"
                   fill
                   className="object-cover object-center"
-                  sizes="(max-width: 640px) 144px, (max-width: 768px) 176px, 192px"
+                  sizes="(max-width: 640px) 112px, (max-width: 768px) 176px, 192px"
                   unoptimized
                   priority
                 />
               </div>
-              <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900 mt-4 tracking-tight">
+              <h3 className="text-sm sm:text-lg md:text-xl font-bold text-slate-900 mt-3 sm:mt-4 tracking-tight">
                 Deepak Pandey
               </h3>
-              <p className="text-xs sm:text-sm font-semibold text-emerald-600 mt-1">
+              <p className="text-[11px] sm:text-sm font-semibold text-emerald-600 mt-0.5 sm:mt-1">
                 CEO &amp; Founder
               </p>
             </div>
 
             {/* Sachin Pandey - Co-Founder */}
             <div className="flex flex-col items-center text-center group">
-              <div className="w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white shadow-[0_10px_25px_rgba(0,0,0,0.12)] bg-white relative transition-transform duration-300 group-hover:scale-105">
+              <div className="w-28 h-28 sm:w-44 sm:h-44 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white shadow-[0_10px_25px_rgba(0,0,0,0.12)] bg-white relative transition-transform duration-300 group-hover:scale-105">
                 <Image
                   src="/images/team-sachin-pandey.jpg"
                   alt="Sachin Pandey - Co-Founder"
                   fill
                   className="object-cover object-center"
-                  sizes="(max-width: 640px) 144px, (max-width: 768px) 176px, 192px"
+                  sizes="(max-width: 640px) 112px, (max-width: 768px) 176px, 192px"
                   unoptimized
                   priority
                 />
               </div>
-              <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900 mt-4 tracking-tight">
+              <h3 className="text-sm sm:text-lg md:text-xl font-bold text-slate-900 mt-3 sm:mt-4 tracking-tight">
                 Sachin Pandey
               </h3>
-              <p className="text-xs sm:text-sm font-semibold text-emerald-600 mt-1">
+              <p className="text-[11px] sm:text-sm font-semibold text-emerald-600 mt-0.5 sm:mt-1">
                 Co-Founder
               </p>
             </div>

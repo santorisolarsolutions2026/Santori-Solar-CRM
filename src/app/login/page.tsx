@@ -359,9 +359,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="light login-page-container min-h-screen relative flex items-center justify-center selection:bg-emerald-600 selection:text-white bg-[#0D1117] overflow-x-hidden p-4 sm:p-6 lg:p-8">
-      {/* Full Page Background Image - Clean & sharp as uploaded */}
-      <div className="fixed inset-0 z-0">
+    <div className="light login-page-container min-h-screen relative flex items-start sm:items-center justify-center selection:bg-emerald-600 selection:text-white bg-white sm:bg-[#0D1117] overflow-x-hidden p-4 sm:p-6 lg:p-8">
+      {/* Full Page Background Image - Clean & sharp as uploaded (Desktop/Tablet) */}
+      <div className="hidden sm:block fixed inset-0 z-0">
         <Image
           src="/solar_login_bg.jpg"
           alt="Santori Solar Panels Sunset Background"
@@ -415,17 +415,29 @@ export default function LoginPage() {
           color: #ffffff !important;
           opacity: 1 !important;
         }
+        @media (max-width: 375px) {
+          #turnstile-widget {
+            transform: scale(0.92);
+            transform-origin: center;
+          }
+        }
+        @media (max-width: 639px) {
+          .login-brand-text {
+            color: #0f172a !important;
+            text-shadow: none !important;
+          }
+        }
       `}</style>
       {/* Top Left Logo & Brand Name */}
-      <div className="fixed top-5 left-5 sm:top-7 sm:left-8 flex items-center gap-3 z-30">
+      <div className="fixed top-4 left-4 sm:top-7 sm:left-8 flex items-center gap-2.5 sm:gap-3 z-30">
         <Link
           href="/"
           title="Back to Landing Page"
-          className="p-1.5 text-white hover:text-white/80 hover:scale-105 transition-all cursor-pointer flex items-center justify-center"
+          className="p-1.5 text-slate-900 sm:text-white hover:opacity-80 hover:scale-105 transition-all cursor-pointer flex items-center justify-center"
         >
-          <ArrowLeft className="w-6 h-6 text-white stroke-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]" />
+          <ArrowLeft className="w-6 h-6 text-slate-900 sm:text-white stroke-slate-900 sm:stroke-white sm:drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]" />
         </Link>
-        <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden flex items-center justify-center bg-white/95 border border-white/30 shadow-md p-1">
+        <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden flex items-center justify-center bg-white/95 border border-slate-200 sm:border-white/30 shadow-sm sm:shadow-md p-1">
           <Image
             src="/logo.png"
             alt="Santori Solar CRM Logo"
@@ -437,16 +449,16 @@ export default function LoginPage() {
         </div>
         <span
           style={{ color: '#ffffff', textShadow: '0 2px 10px rgba(0,0,0,0.9)' }}
-          className="text-base sm:text-lg font-bold tracking-tight text-white text-white-force select-none"
+          className="login-brand-text text-base sm:text-lg font-bold tracking-tight text-white text-white-force select-none"
         >
           Santori Solar Solutions
         </span>
       </div>
 
       {/* Centered Glassmorphic Form Card */}
-      <div className="relative z-10 w-full max-w-[440px] my-auto pt-16 sm:pt-12">
-        <div className="w-full bg-white/95 dark:bg-white/95 rounded-2xl p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/60 backdrop-blur-xl">
-          <div className="mb-8 text-center">
+      <div className="relative z-10 w-full max-w-[440px] pt-[12vh] sm:pt-12 sm:my-auto">
+        <div className="w-full bg-white sm:bg-white/95 dark:bg-white sm:dark:bg-white/95 rounded-2xl p-2 sm:p-8 shadow-none sm:shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-0 sm:border sm:border-white/60 sm:backdrop-blur-xl">
+          <div className="mb-5 sm:mb-8 text-center">
             <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
               {isSetupRequired ? 'Initial Admin Setup' : 'Welcome Back!'}
             </h1>

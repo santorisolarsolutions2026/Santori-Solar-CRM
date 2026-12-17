@@ -48,6 +48,7 @@ import {
   ShieldAlert,
   Radio,
   Phone,
+  ArrowLeft,
 } from 'lucide-react';
 import Link from 'next/link';
 import LeaderboardDrawer from '@/components/LeaderboardDrawer';
@@ -1090,36 +1091,48 @@ export default function AuthenticatedLayout({
 
 
 
-            {/* Quick Attendance Mobile Widget */}
-            <div className="mx-4 mb-4 p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#4A943E]" /> Attendance
-                </span>
-                <span className="text-[9px] font-bold text-[#4A943E] uppercase">
-                  {!todayAttendance ? 'Not Checked In' : todayAttendance.checkOut ? 'Completed' : 'Checked In'}
-                </span>
+            {/* Mobile Drawer Profile Card */}
+            <button
+              type="button"
+              onClick={() => {
+                setSidebarOpen(false);
+                handleOpenProfile();
+              }}
+              className={`mx-4 mt-3 mb-4 flex items-center gap-3 px-3 py-2.5 bg-[var(--bg-card)] border ${
+                theme === 'dark' ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10' : 'border-[#091413] hover:bg-[#091413]/5'
+              } rounded-xl text-left cursor-pointer transition-all focus:outline-none`}
+            >
+              {user.photograph ? (
+                <img
+                  src={`/api/v1/users/${user.id}/photograph`}
+                  alt={user.name}
+                  className={`w-9 h-9 rounded-full object-cover border shrink-0 ${theme === 'dark' ? 'border-[#8BBB92]' : 'border-[#091413]'}`}
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                  }}
+                />
+              ) : (
+                <div className={`w-9 h-9 rounded-full ${
+                  theme === 'dark' ? 'bg-[#8BBB92]/20 border border-[#8BBB92] text-[#8BBB92]' : 'bg-[#091413]/10 border border-[#091413] text-[#091413]'
+                } flex items-center justify-center shrink-0`}>
+                  <User className="w-4 h-4" />
+                </div>
+              )}
+              <div className="text-left min-w-0">
+                <p
+                  style={{ color: theme === 'dark' ? '#000000' : '#FFFFFF' }}
+                  className="text-xs font-bold leading-none truncate"
+                >
+                  {user.name}
+                </p>
+                <p
+                  style={{ color: theme === 'dark' ? '#000000' : '#FFFFFF', opacity: 0.85 }}
+                  className="text-[11px] font-bold mt-1 leading-none capitalize truncate"
+                >
+                  {user.role.includes(':') ? user.role.split(':')[1] : user.role}
+                </p>
               </div>
-              {!todayAttendance ? (
-                <button
-                  type="button"
-                  onClick={() => { setSidebarOpen(false); handleQuickCheckIn(); }}
-                  disabled={attendanceActionLoading}
-                  className="w-full py-1.5 px-3 bg-blue-600 text-white rounded-lg font-bold text-xs"
-                >
-                  Check In
-                </button>
-              ) : !todayAttendance.checkOut ? (
-                <button
-                  type="button"
-                  onClick={() => { setSidebarOpen(false); handleQuickCheckOut(); }}
-                  disabled={attendanceActionLoading}
-                  className="w-full py-1.5 px-3 bg-[#4A943E] hover:bg-[#3E7D34] text-white rounded-lg font-bold text-xs"
-                >
-                  Check Out
-                </button>
-              ) : null}
-            </div>
+            </button>
 
             <nav className="flex-1 px-4 space-y-4 overflow-y-auto">
               {visibleGroups.map((group) => {
@@ -1217,20 +1230,20 @@ export default function AuthenticatedLayout({
       {/* 3. Main Workspace Container */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         {/* Header */}
-        <header className="h-16 bg-[var(--bg-sidebar)] border-b border-[var(--border-color)] flex items-center justify-between px-6 z-30 relative">
-          <div className="flex items-center gap-4">
+        <header className="h-14 sm:h-16 bg-[var(--bg-sidebar)] border-b border-[var(--border-color)] flex items-center justify-between gap-2 px-3 sm:px-6 z-30 relative">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden text-[var(--text-secondary)] hover:text-white focus:outline-none"
+              className="md:hidden text-[var(--text-secondary)] hover:text-white focus:outline-none shrink-0"
             >
-              <Menu className="w-6 h-6" />
+              <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
-            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+            <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)] truncate">
               {visibleGroups.flatMap(g => g.items).find((item) => pathname === item.path || pathname.startsWith(item.path + '/'))?.name || 'System Details'}
             </h2>
           </div>
 
-          <div className="flex items-center gap-4 relative">
+          <div className="flex items-center gap-1.5 sm:gap-4 shrink-0 relative">
             {/* Santori Standings Top Bar Button */}
             <style>{`
               #santori-standings-top-btn,
@@ -1277,7 +1290,7 @@ export default function AuthenticatedLayout({
                 borderColor: '#4A943E',
                 color: '#FFFFFF',
               }}
-              className="py-1.5 px-3 rounded-lg border border-[#4A943E] bg-[#4A943E] hover:bg-[#3E7D34] text-white transition-all focus:outline-none cursor-pointer flex items-center gap-2 text-xs font-bold shadow-xs group"
+              className="p-1.5 sm:py-1.5 sm:px-3 rounded-lg border border-[#4A943E] bg-[#4A943E] hover:bg-[#3E7D34] text-white transition-all focus:outline-none cursor-pointer flex items-center gap-2 text-xs font-bold shadow-xs group"
             >
               <Trophy
                 className="w-4 h-4 shrink-0 group-hover:scale-110 transition-transform text-white"
@@ -1304,11 +1317,11 @@ export default function AuthenticatedLayout({
                   setNotifDropdownOpen(false);
                 }}
                 title="Daily Attendance Status"
-                className={`py-1.5 px-3 rounded-lg bg-transparent border ${
+                className={`py-1 px-1.5 sm:py-1.5 sm:px-3 rounded-lg bg-transparent border ${
                   theme === 'dark' ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10' : 'border-[#091413] hover:bg-[#091413]/5'
-                } text-[var(--text-primary)] transition-all relative focus:outline-none cursor-pointer flex items-center gap-2 text-xs font-semibold`}
+                } text-[var(--text-primary)] transition-all relative focus:outline-none cursor-pointer flex items-center gap-1 sm:gap-2 text-xs font-semibold`}
               >
-                <Clock className={`w-4 h-4 shrink-0 ${theme === 'dark' ? 'text-[#8BBB92]' : 'text-[#091413]'}`} />
+                <Clock className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${theme === 'dark' ? 'text-[#8BBB92]' : 'text-[#091413]'}`} />
                 <span className="hidden sm:inline font-semibold">Attendance:</span>
                 <span
                   style={
@@ -1316,7 +1329,7 @@ export default function AuthenticatedLayout({
                       ? { backgroundColor: '#6FAF4F', color: '#000000', borderColor: '#6FAF4F' }
                       : undefined
                   }
-                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1 border ${!todayAttendance
+                  className={`text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md flex items-center gap-1 border ${!todayAttendance
                     ? theme === 'dark'
                       ? 'bg-[#8BBB92]/20 text-[#8BBB92] border-[#8BBB92]/40'
                       : 'bg-[#091413]/10 text-[#091413] border-[#091413]/30'
@@ -1328,7 +1341,7 @@ export default function AuthenticatedLayout({
 
               {/* Attendance Dropdown Card */}
               {attendanceDropdownOpen && (
-                <div className="absolute right-0 mt-3 w-72 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-2xl z-50 p-4 space-y-3 animate-fade-in-down">
+                <div className="absolute right-[-68px] sm:right-0 mt-3 w-72 max-w-[calc(100vw-24px)] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-2xl z-50 p-4 space-y-3 animate-fade-in-down">
                   <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2.5">
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4 text-[#4A943E]" />
@@ -1408,7 +1421,7 @@ export default function AuthenticatedLayout({
             <button
               type="button"
               onClick={toggleTheme}
-              className={`p-2 rounded-lg bg-transparent border ${
+              className={`p-1.5 sm:p-2 rounded-lg bg-transparent border ${
                 theme === 'dark' ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10 text-[#8BBB92]' : 'border-[#091413] hover:bg-[#091413]/5 text-[#091413]'
               } transition-all cursor-pointer focus:outline-none`}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -1428,7 +1441,7 @@ export default function AuthenticatedLayout({
                 setNotifDropdownOpen(false);
                 setAttendanceDropdownOpen(false);
               }}
-              className={`p-2 rounded-lg bg-transparent border ${
+              className={`p-1.5 sm:p-2 rounded-lg bg-transparent border ${
                 theme === 'dark' ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10 text-[#8BBB92]' : 'border-[#091413] hover:bg-[#091413]/5 text-[#091413]'
               } transition-all cursor-pointer focus:outline-none relative`}
               title="Team Broadcast & Announcements"
@@ -1487,17 +1500,27 @@ export default function AuthenticatedLayout({
 
       {/* Profile Modal */}
       {profileModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-          <div className="w-full max-w-lg bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden animate-fade-in-up flex flex-col max-h-[90vh]">
-            <div className="p-6 border-b border-[var(--border-color)] transparent flex justify-between items-center shrink-0">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">My Profile Settings</h3>
-              <button onClick={closeProfileModal} className="text-[var(--text-secondary)] hover:text-white cursor-pointer">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-0 sm:px-4">
+          <div className="w-full h-full sm:h-auto sm:max-w-lg bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-2xl shadow-2xl overflow-hidden animate-fade-in-up flex flex-col sm:max-h-[90vh]">
+            <div className="p-4 sm:p-6 border-b border-[var(--border-color)] transparent flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={closeProfileModal}
+                  className="sm:hidden p-1 -ml-1 text-[var(--text-secondary)] hover:text-white cursor-pointer"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-white">My Profile Settings</h3>
+              </div>
+              <button type="button" onClick={closeProfileModal} className="hidden sm:block text-[var(--text-secondary)] hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSaveProfile} className="flex flex-col flex-1 overflow-hidden">
-              <div className="p-6 space-y-6 overflow-y-auto flex-1">
+              <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto flex-1">
                 {updateError && (
                   <div className="p-4 rounded-lg bg-red-950/50 border border-red-800 text-red-200 text-xs font-semibold">
                     {updateError}
@@ -1544,8 +1567,8 @@ export default function AuthenticatedLayout({
                 </div>
 
                 {/* Own Information Form Fields */}
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4 text-xs">
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 text-xs">
                     <div>
                       <span className="block text-[var(--text-muted)] font-semibold uppercase tracking-wider text-[9px] mb-1">Full Name</span>
                       {user.role === 'admin' || user.role.startsWith('admin:') ? (
@@ -1554,10 +1577,10 @@ export default function AuthenticatedLayout({
                           required
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
-                          className="block w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-xs focus:ring-blue-500 focus:outline-none"
+                          className="block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-[11px] sm:text-xs focus:ring-blue-500 focus:outline-none"
                         />
                       ) : (
-                        <span className="text-white text-xs font-semibold block bg-[var(--bg-main)] border border-[var(--border-color)] px-3 py-2 rounded-lg opacity-70 truncate" title={user.name}>
+                        <span className="text-white text-[11px] sm:text-xs font-semibold block bg-[var(--bg-main)] border border-[var(--border-color)] px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg opacity-70 truncate" title={user.name}>
                           {user.name}
                         </span>
                       )}
@@ -1570,10 +1593,10 @@ export default function AuthenticatedLayout({
                           required
                           value={editEmployeeId}
                           onChange={(e) => setEditEmployeeId(e.target.value)}
-                          className="block w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-xs focus:ring-blue-500 focus:outline-none font-mono"
+                          className="block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-[11px] sm:text-xs focus:ring-blue-500 focus:outline-none font-mono"
                         />
                       ) : (
-                        <span className="text-white text-xs font-mono block bg-[var(--bg-main)] border border-[var(--border-color)] px-3 py-2 rounded-lg opacity-70 truncate" title={user.employeeId || 'Not Set'}>
+                        <span className="text-white text-[11px] sm:text-xs font-mono block bg-[var(--bg-main)] border border-[var(--border-color)] px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg opacity-70 truncate" title={user.employeeId || 'Not Set'}>
                           {user.employeeId || 'Not Set'}
                         </span>
                       )}
@@ -1586,38 +1609,37 @@ export default function AuthenticatedLayout({
                           required
                           value={editEmail}
                           onChange={(e) => setEditEmail(e.target.value)}
-                          className="block w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-xs focus:ring-blue-500 focus:outline-none font-mono"
+                          className="block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-[11px] sm:text-xs focus:ring-blue-500 focus:outline-none font-mono"
                         />
                       ) : (
-                        <span className="text-[var(--text-primary)] text-xs font-mono block bg-[var(--bg-main)] border border-[var(--border-color)] px-3 py-2 rounded-lg opacity-70 truncate" title={user.email}>
+                        <span className="text-[var(--text-primary)] text-[11px] sm:text-xs font-mono block bg-[var(--bg-main)] border border-[var(--border-color)] px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg opacity-70 truncate" title={user.email}>
                           {user.email}
                         </span>
                       )}
                     </div>
                     <div>
                       <span className="block text-[var(--text-muted)] font-semibold uppercase tracking-wider text-[9px] mb-1">System Role</span>
-                      <span className="text-slate-355 text-xs block bg-[var(--bg-main)] border border-[var(--border-color)] px-3 py-2 rounded-lg capitalize opacity-70 truncate" title={user.role.includes(':') ? user.role.split(':')[1] : (roleLabels[user.role]?.label || user.role)}>
+                      <span className="text-slate-355 text-[11px] sm:text-xs block bg-[var(--bg-main)] border border-[var(--border-color)] px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg capitalize opacity-70 truncate" title={user.role.includes(':') ? user.role.split(':')[1] : (roleLabels[user.role]?.label || user.role)}>
                         {user.role.includes(':') ? user.role.split(':')[1] : (roleLabels[user.role]?.label || user.role)}
                       </span>
                     </div>
                     <div>
                       <span className="block text-[var(--text-muted)] font-semibold uppercase tracking-wider text-[9px] mb-1">Years in Company</span>
-                      <span className="text-slate-355 text-xs block bg-[var(--bg-main)] border border-[var(--border-color)] px-3 py-2 rounded-lg opacity-70 truncate" title={calculateYearsInCompany(user.joiningDate)}>
+                      <span className="text-slate-355 text-[11px] sm:text-xs block bg-[var(--bg-main)] border border-[var(--border-color)] px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg opacity-70 truncate" title={calculateYearsInCompany(user.joiningDate)}>
                         {calculateYearsInCompany(user.joiningDate)}
                       </span>
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase text-[var(--text-secondary)] mb-1">Contact Phone</label>
-                    <input
-                      type="text"
-                      required
-                      value={editPhone}
-                      onChange={(e) => setEditPhone(e.target.value)}
-                      placeholder="Update mobile number"
-                      className="block w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-xs focus:ring-blue-500 focus:outline-none"
-                    />
+                    <div className="sm:col-span-2">
+                      <label className="block text-[var(--text-muted)] font-semibold uppercase tracking-wider text-[9px] mb-1">Contact Phone</label>
+                      <input
+                        type="text"
+                        required
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        placeholder="Update mobile number"
+                        className="block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-[11px] sm:text-xs focus:ring-blue-500 focus:outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -1650,30 +1672,30 @@ export default function AuthenticatedLayout({
                       return (
                         <div
                           key={s.id}
-                          className="p-3 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl flex items-center justify-between gap-3 hover:border-[var(--border-color-hover)] transition-all"
+                          className="p-2.5 sm:p-3 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl flex items-center justify-between gap-2 sm:gap-3 hover:border-[var(--border-color-hover)] transition-all"
                         >
-                          <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                            <div className="w-8 h-8 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] shrink-0 mt-0.5">
-                              {isMobile ? <Smartphone className="w-4 h-4 text-[#4F7D32]" /> : <Laptop className="w-4 h-4 text-[#4F7D32]" />}
+                          <div className="flex items-start gap-2 sm:gap-2.5 min-w-0 flex-1">
+                            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] shrink-0 mt-0.5">
+                              {isMobile ? <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4F7D32]" /> : <Laptop className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4F7D32]" />}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-xs font-bold text-white truncate">
+                              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                <span className="text-[11px] sm:text-xs font-bold text-white truncate">
                                   {s.deviceInfo || 'Unknown Browser / Device'}
                                 </span>
                                 {s.isCurrentSession && (
-                                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 bg-[#4F7D32]/10 text-[#4F7D32] border border-[#4F7D32]/20 rounded">
+                                  <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider px-1 sm:px-1.5 py-0.5 bg-[#4F7D32]/10 text-[#4F7D32] border border-[#4F7D32]/20 rounded">
                                     Current Device
                                   </span>
                                 )}
                               </div>
-                              <div className="flex items-center gap-3 text-[10px] text-[var(--text-secondary)] mt-1 flex-wrap">
+                              <div className="flex items-center gap-x-2.5 gap-y-0.5 text-[9px] sm:text-[10px] text-[var(--text-secondary)] mt-0.5 sm:mt-1 flex-wrap">
                                 <span className="flex items-center gap-1 truncate">
-                                  <Globe className="w-3 h-3 text-[var(--text-muted)] shrink-0" />
+                                  <Globe className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[var(--text-muted)] shrink-0" />
                                   <span>{s.location || 'Unknown Location'}</span>
                                 </span>
                                 <span className="flex items-center gap-1 font-mono text-[9px] text-[var(--text-muted)]">
-                                  <Clock className="w-3 h-3 text-[var(--text-muted)] shrink-0" />
+                                  <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[var(--text-muted)] shrink-0" />
                                   <span>
                                     {new Date(s.createdAt).toLocaleString('en-IN', {
                                       day: 'numeric',
@@ -1692,7 +1714,7 @@ export default function AuthenticatedLayout({
                             type="button"
                             disabled={killingSessionId === s.id}
                             onClick={() => handleKillSession(s.id, s.isCurrentSession)}
-                            className="px-2.5 py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 font-bold text-xs rounded-lg transition-all flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+                            className="px-2 py-1 sm:px-2.5 sm:py-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 font-bold text-[10px] sm:text-xs rounded-lg transition-all flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
                             title={s.isCurrentSession ? 'Kill this session and log out' : 'Kill this session'}
                           >
                             {killingSessionId === s.id ? (
@@ -1700,7 +1722,7 @@ export default function AuthenticatedLayout({
                             ) : (
                               <Trash2 className="w-3 h-3" />
                             )}
-                            <span>Kill Session</span>
+                            <span>Kill<span className="hidden sm:inline"> Session</span></span>
                           </button>
                         </div>
                       );
@@ -1709,7 +1731,7 @@ export default function AuthenticatedLayout({
                 </div>
               </div>
 
-              <div className="p-6 border-t border-[var(--border-color)] transparent flex justify-end gap-3 shrink-0">
+              <div className="p-4 sm:p-6 border-t border-[var(--border-color)] transparent flex justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={closeProfileModal}

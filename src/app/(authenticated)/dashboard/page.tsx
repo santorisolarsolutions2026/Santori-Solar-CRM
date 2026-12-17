@@ -25,6 +25,7 @@ import {
   Zap,
   ChevronDown,
   Check,
+  ArrowLeft,
 } from 'lucide-react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -561,26 +562,40 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-wide">
-            Welcome Back, <span className="font-extrabold welcome-user-name" style={{ color: '#6FAF4F' }}>{user?.name}</span>!
-          </h1>
-          <p className="text-sm text-[var(--text-muted)] dark:text-[var(--text-secondary)] mt-1">
-            Here's the latest status of your solar sales pipeline.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-wide leading-snug">
+              Welcome Back,<br className="sm:hidden" />{' '}
+              <span className="font-extrabold welcome-user-name" style={{ color: '#6FAF4F' }}>{user?.name}</span>!
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] dark:text-[var(--text-secondary)] mt-0.5 sm:mt-1">
+              Here's the latest status of your solar sales pipeline.
+            </p>
+          </div>
+
+          {hasPermission('leads:create') && (
+            <Link
+              href="/leads/new"
+              style={{ backgroundColor: '#6FAF4F', color: '#FFFFFF' }}
+              className="sm:hidden py-1.5 px-2.5 hover:brightness-95 text-white rounded-lg font-bold text-[10px] transition-all flex items-center gap-1 shadow-sm cursor-pointer whitespace-nowrap shrink-0 mt-0.5"
+            >
+              <span style={{ color: '#FFFFFF' }}>New Lead</span>
+              <ArrowUpRight className="w-3 h-3 shrink-0" style={{ color: '#FFFFFF', stroke: '#FFFFFF' }} />
+            </Link>
+          )}
         </div>
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-3 sm:gap-2.5 mt-1 sm:mt-0 flex-nowrap sm:flex-wrap">
           <button
             type="button"
             onClick={() => setRemindersModalOpen(true)}
-            className="py-2 px-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] text-slate-800 dark:text-white rounded-lg font-bold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer hover:bg-[var(--bg-main)]"
+            className="py-1.5 px-2.5 sm:py-2 sm:px-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] text-slate-800 dark:text-white rounded-lg font-bold text-[11px] sm:text-xs transition-all flex items-center gap-1.5 sm:gap-2 shadow-xs cursor-pointer hover:bg-[var(--bg-main)] whitespace-nowrap"
             title="View Upcoming Task Reminders"
           >
-            <Clock className="w-3.5 h-3.5 text-[#4F7D32] dark:text-[#6FAF4F]" />
+            <Clock className="w-3.5 h-3.5 text-[#4F7D32] dark:text-[#6FAF4F] shrink-0" />
             <span>Reminders</span>
             {reminders.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-600 text-white leading-none">
+              <span className="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold bg-red-600 text-white leading-none">
                 {reminders.length}
               </span>
             )}
@@ -590,13 +605,13 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setActivityModalOpen(true)}
-              className="py-2 px-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] text-slate-800 dark:text-white rounded-lg font-bold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer hover:bg-[var(--bg-main)]"
+              className="py-1.5 px-2.5 sm:py-2 sm:px-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] text-slate-800 dark:text-white rounded-lg font-bold text-[11px] sm:text-xs transition-all flex items-center gap-1.5 sm:gap-2 shadow-xs cursor-pointer hover:bg-[var(--bg-main)] whitespace-nowrap"
               title="View Live Activity Stream"
             >
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>Activity Stream</span>
+              <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span>Activity<span className="hidden sm:inline"> Stream</span></span>
               {activities.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 text-slate-300 border border-[var(--border-color)] leading-none">
+                <span className="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold bg-slate-800 text-slate-300 border border-[var(--border-color)] leading-none">
                   {activities.length}
                 </span>
               )}
@@ -607,10 +622,10 @@ export default function DashboardPage() {
             <Link
               href="/leads/new"
               style={{ backgroundColor: '#6FAF4F', color: '#FFFFFF' }}
-              className="py-2 px-4 hover:brightness-95 text-white rounded-lg font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="hidden sm:flex py-2 px-4 hover:brightness-95 text-white rounded-lg font-bold text-xs transition-all items-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap"
             >
               <span style={{ color: '#FFFFFF' }}>Add New Lead</span>
-              <ArrowUpRight className="w-3.5 h-3.5" style={{ color: '#FFFFFF', stroke: '#FFFFFF' }} />
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" style={{ color: '#FFFFFF', stroke: '#FFFFFF' }} />
             </Link>
           )}
         </div>
@@ -619,26 +634,26 @@ export default function DashboardPage() {
 
 
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6 pt-1 sm:pt-0">
         {activeCards.map((card, index) => {
           const Icon = card.icon;
           const palette = CARD_PALETTES[index % CARD_PALETTES.length];
           return (
             <div
               key={index}
-              className={`kpi-dashboard-card kpi-card-${index % CARD_PALETTES.length} bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-5 shadow-sm ${palette.borderHover} ${palette.shadowHover} md:hover:-translate-y-1 flex justify-between items-center h-28 transition-all duration-350 ease-out group`}
+              className={`kpi-dashboard-card kpi-card-${index % CARD_PALETTES.length} bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-3 sm:p-5 shadow-sm ${palette.borderHover} ${palette.shadowHover} md:hover:-translate-y-1 flex justify-between items-start sm:items-center gap-2 h-24 sm:h-28 transition-all duration-350 ease-out group`}
             >
-              <div className="flex flex-col justify-between h-full">
-                <span className="text-xs font-semibold text-[var(--text-secondary)] tracking-wider uppercase leading-snug">
+              <div className="flex flex-col justify-between h-full min-w-0">
+                <span className="text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] tracking-wider uppercase leading-tight sm:leading-snug">
                   {card.name}
                 </span>
-                <span className="text-2xl font-extrabold text-[var(--text-primary)] tracking-tight">{card.value}</span>
+                <span className="text-lg sm:text-2xl font-extrabold text-[var(--text-primary)] tracking-tight">{card.value}</span>
               </div>
               <div
                 style={{ backgroundColor: palette.bg }}
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
               >
-                <Icon className="w-5 h-5" style={{ color: palette.color, stroke: palette.color }} />
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: palette.color, stroke: palette.color }} />
               </div>
             </div>
           );
@@ -650,12 +665,12 @@ export default function DashboardPage() {
       {/* Charts & Redesigned Pipeline Distribution Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Trend line graph */}
-        <div className={`bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-6 shadow-sm hover:shadow-[0_12px_24px_-10px_rgba(16,185,129,0.10)] hover:border-emerald-500/20 md:hover:-translate-y-0.5 transition-all duration-350 ease-out ${
+        <div className={`bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-4 sm:p-6 shadow-sm hover:shadow-[0_12px_24px_-10px_rgba(16,185,129,0.10)] hover:border-emerald-500/20 md:hover:-translate-y-0.5 transition-all duration-350 ease-out ${
           (userDept === 'Finance' || userBaseRole === 'finance' || userDept === 'Operations' || userBaseRole === 'operations')
             ? 'lg:col-span-3'
             : 'lg:col-span-2'
         }`}>
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-4 sm:mb-6">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               {userDept === 'Finance' || userBaseRole === 'finance'
                 ? 'Finance Trend: Total Orders vs Verified Orders (15 Days)'
@@ -663,15 +678,15 @@ export default function DashboardPage() {
                 ? 'Operations Trend: Total Orders vs Plant Commissioned (15 Days)'
                 : 'Sales & Leads Trend (15 Days)'}
             </h3>
-            <div className="flex items-center gap-4 text-xs">
+            <div className="flex items-center gap-3 sm:gap-4 text-[11px] sm:text-xs flex-wrap">
               <span className="flex items-center gap-1.5 text-pink-400 font-semibold">
-                <span className="w-2.5 h-3 bg-pink-400 rounded-xs opacity-80" />
+                <span className="w-2.5 h-3 bg-pink-400 rounded-xs opacity-80 shrink-0" />
                 {userDept === 'Finance' || userBaseRole === 'finance' || userDept === 'Operations' || userBaseRole === 'operations'
                   ? 'Total Orders (Bars)'
                   : 'Leads Created (Bars)'}
               </span>
               <span className="flex items-center gap-1.5 text-purple-400 font-semibold">
-                <span className="w-2.5 h-2.5 bg-purple-500 rounded-full shadow-xs" />
+                <span className="w-2.5 h-2.5 bg-purple-500 rounded-full shadow-xs shrink-0" />
                 {userDept === 'Finance' || userBaseRole === 'finance'
                   ? 'Verified Orders (Line)'
                   : userDept === 'Operations' || userBaseRole === 'operations'
@@ -680,7 +695,7 @@ export default function DashboardPage() {
               </span>
             </div>
           </div>
-          <div className="h-80 w-full">
+          <div className="h-56 sm:h-80 w-full">
             <DashboardChart
               trend={trend}
               type={
@@ -703,11 +718,11 @@ export default function DashboardPage() {
 
         {/* Redesigned Pipeline Stage Distribution Capsule Bar Chart (Sales/Admin only) */}
         {userDept !== 'Finance' && userBaseRole !== 'finance' && userDept !== 'Operations' && userBaseRole !== 'operations' && (
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-6 shadow-sm flex flex-col justify-between lg:col-span-3 hover:shadow-[0_12px_24px_-10px_rgba(16,185,129,0.10)] hover:border-emerald-500/20 md:hover:-translate-y-0.5 transition-all duration-350 ease-out">
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-4 sm:p-6 shadow-sm flex flex-col justify-between lg:col-span-3 hover:shadow-[0_12px_24px_-10px_rgba(16,185,129,0.10)] hover:border-emerald-500/20 md:hover:-translate-y-0.5 transition-all duration-350 ease-out">
             <div>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-3 sm:mb-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-emerald-500" />
+                  <Layers className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>Pipeline Stage Distribution</span>
                 </h3>
                 <span className="text-[11px] text-[var(--text-secondary)] font-semibold font-mono">
@@ -736,32 +751,40 @@ export default function DashboardPage() {
 
       {/* Dedicated Upcoming Task Reminders Modal (Follow-ups & Meetings Separated with Independent Scrolling) */}
       {mounted && remindersModalOpen && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in font-sans overflow-y-auto">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-0 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in font-sans overflow-y-auto">
+          <div className="bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-2xl w-full h-full sm:h-[88vh] sm:max-w-5xl flex flex-col shadow-2xl overflow-hidden sm:my-auto">
             {/* Modal Header without any tab toggle */}
-            <div className="p-4 sm:p-5 border-b border-[var(--border-color)] bg-[var(--bg-main)] flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#4F7D32]/10 text-[#4F7D32] flex items-center justify-center border border-[#4F7D32]/25 shrink-0">
-                  <Clock className="w-5 h-5" />
+            <div className="p-3.5 sm:p-5 border-b border-[var(--border-color)] bg-[var(--bg-main)] flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setRemindersModalOpen(false)}
+                  className="sm:hidden p-1.5 -ml-1 rounded-lg text-[var(--text-secondary)] hover:text-white cursor-pointer shrink-0"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#4F7D32]/10 text-[#4F7D32] flex items-center justify-center border border-[#4F7D32]/25 shrink-0">
+                  <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-wide">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-wide truncate">
                     Upcoming Task Reminders
                   </h3>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] truncate">
                     Scheduled follow-ups, meetings &amp; site operations
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <span className="hidden sm:inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-[var(--bg-card)] border border-[var(--border-color)] text-slate-700 dark:text-slate-300 font-mono">
                   {reminders.length} Total Reminders
                 </span>
                 <button
                   type="button"
                   onClick={() => setRemindersModalOpen(false)}
-                  className="w-8 h-8 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] flex items-center justify-center text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer"
+                  className="hidden sm:flex w-8 h-8 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] items-center justify-center text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer"
                   title="Close Modal"
                 >
                   <X className="w-4 h-4" />
@@ -978,14 +1001,14 @@ export default function DashboardPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[var(--border-color)] bg-[var(--bg-main)] flex justify-between items-center text-xs text-[var(--text-secondary)] shrink-0">
+            <div className="p-3 sm:p-4 border-t border-[var(--border-color)] bg-[var(--bg-main)] flex justify-between items-center text-[11px] sm:text-xs text-[var(--text-secondary)] shrink-0">
               <span>
                 Total {reminders.length} Reminders ({followupReminders.length} Follow-ups, {meetingReminders.length} Meetings)
               </span>
               <button
                 type="button"
                 onClick={() => setRemindersModalOpen(false)}
-                className="px-4 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] text-slate-900 dark:text-white rounded-lg font-bold transition-all cursor-pointer"
+                className="hidden sm:inline-block px-4 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] text-slate-900 dark:text-white rounded-lg font-bold transition-all cursor-pointer"
               >
                 Close
               </button>
@@ -997,19 +1020,27 @@ export default function DashboardPage() {
 
       {/* Dedicated Recent Activity Stream Modal (No Toggle) */}
       {mounted && activityModalOpen && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in font-sans overflow-y-auto">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-0 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in font-sans overflow-y-auto">
+          <div className="bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-2xl w-full h-full sm:h-[88vh] sm:max-w-5xl flex flex-col shadow-2xl overflow-hidden sm:my-auto">
             {/* Modal Header without any tab toggle */}
-            <div className="p-4 sm:p-5 border-b border-[var(--border-color)] bg-[var(--bg-main)] flex flex-wrap items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center border border-amber-500/25 shrink-0">
-                  <Zap className="w-5 h-5" />
+            <div className="p-3.5 sm:p-5 border-b border-[var(--border-color)] bg-[var(--bg-main)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setActivityModalOpen(false)}
+                  className="sm:hidden p-1.5 -ml-1 rounded-lg text-[var(--text-secondary)] hover:text-white cursor-pointer shrink-0"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center border border-amber-500/25 shrink-0">
+                  <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-wide">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-wide truncate">
                     Recent Activity Stream
                   </h3>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] truncate">
                     Real-time audit trail &amp; pipeline status transitions
                   </p>
                 </div>
@@ -1017,7 +1048,7 @@ export default function DashboardPage() {
 
               {/* Search & Close Controls */}
               <div className="flex items-center gap-2.5">
-                <div className="relative w-48 sm:w-60">
+                <div className="relative w-full sm:w-60">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[var(--text-muted)]" />
                   <input
                     type="text"
@@ -1031,7 +1062,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setActivityModalOpen(false)}
-                  className="w-8 h-8 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] flex items-center justify-center text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer"
+                  className="hidden sm:flex w-8 h-8 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#4F7D32] items-center justify-center text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer shrink-0"
                   title="Close Modal"
                 >
                   <X className="w-4 h-4" />

@@ -216,30 +216,33 @@ export default function UserSelect({
                       setIsOpen(false);
                       setSearch('');
                     }}
-                    className={`w-full p-2 text-left rounded-lg transition-colors flex items-center justify-between gap-2 cursor-pointer text-xs font-semibold group ${
+                    className={`w-full p-2 text-left rounded-lg transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 cursor-pointer text-xs font-semibold group ${
                       isSelected
                         ? 'bg-[#B8CFB3]/40 text-black font-bold hover:bg-[#B8CFB3]'
                         : 'text-slate-800 hover:bg-[#B8CFB3] hover:text-black'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0 uppercase">
-                        {u.name.charAt(0)}
+                    <div className="flex items-center justify-between gap-2 min-w-0 w-full sm:w-auto">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0 uppercase">
+                          {u.name.charAt(0)}
+                        </div>
+                        <div className="min-w-0 font-semibold">
+                          <span className={`text-xs font-semibold block truncate ${isSelected ? 'text-black font-bold' : 'text-slate-900 group-hover:text-black'}`}>{u.name}</span>
+                          {u.email && <span className="text-[10px] text-slate-500 group-hover:text-slate-700 block truncate font-medium">{u.email}</span>}
+                        </div>
                       </div>
-                      <div className="min-w-0 font-semibold">
-                        <span className={`text-xs font-semibold block truncate ${isSelected ? 'text-black font-bold' : 'text-slate-900 group-hover:text-black'}`}>{u.name}</span>
-                        {u.email && <span className="text-[10px] text-slate-500 group-hover:text-slate-700 block truncate font-medium">{u.email}</span>}
-                      </div>
+                      {isSelected && <Check className="w-3.5 h-3.5 text-black shrink-0 sm:hidden" />}
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1.5 pl-8 sm:pl-0 sm:shrink-0 min-w-0">
                       <span
-                        className="text-[9px] px-1.5 py-0.5 rounded font-semibold font-mono text-white"
+                        className="text-[9px] px-1.5 py-0.5 rounded font-semibold font-mono text-white truncate max-w-full"
                         style={{ backgroundColor: '#4F7D32', border: 'none', color: '#ffffff' }}
                       >
                         {des}
                       </span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-black shrink-0" />}
+                      {isSelected && <Check className="hidden sm:block w-3.5 h-3.5 text-black shrink-0" />}
                     </div>
                   </button>
                 );

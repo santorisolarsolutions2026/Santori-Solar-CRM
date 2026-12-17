@@ -396,10 +396,10 @@ export function PipelineBarChart({ pipelineData, stageNames, pipelineBarData }: 
 
         {/* Counter Pills for Fresh Queue & Not Interested (shown in Active view) */}
         {viewMode === 'active' && (freshCount > 0 || notInterestedCount > 0) && (
-          <div className="flex items-center gap-2 flex-wrap text-xs self-start sm:self-center">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap text-[11px] sm:text-xs self-start sm:self-center">
             {freshCount > 0 && (
               <div
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] font-medium text-slate-600 dark:text-slate-400 shadow-2xs"
+                className="flex items-center gap-1.5 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] font-medium text-slate-600 dark:text-slate-400 shadow-2xs"
                 title="Uncontacted / Fresh Lead Queue"
               >
                 <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
@@ -411,7 +411,7 @@ export function PipelineBarChart({ pipelineData, stageNames, pipelineBarData }: 
             )}
             {notInterestedCount > 0 && (
               <div
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] font-medium text-slate-600 dark:text-slate-400 shadow-2xs"
+                className="flex items-center gap-1.5 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] font-medium text-slate-600 dark:text-slate-400 shadow-2xs"
                 title="Disqualified / Not Interested Leads"
               >
                 <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
@@ -426,41 +426,44 @@ export function PipelineBarChart({ pipelineData, stageNames, pipelineBarData }: 
       </div>
 
       {/* Capsule Bar Chart */}
-      <div className="flex-1 w-full min-h-[220px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 12, right: 12, left: -20, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" vertical={false} opacity={0.4} />
-            <XAxis
-              dataKey="name"
-              stroke="var(--text-muted)"
-              fontSize={10}
-              tickLine={false}
-              axisLine={{ stroke: 'var(--border-color)' }}
-              interval={0}
-              angle={0}
-              textAnchor="middle"
-              height={26}
-            />
-            <YAxis
-              stroke="var(--text-muted)"
-              fontSize={10}
-              tickLine={false}
-              axisLine={false}
-              allowDecimals={false}
-            />
-            <Tooltip content={<PipelineTooltip />} cursor={{ fill: 'var(--bg-main)', opacity: 0.3 }} />
-            <Bar
-              dataKey="count"
-              name="Leads"
-              radius={[12, 12, 0, 0]}
-              maxBarSize={viewMode === 'active' ? 34 : 26}
-            >
-              {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+      <div className="flex-1 w-full min-h-[220px] overflow-x-auto outline-none [&_*]:outline-none">
+        <div className="min-w-[680px] sm:min-w-0 w-full h-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" vertical={false} opacity={0.4} />
+              <XAxis
+                dataKey="name"
+                stroke="var(--text-muted)"
+                fontSize={10}
+                tickLine={false}
+                axisLine={{ stroke: 'var(--border-color)' }}
+                interval={0}
+                angle={0}
+                textAnchor="middle"
+                height={26}
+              />
+              <YAxis
+                width={38}
+                stroke="var(--text-muted)"
+                fontSize={10}
+                tickLine={false}
+                axisLine={false}
+                allowDecimals={false}
+              />
+              <Tooltip content={<PipelineTooltip />} cursor={{ fill: 'var(--bg-main)', opacity: 0.3 }} />
+              <Bar
+                dataKey="count"
+                name="Leads"
+                radius={[12, 12, 0, 0]}
+                maxBarSize={viewMode === 'active' ? 34 : 26}
+              >
+                {data.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </div>
   );
