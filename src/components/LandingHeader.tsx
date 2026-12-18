@@ -54,7 +54,7 @@ export default function LandingHeader({
         </div>
 
         {showButton && (
-          <div className="shrink-0">
+          <div className="hidden sm:block shrink-0">
             <Link 
               href={portalLink}
               aria-label="Launch CRM Portal"
