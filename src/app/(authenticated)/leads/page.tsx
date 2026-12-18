@@ -291,7 +291,7 @@ export default function LeadsPage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500"></div>
+        <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-emerald-500"></div>
       </div>
     );
   }
@@ -735,6 +735,16 @@ export default function LeadsPage() {
     const count = parseInt(customSelectVal, 10);
     if (isNaN(count) || count <= 0) {
       alert('Please enter a valid positive number of leads.');
+      return;
+    }
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const maxLimit = isMobile ? 100 : 500;
+    if (count > maxLimit) {
+      alert(
+        isMobile
+          ? 'On mobile, you can load up to 100 leads at a time.'
+          : 'You can load up to 500 leads at a time.'
+      );
       return;
     }
     shouldSelectAllOnNextFetchRef.current = true;

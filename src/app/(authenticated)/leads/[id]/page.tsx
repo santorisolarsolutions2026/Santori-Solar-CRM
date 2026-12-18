@@ -42,6 +42,7 @@ import {
   UserCheck,
   RotateCcw,
   Save,
+  SwitchCamera,
 } from 'lucide-react';
 import Link from 'next/link';
 import { BeautifulAudioPlayer } from '@/components/BeautifulAudioPlayer';
@@ -332,12 +333,16 @@ export default function LeadDetailPage({
 
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
+  const [cameraFacing, setCameraFacing] = useState<'environment' | 'user'>('environment');
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const startCamera = async () => {
+  const startCamera = async (facing: 'environment' | 'user' = cameraFacing) => {
     try {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+      }
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }
+        video: { facingMode: facing }
       });
       setCameraStream(stream);
       if (videoRef.current) {
@@ -348,6 +353,12 @@ export default function LeadDetailPage({
       alert('Could not access camera. Please check permissions.');
       setCameraModal(prev => ({ ...prev, isOpen: false }));
     }
+  };
+
+  const toggleCameraFacing = async () => {
+    const nextFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+    setCameraFacing(nextFacing);
+    await startCamera(nextFacing);
   };
 
   const stopCamera = () => {
@@ -3400,45 +3411,51 @@ export default function LeadDetailPage({
                                 </div>
                               )
                             ) : !meet.meetingEndedAt ? (
-                              <div className="p-4 rounded-xl space-y-4 border border-[#C7C078] shadow-xs" style={{ backgroundColor: '#D9D28B' }}>
-                                <div className="flex items-center justify-between flex-wrap gap-3">
-                                  <div className="flex items-center gap-2">
-                                    <span className="relative flex h-2 w-2">
+                              <div className="p-3 sm:p-4 rounded-xl space-y-3 sm:space-y-4 border border-[#C7C078] shadow-xs" style={{ backgroundColor: '#D9D28B' }}>
+                                <div className="flex items-center justify-between flex-wrap gap-2 sm:gap-3">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="relative flex h-2 w-2 shrink-0">
                                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                                       <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
                                     </span>
-                                    <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                                    <span className="text-[11px] sm:text-xs font-extrabold text-slate-900 uppercase tracking-wider leading-tight">
                                       Meeting Session In Progress
                                     </span>
                                   </div>
                                   {isRecording && !unsavedAudioPreview && (
-                                    <div className="text-sm font-mono font-bold text-[#4F7D32]">
+                                    <div className="text-xs sm:text-sm font-mono font-bold text-[#4F7D32] bg-white/60 px-2 py-0.5 rounded-md">
                                       {Math.floor(recordingElapsed / 60).toString().padStart(2, '0')}:
                                       {(recordingElapsed % 60).toString().padStart(2, '0')}
                                     </div>
                                   )}
-                                  <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 items-center w-full">
+                                  <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-2.5 items-stretch sm:items-center w-full">
                                     {canRecordMeeting ? (
                                       <>
                                         {/* Unsaved Audio Recording Preview Card */}
                                         {unsavedAudioPreview && unsavedAudioPreview.meetingId === meet.id ? (
                                           <div 
-                                            className="w-full p-4.5 rounded-xl space-y-3 shadow-md border border-[#55634A]" 
+                                            className="w-full p-3 sm:p-4 rounded-xl space-y-2.5 sm:space-y-3 shadow-md border border-[#55634A]" 
                                             style={{ backgroundColor: '#6A795D' }}
                                           >
-                                            <div className="flex items-center justify-between flex-wrap gap-2">
-                                              <div className="flex items-center gap-2">
-                                                <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5 drop-shadow-2xs">
-                                                  <Mic className="w-4 h-4 text-white animate-pulse" />
-                                                  <span>Recorded Audio Preview (Unsaved)</span>
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                              <div className="flex items-center justify-between gap-1.5 w-full sm:w-auto">
+                                                <span className="text-[10px] sm:text-xs font-bold text-white uppercase tracking-normal sm:tracking-wider flex items-center gap-1 sm:gap-1.5 drop-shadow-2xs whitespace-nowrap">
+                                                  <Mic className="w-3 h-3 sm:w-4 sm:h-4 text-white animate-pulse shrink-0" />
+                                                  <span>Audio Preview (Unsaved)</span>
                                                 </span>
-                                                <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 border border-amber-300 shadow-2xs tracking-wide">
+                                                <div className="sm:hidden text-[10px] font-mono font-bold text-white bg-black/30 px-1.5 py-0.5 rounded-md border border-white/20 shadow-2xs shrink-0">
+                                                  {Math.floor(unsavedAudioPreview.durationSec / 60).toString().padStart(2, '0')}:
+                                                  {(unsavedAudioPreview.durationSec % 60).toString().padStart(2, '0')}
+                                                </div>
+                                              </div>
+                                              <div className="flex items-center justify-between sm:justify-end gap-2">
+                                                <span className="text-[9px] sm:text-[10px] font-extrabold px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 border border-amber-300 shadow-2xs tracking-wide">
                                                   Review Before Saving
                                                 </span>
-                                              </div>
-                                              <div className="text-xs font-mono font-bold text-white bg-black/30 px-2.5 py-0.5 rounded-md border border-white/20 shadow-2xs">
-                                                {Math.floor(unsavedAudioPreview.durationSec / 60).toString().padStart(2, '0')}:
-                                                {(unsavedAudioPreview.durationSec % 60).toString().padStart(2, '0')}
+                                                <div className="hidden sm:block text-xs font-mono font-bold text-white bg-black/30 px-2.5 py-0.5 rounded-md border border-white/20 shadow-2xs">
+                                                  {Math.floor(unsavedAudioPreview.durationSec / 60).toString().padStart(2, '0')}:
+                                                  {(unsavedAudioPreview.durationSec % 60).toString().padStart(2, '0')}
+                                                </div>
                                               </div>
                                             </div>
 
@@ -3449,17 +3466,17 @@ export default function LeadDetailPage({
                                             />
 
                                             {/* Preview Action Buttons */}
-                                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                                            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 pt-1">
                                               <button
                                                 type="button"
                                                 disabled={isUploadingAudio}
                                                 onClick={handleSaveAudioPreview}
-                                                className="py-2.5 px-4 bg-[#4A943E] hover:bg-[#3E7D34] text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 shadow-md border border-black/20 disabled:opacity-50 transition-all cursor-pointer"
+                                                className="col-span-2 sm:col-span-1 py-2 sm:py-2.5 px-3 sm:px-4 bg-[#4A943E] hover:bg-[#3E7D34] text-white rounded-lg font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 shadow-md border border-black/20 disabled:opacity-50 transition-all cursor-pointer"
                                               >
                                                 {isUploadingAudio ? (
-                                                  <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                                                  <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin text-white" />
                                                 ) : (
-                                                  <Save className="w-3.5 h-3.5 text-white" />
+                                                  <Save className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" />
                                                 )}
                                                 <span>{isUploadingAudio ? 'Uploading to Server...' : 'Save & Upload Audio'}</span>
                                               </button>
@@ -3468,33 +3485,33 @@ export default function LeadDetailPage({
                                                 type="button"
                                                 disabled={isUploadingAudio}
                                                 onClick={() => handleRestartFromPreview(meet.id)}
-                                                className="py-2.5 px-3 bg-white hover:bg-slate-50 text-slate-800 border border-black/20 hover:border-amber-500/50 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                                                className="py-1.5 sm:py-2.5 px-2 sm:px-3 bg-white hover:bg-slate-50 text-slate-800 border border-black/20 hover:border-amber-500/50 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 shadow-xs transition-all cursor-pointer whitespace-nowrap"
                                                 title="Discard current recording and start fresh"
                                               >
-                                                <RotateCcw className="w-3.5 h-3.5 text-slate-700" />
-                                                <span>Discard & Re-Record</span>
+                                                <RotateCcw className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-700 shrink-0" />
+                                                <span>Re-Record</span>
                                               </button>
 
                                               <button
                                                 type="button"
                                                 disabled={isUploadingAudio}
                                                 onClick={handleDiscardAudioPreview}
-                                                className="py-2.5 px-3 bg-white hover:bg-rose-50 text-slate-800 hover:text-rose-600 border border-black/20 hover:border-rose-400/50 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                                                className="py-1.5 sm:py-2.5 px-2 sm:px-3 bg-white hover:bg-rose-50 text-slate-800 hover:text-rose-600 border border-black/20 hover:border-rose-400/50 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 shadow-xs transition-all cursor-pointer whitespace-nowrap"
                                                 title="Discard this recording"
                                               >
-                                                <Trash2 className="w-3.5 h-3.5 text-slate-700 hover:text-rose-600" />
+                                                <Trash2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-700 hover:text-rose-600 shrink-0" />
                                                 <span>Discard</span>
                                               </button>
                                             </div>
                                           </div>
                                         ) : isRecording ? (
-                                          <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+                                          <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
                                             <button
                                               type="button"
                                               onClick={handleStopRecording}
-                                              className="w-full sm:w-auto py-2.5 px-4 bg-red-600 hover:bg-red-500 text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                                              className="flex-1 sm:flex-none py-2 sm:py-2.5 px-3 sm:px-4 bg-red-600 hover:bg-red-500 text-white rounded-lg font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm whitespace-nowrap"
                                             >
-                                              <Square className="w-3.5 h-3.5" />
+                                              <Square className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                                               <span>Stop Recording</span>
                                             </button>
 
@@ -3502,62 +3519,62 @@ export default function LeadDetailPage({
                                             <button
                                               type="button"
                                               onClick={() => handleRestartRecording(meet.id)}
-                                              className="p-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-card)]/80 text-[var(--text-secondary)] hover:text-[#4F7D32] border border-[var(--border-color)] rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95"
+                                              className="p-2 sm:p-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-card)]/80 text-[var(--text-secondary)] hover:text-[#4F7D32] border border-[var(--border-color)] rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95 shrink-0"
                                               title="Restart Recording"
                                             >
-                                              <RotateCcw className="w-4 h-4" />
+                                              <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                             </button>
 
                                             {/* Discard / Delete Ongoing Recording (Icon only) */}
                                             <button
                                               type="button"
                                               onClick={() => handleDeleteMeetingAudio(meet.id)}
-                                              className="p-2.5 bg-[var(--bg-card)] hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 border border-[var(--border-color)] hover:border-red-500/30 rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95"
+                                              className="p-2 sm:p-2.5 bg-[var(--bg-card)] hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 border border-[var(--border-color)] hover:border-red-500/30 rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95 shrink-0"
                                               title="Discard / Delete Recording"
                                             >
-                                              <Trash2 className="w-4 h-4" />
+                                              <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                             </button>
                                           </div>
                                         ) : !audioUploaded && !meet.audioRecordingPath ? (
                                           <button
                                             type="button"
                                             onClick={() => handleStartRecordingOnly(meet.id)}
-                                            className="w-full sm:w-auto py-2.5 px-4 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                                            className="w-full sm:w-auto py-2 sm:py-2.5 px-3.5 sm:px-4 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-lg font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm"
                                           >
-                                            <Mic className="w-3.5 h-3.5" />
+                                            <Mic className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                                             <span>Start Audio Recording</span>
                                           </button>
                                         ) : (
                                           /* Audio is recorded/uploaded, but meeting is still ongoing (not completed) */
-                                          <div className="flex items-center gap-2 w-full sm:w-auto">
+                                          <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
                                             {/* Add New / Re-record Audio (Icon only) */}
                                             <button
                                               type="button"
                                               onClick={() => handleAddNewRecording(meet.id)}
-                                              className="p-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-card)]/80 text-[var(--text-secondary)] hover:text-[#4F7D32] border border-[var(--border-color)] rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95"
+                                              className="p-2 sm:p-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-card)]/80 text-[var(--text-secondary)] hover:text-[#4F7D32] border border-[var(--border-color)] rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95"
                                               title="Record New / Additional Audio"
                                             >
-                                              <Plus className="w-4 h-4" />
+                                              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                             </button>
 
                                             {/* Restart Recording (Icon only) */}
                                             <button
                                               type="button"
                                               onClick={() => handleRestartRecording(meet.id)}
-                                              className="p-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-card)]/80 text-[var(--text-secondary)] hover:text-[#4F7D32] border border-[var(--border-color)] rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95"
+                                              className="p-2 sm:p-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-card)]/80 text-[var(--text-secondary)] hover:text-[#4F7D32] border border-[var(--border-color)] rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95"
                                               title="Restart Recording"
                                             >
-                                              <RotateCcw className="w-4 h-4" />
+                                              <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                             </button>
 
                                             {/* Delete Audio Recording (Icon only) */}
                                             <button
                                               type="button"
                                               onClick={() => handleDeleteMeetingAudio(meet.id)}
-                                              className="p-2.5 bg-[var(--bg-card)] hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 border border-[var(--border-color)] hover:border-red-500/30 rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95"
+                                              className="p-2 sm:p-2.5 bg-[var(--bg-card)] hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 border border-[var(--border-color)] hover:border-red-500/30 rounded-lg transition-all shadow-sm flex items-center justify-center cursor-pointer active:scale-95"
                                               title="Delete Audio Recording"
                                             >
-                                              <Trash2 className="w-4 h-4" />
+                                              <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                             </button>
                                           </div>
                                         )}
@@ -3567,12 +3584,12 @@ export default function LeadDetailPage({
                                             type="button"
                                             disabled={isEndingMeeting || isUploadingAudio}
                                             onClick={() => handleStopMeeting(meet.id)}
-                                            className="w-full sm:w-auto py-2.5 px-5 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-lg font-bold text-xs shadow-md shadow-[#4F7D32]/20 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                            className="w-full sm:w-auto py-2 sm:py-2.5 px-3 sm:px-5 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-lg font-bold text-[11px] sm:text-xs shadow-md shadow-[#4F7D32]/20 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                                           >
                                             {isEndingMeeting ? (
-                                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                              <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin shrink-0" />
                                             ) : (
-                                              <Square className="w-3.5 h-3.5" />
+                                              <Square className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                                             )}
                                             <span>Stop Meeting & Log Outcome</span>
                                           </button>
@@ -3597,13 +3614,13 @@ export default function LeadDetailPage({
 
                         {/* Completed Meeting Review & Playback */}
                         {meet.meetingStartedAt && (
-                          <div className="border-t border-[var(--border-color)]/80 pt-4 space-y-3">
+                          <div className="border-t border-[var(--border-color)]/80 pt-3 sm:pt-4 space-y-2.5 sm:space-y-3">
                             <h5 className="text-[11px] font-extrabold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1">
                               <span>Meeting Session Details & Playback</span>
                             </h5>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs bg-[var(--bg-main)] p-4 border border-[var(--border-color)] rounded-xl">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 text-[11px] sm:text-xs bg-[var(--bg-main)] p-3 sm:p-4 border border-[var(--border-color)] rounded-xl">
                               <div>
-                                <span className="text-slate-800 dark:text-slate-200 uppercase tracking-wider font-bold text-[11px]">Location Tracked</span>
+                                <span className="text-slate-800 dark:text-slate-200 uppercase tracking-wider font-bold text-[10px] sm:text-[11px]">Location Tracked</span>
                                 {meet.meetingLatitude && meet.meetingLongitude ? (
                                   <div className="mt-1">
                                     <a
@@ -3613,7 +3630,7 @@ export default function LeadDetailPage({
                                       className="text-[#3E6826] dark:text-[#6BB347] hover:underline inline-flex items-start gap-1.5 font-bold transition-colors duration-150"
                                       title="Open in Google Maps"
                                     >
-                                      <MapPin className="w-4 h-4 text-[#4F7D32] flex-shrink-0 mt-0.5" />
+                                      <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4F7D32] flex-shrink-0 mt-0.5" />
                                       <span className="text-slate-900 dark:text-white hover:text-[#3E6826] dark:hover:text-[#6BB347] font-bold leading-tight">
                                         <MeetingLocationDisplay
                                           latitude={meet.meetingLatitude}
@@ -3624,7 +3641,7 @@ export default function LeadDetailPage({
                                         />
                                       </span>
                                     </a>
-                                    <span className="block text-[11px] text-slate-700 dark:text-slate-300 font-semibold mt-1">({meet.meetingLatitude.toFixed(6)}, {meet.meetingLongitude.toFixed(6)})</span>
+                                    <span className="block text-[10px] sm:text-[11px] text-slate-700 dark:text-slate-300 font-semibold mt-0.5 sm:mt-1">({meet.meetingLatitude.toFixed(6)}, {meet.meetingLongitude.toFixed(6)})</span>
                                   </div>
                                 ) : (
                                   <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -3656,16 +3673,16 @@ export default function LeadDetailPage({
                                 )}
                               </div>
                               <div>
-                                <span className="text-slate-800 dark:text-slate-200 uppercase tracking-wider font-bold block text-[11px]">Duration & Timing</span>
+                                <span className="text-slate-800 dark:text-slate-200 uppercase tracking-wider font-bold block text-[10px] sm:text-[11px]">Duration & Timing</span>
                                 <div className="mt-1">
-                                  <span className="font-extrabold text-xs text-[#2E5A1E] dark:text-[#6BB347] bg-[#4F7D32]/20 border border-[#4F7D32]/40 px-2.5 py-0.5 rounded-md inline-block shadow-xs">
+                                  <span className="font-extrabold text-[11px] sm:text-xs text-[#2E5A1E] dark:text-[#6BB347] bg-[#4F7D32]/20 border border-[#4F7D32]/40 px-2 sm:px-2.5 py-0.5 rounded-md inline-block shadow-xs">
                                     {meet.meetingDurationSec !== null && meet.meetingDurationSec !== undefined
                                       ? meet.meetingDurationSec >= 60
                                         ? `${Math.floor(meet.meetingDurationSec / 60)}m ${meet.meetingDurationSec % 60}s`
                                         : `${meet.meetingDurationSec}s`
                                       : 'Under 1 minute'}
                                   </span>
-                                  <span className="block text-[11px] text-slate-800 dark:text-slate-200 mt-1 font-mono font-bold">
+                                  <span className="block text-[10px] sm:text-[11px] text-slate-800 dark:text-slate-200 mt-1 font-mono font-bold">
                                     Started: {new Date(meet.meetingStartedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                                     {meet.meetingEndedAt && (
                                       <>
@@ -3680,16 +3697,16 @@ export default function LeadDetailPage({
                                 const recordings = getMeetingRecordings(meet.audioRecordingPath, meet.meetingDurationSec, meet.meetingStartedAt);
                                 if (recordings.length === 0) return null;
                                 return (
-                                  <div className="md:col-span-2 space-y-3 pt-2">
-                                    <div className="flex items-center justify-between">
-                                      <span className="text-[var(--text-muted)] uppercase tracking-wider font-semibold block text-xs">
+                                  <div className="md:col-span-2 space-y-2.5 sm:space-y-3 pt-2 border-t border-[var(--border-color)]/60">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-[var(--text-muted)] uppercase tracking-wider font-semibold block text-[11px] sm:text-xs">
                                         Recorded Audio Sessions ({recordings.length})
                                       </span>
                                       {!meet.meetingEndedAt && recordings.length > 1 && (
                                         <button
                                           type="button"
                                           onClick={() => handleDeleteMeetingAudio(meet.id)}
-                                          className="text-[10px] text-slate-400 hover:text-red-400 flex items-center gap-1 transition-colors cursor-pointer"
+                                          className="text-[10px] text-slate-400 hover:text-red-400 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
                                           title="Delete all recordings"
                                         >
                                           <Trash2 className="w-3 h-3" />
@@ -3698,19 +3715,19 @@ export default function LeadDetailPage({
                                       )}
                                     </div>
 
-                                    <div className="space-y-3">
+                                    <div className="space-y-2.5 sm:space-y-3">
                                       {recordings.map((rec, idx) => (
                                         <div
                                           key={rec.index ?? idx}
-                                          className="p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-2.5"
+                                          className="p-2.5 sm:p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-2 sm:space-y-2.5"
                                         >
-                                          <div className="flex items-center justify-between flex-wrap gap-2">
-                                            <div className="flex items-center gap-2">
-                                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[var(--bg-main)] text-[var(--text-primary)] border border-[var(--border-color)]">
+                                          <div className="flex items-center justify-between flex-wrap gap-1.5 sm:gap-2">
+                                            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                              <span className="text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-md bg-[var(--bg-main)] text-[var(--text-primary)] border border-[var(--border-color)]">
                                                 Recording #{idx + 1}
                                               </span>
                                               {rec.durationSec ? (
-                                                <span className="text-[11px] text-[#4F7D32] font-mono font-bold">
+                                                <span className="text-[10px] sm:text-[11px] text-[#4F7D32] font-mono font-bold">
                                                   {rec.durationSec >= 60
                                                     ? `${Math.floor(rec.durationSec / 60)}m ${rec.durationSec % 60}s`
                                                     : `${rec.durationSec}s`}
@@ -3723,14 +3740,14 @@ export default function LeadDetailPage({
                                               ) : null}
                                             </div>
 
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex items-center gap-1.5 sm:gap-2">
                                               {/* Download Recording */}
                                               <a
                                                 href={`/api/v1/meetings/${meet.id}/audio?index=${rec.index}&download=true`}
                                                 download={`meeting-${meet.id}-recording-${idx + 1}.webm`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="text-[11px] font-bold text-[#4F7D32] hover:underline flex items-center gap-1 cursor-pointer py-1 px-2.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] transition-all"
+                                                className="text-[10px] sm:text-[11px] font-bold text-[#4F7D32] hover:underline flex items-center gap-1 cursor-pointer py-1 px-2 sm:px-2.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] transition-all"
                                                 title={`Download Recording #${idx + 1}`}
                                               >
                                                 <Download className="w-3 h-3 text-[#4F7D32]" />
@@ -3774,10 +3791,10 @@ export default function LeadDetailPage({
 
               {/* 4. ORDER PUNCHING TAB */}
               {activeTab === 'order' && lead.order && (
-                <div className="space-y-8">
+                <div className="space-y-5 sm:space-y-8">
                   {lead.order.status === 'draft' && lead.order.rejectionReason && (
-                    <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-450 text-xs leading-normal flex items-start gap-2.5">
-                      <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0 animate-pulse" />
+                    <div className="p-3 sm:p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-450 text-[11px] sm:text-xs leading-normal flex items-start gap-2.5">
+                      <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-rose-500 shrink-0 animate-pulse mt-0.5" />
                       <div>
                         <strong className="text-[var(--text-primary)] block mb-1">⚠️ Order Rejected by Finance:</strong> 
                         <span className="text-[var(--text-primary)]">{lead.order.rejectionReason}</span>
@@ -3790,34 +3807,34 @@ export default function LeadDetailPage({
 
                   {/* Order Details form */}
                   <div>
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] mb-4">
+                    <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] mb-3 sm:mb-4 break-words">
                       Order Punching details (Order Code: {lead.order.orderCode})
                     </h3>
                     
                     {isOrderFormLocked ? (
-                      <div className="mb-6 p-4 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-secondary)] text-xs leading-normal flex items-start gap-2.5">
-                        <Lock className="w-5 h-5 text-[#4F7D32] shrink-0" />
+                      <div className="mb-4 sm:mb-6 p-3 sm:p-4 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-secondary)] text-[11px] sm:text-xs leading-normal flex items-start gap-2.5">
+                        <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-[#4F7D32] shrink-0 mt-0.5" />
                         <div>
                           <strong className="text-[var(--text-primary)]">Order Details Locked:</strong> This order has been submitted to Finance (Current Status: <span className="font-bold text-[#4F7D32] capitalize">{lead.order.status}</span>). You can no longer modify the punching fields unless sent back to draft by Finance.
                         </div>
                       </div>
                     ) : null}
 
-                    <form onSubmit={handleOrderDetailsSave} className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Account ID / Connection No / Consumer No *</label>
+                    <form onSubmit={handleOrderDetailsSave} className="space-y-4 sm:space-y-6">
+                      <div className="grid grid-cols-2 md:grid-cols-2 gap-2.5 sm:gap-4">
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">Account ID / Connection No / Consumer No *</label>
                           <input
                             type="text"
                             required
                             disabled={isOrderFormDisabled}
                             value={orderForm.connectionNumber}
                             onChange={(e) => setOrderForm({ ...orderForm, connectionNumber: e.target.value })}
-                            className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
+                            className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Proposed System Size (kW) *</label>
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">System Size (kW) *</label>
                           <input
                             type="number"
                             step="0.1"
@@ -3825,33 +3842,33 @@ export default function LeadDetailPage({
                             disabled={isOrderFormDisabled}
                             value={orderForm.systemSizeKw}
                             onChange={(e) => setOrderForm({ ...orderForm, systemSizeKw: e.target.value })}
-                            className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
+                            className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Total System Value (₹) *</label>
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">Total Value (₹) *</label>
                           <input
                             type="number"
                             required
                             disabled={isOrderFormDisabled}
                             value={orderForm.totalValue}
                             onChange={(e) => setOrderForm({ ...orderForm, totalValue: e.target.value })}
-                            className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
+                            className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Collected Down Payment (₹) *</label>
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">Down Payment (₹) *</label>
                           <input
                             type="number"
                             required
                             disabled={isOrderFormDisabled}
                             value={orderForm.downPayment}
                             onChange={(e) => setOrderForm({ ...orderForm, downPayment: e.target.value })}
-                            className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
+                            className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Transaction Method</label>
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">Transaction Method</label>
                           <CustomSelect
                             value={orderForm.paymentMethod}
                             disabled={isOrderFormDisabled}
@@ -3865,35 +3882,35 @@ export default function LeadDetailPage({
                             ]}
                           />
                         </div>
-                        <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Transaction Reference</label>
+                        <div className="col-span-2 sm:col-span-1">
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">Transaction Reference</label>
                           <input
                             type="text"
                             disabled={isOrderFormDisabled}
                             value={orderForm.transactionRef}
                             onChange={(e) => setOrderForm({ ...orderForm, transactionRef: e.target.value })}
                             placeholder="UPI Reference / Cheque ID / NEFT number"
-                            className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
+                            className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
                           />
                         </div>
 
-                        <div className="md:col-span-2 p-4 bg-[var(--bg-card)] border border-black dark:border-[var(--border-color)] rounded-xl space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-slate-350 uppercase tracking-wider">Downpayment Receipt</span>
+                        <div className="col-span-2 p-3 sm:p-4 bg-[var(--bg-card)] border border-black dark:border-[var(--border-color)] rounded-xl space-y-2.5 sm:space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] sm:text-xs font-bold text-slate-350 uppercase tracking-wider">Downpayment Receipt</span>
                             {getDocStatus('downpayment_receipt').uploaded && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#4F7D32]/10 text-[#4F7D32] border border-[#4F7D32]/20 uppercase tracking-wider">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#4F7D32]/10 text-[#4F7D32] border border-[#4F7D32]/20 uppercase tracking-wider shrink-0">
                                 Uploaded
                               </span>
                             )}
                           </div>
 
                           {getDocStatus('downpayment_receipt').uploaded ? (
-                            <div className="p-3 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg flex items-center justify-between gap-3">
-                              <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="p-2.5 sm:p-3 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+                              <div className="flex items-center gap-2 min-w-0">
                                 <FileText className="w-4 h-4 text-[#4F7D32] shrink-0" />
                                 <span className="text-xs text-slate-350 truncate">{getDocStatus('downpayment_receipt').fileName}</span>
                               </div>
-                              <div className="flex items-center gap-2 shrink-0">
+                              <div className="flex items-center gap-2 shrink-0 justify-end">
                                 <button
                                   type="button"
                                   onClick={() => handleDownloadDoc(
@@ -3933,8 +3950,8 @@ export default function LeadDetailPage({
                               </div>
                             </div>
                           ) : (
-                            <div className="flex flex-col sm:flex-row gap-3">
-                              <label className={`flex-1 border-2 border-dashed rounded-xl p-4 flex flex-col items-center justify-center text-center transition-all ${
+                            <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+                              <label className={`flex-1 border-2 border-dashed rounded-xl p-3 sm:p-4 flex flex-col items-center justify-center text-center transition-all ${
                                 isOrderFormDisabled 
                                   ? 'border-black/30 dark:border-[var(--border-color)] bg-[var(--bg-main)] cursor-not-allowed opacity-60' 
                                   : uploadingDoc === 'downpayment_receipt'
@@ -3970,9 +3987,9 @@ export default function LeadDetailPage({
                                       onCapture: (file) => executeDocUpload('downpayment_receipt', file)
                                     });
                                   }}
-                                  className="sm:w-48 py-4 px-4 bg-[#4A943E] hover:bg-[#3E7D34] border border-[#4A943E] text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center gap-2 shadow-sm"
+                                  className="sm:w-48 py-2.5 sm:py-4 px-3 sm:px-4 bg-[#4A943E] hover:bg-[#3E7D34] border border-[#4A943E] text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-row sm:flex-col items-center justify-center gap-2 shadow-sm"
                                 >
-                                  <Camera className="w-5 h-5 text-white" />
+                                  <Camera className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                                   <span>Open Camera</span>
                                 </button>
                               )}
@@ -3981,23 +3998,23 @@ export default function LeadDetailPage({
                         </div>
 
                         {/* Order Confirmation Receipt (OCR) */}
-                        <div className="md:col-span-2 p-4 bg-[var(--bg-card)] border border-black dark:border-[var(--border-color)] rounded-xl space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-slate-350 uppercase tracking-wider">Order Confirmation Receipt (OCR)</span>
+                        <div className="col-span-2 p-3 sm:p-4 bg-[var(--bg-card)] border border-black dark:border-[var(--border-color)] rounded-xl space-y-2.5 sm:space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] sm:text-xs font-bold text-slate-350 uppercase tracking-wider">Order Confirmation Receipt (OCR)</span>
                             {getDocStatus('order_confirmation_receipt').uploaded && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#4F7D32]/10 text-[#4F7D32] border border-[#4F7D32]/20 uppercase tracking-wider">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#4F7D32]/10 text-[#4F7D32] border border-[#4F7D32]/20 uppercase tracking-wider shrink-0">
                                 Uploaded
                               </span>
                             )}
                           </div>
 
                           {getDocStatus('order_confirmation_receipt').uploaded ? (
-                            <div className="p-3 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg flex items-center justify-between gap-3">
-                              <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="p-2.5 sm:p-3 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+                              <div className="flex items-center gap-2 min-w-0">
                                 <FileText className="w-4 h-4 text-[#4F7D32] shrink-0" />
                                 <span className="text-xs text-slate-350 truncate">{getDocStatus('order_confirmation_receipt').fileName}</span>
                               </div>
-                              <div className="flex items-center gap-2 shrink-0">
+                              <div className="flex items-center gap-2 shrink-0 justify-end">
                                 <button
                                   type="button"
                                   onClick={() => handleDownloadDoc(
@@ -4037,8 +4054,8 @@ export default function LeadDetailPage({
                               </div>
                             </div>
                           ) : (
-                            <div className="flex flex-col sm:flex-row gap-3">
-                              <label className={`flex-1 border-2 border-dashed rounded-xl p-4 flex flex-col items-center justify-center text-center transition-all ${
+                            <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+                              <label className={`flex-1 border-2 border-dashed rounded-xl p-3 sm:p-4 flex flex-col items-center justify-center text-center transition-all ${
                                 isOrderFormDisabled 
                                   ? 'border-black/30 dark:border-[var(--border-color)] bg-[var(--bg-main)] cursor-not-allowed opacity-60' 
                                   : uploadingDoc === 'order_confirmation_receipt'
@@ -4074,9 +4091,9 @@ export default function LeadDetailPage({
                                       onCapture: (file) => executeDocUpload('order_confirmation_receipt', file)
                                     });
                                   }}
-                                  className="sm:w-48 py-4 px-4 bg-[#4A943E] hover:bg-[#3E7D34] border border-[#4A943E] text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center gap-2 shadow-sm"
+                                  className="sm:w-48 py-2.5 sm:py-4 px-3 sm:px-4 bg-[#4A943E] hover:bg-[#3E7D34] border border-[#4A943E] text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-row sm:flex-col items-center justify-center gap-2 shadow-sm"
                                 >
-                                  <Camera className="w-5 h-5 text-white" />
+                                  <Camera className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                                   <span>Open Camera</span>
                                 </button>
                               )}
@@ -4084,7 +4101,7 @@ export default function LeadDetailPage({
                           )}
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Remaining Payment Scheme</label>
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">Remaining Payment</label>
                           <CustomSelect
                             value={orderForm.remainingMethod}
                             disabled={isOrderFormDisabled}
@@ -4097,18 +4114,18 @@ export default function LeadDetailPage({
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Finance Provider (if applicable)</label>
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">Finance Provider</label>
                           <input
                             type="text"
                             disabled={isOrderFormDisabled}
                             value={orderForm.financeProvider}
                             onChange={(e) => setOrderForm({ ...orderForm, financeProvider: e.target.value })}
                             placeholder="Bank / NBFC Name"
-                            className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
+                            className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Client Setup Type</label>
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">Client Setup Type</label>
                           <CustomSelect
                             value={orderForm.clientType}
                             disabled={isOrderFormDisabled}
@@ -4120,7 +4137,7 @@ export default function LeadDetailPage({
                             ]}
                           />
                         </div>
-                        <div className="flex items-center gap-2 pt-6">
+                        <div className="flex items-center gap-2 pt-4 sm:pt-6">
                           <input
                             type="checkbox"
                             id="subsidyApplicable"
@@ -4136,20 +4153,20 @@ export default function LeadDetailPage({
                             Subsidy Eligible
                           </label>
                         </div>
-                        <div className="md:col-span-2">
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Terrestrial/Structural Notes</label>
+                        <div className="col-span-2">
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">Terrestrial/Structural Notes</label>
                           <textarea
                             value={orderForm.additionalNotes}
                             disabled={isOrderFormDisabled}
                             onChange={(e) => setOrderForm({ ...orderForm, additionalNotes: e.target.value })}
-                            className="lead-field block w-full px-3 py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs h-20 disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
+                            className="lead-field block w-full px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-main)] border !border-black dark:!border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs h-14 sm:h-20 disabled:opacity-50 focus:border-[#4F7D32] focus:outline-none"
                           />
                         </div>
                       </div>
 
                       {/* Display calculations */}
                       {orderForm.totalValue && orderForm.downPayment && (
-                        <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-xs flex flex-wrap gap-x-8 gap-y-2 justify-between max-w-lg">
+                        <div className="p-3 sm:p-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-xs flex flex-wrap gap-x-8 gap-y-2 justify-between max-w-lg">
                           <div>
                             <span className="text-[var(--text-muted)]">Remaining Balance:</span>
                             <span className="text-sm font-bold text-[var(--text-primary)] ml-2">
@@ -4173,27 +4190,27 @@ export default function LeadDetailPage({
                     </form>
                   </div>
                      {/* Document Vault Header */}
-                  <div className="border-t border-[var(--border-color)]/80 pt-8 space-y-6">
-                    <div className="p-5 bg-gradient-to-r from-slate-900/80 via-[#131b2e] to-slate-900/80 border border-[var(--border-color)] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
+                  <div className="border-t border-[var(--border-color)]/80 pt-5 sm:pt-8 space-y-4 sm:space-y-6">
+                    <div className="p-3.5 sm:p-5 bg-gradient-to-r from-slate-900/80 via-[#131b2e] to-slate-900/80 border border-[var(--border-color)] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 shadow-lg">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2.5">
-                          <FileCheck className="w-5 h-5 text-[#4F7D32]" />
-                          <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                        <div className="flex items-center gap-2">
+                          <FileCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#4F7D32] shrink-0" />
+                          <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
                             Client KYC & Verification Vault
                           </h3>
                         </div>
-                        <p className="text-xs text-[var(--text-secondary)]">
+                        <p className="text-[11px] sm:text-xs text-[var(--text-secondary)]">
                           Securely upload required verification documents. Supports PDF, JPG, and PNG (Max 5MB per file).
                         </p>
                       </div>
-                      <div className="flex items-center gap-3 bg-[var(--bg-main)] px-4 py-2.5 border border-[var(--border-color)] rounded-xl w-fit">
-                        <div className="text-right">
+                      <div className="flex items-center justify-between sm:justify-start gap-3 bg-[var(--bg-main)] px-3.5 sm:px-4 py-2 sm:py-2.5 border border-[var(--border-color)] rounded-xl w-full sm:w-fit">
+                        <div className="text-left sm:text-right">
                           <span className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold block">Verification Progress</span>
                           <span className="text-xs font-bold text-white font-mono">
                             {docsChecklist.filter(item => getDocStatus(item.type).uploaded).length} / {docsChecklist.length} Verified
                           </span>
                         </div>
-                        <div className={`w-3 h-3 rounded-full ${
+                        <div className={`w-3 h-3 rounded-full shrink-0 ${
                           docsChecklist.every(item => getDocStatus(item.type).uploaded) 
                             ? 'bg-[#4F7D32] shadow-sm shadow-[#4F7D32]/30 animate-pulse' 
                             : 'bg-[#4F7D32]'
@@ -4202,7 +4219,7 @@ export default function LeadDetailPage({
                     </div>
 
                     {/* Smooth 2-Column Document Dropzones Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
                       {docsChecklist.map((item) => {
                         const { uploaded, fileName, id } = getDocStatus(item.type);
                         const isUploading = uploadingDoc === item.type;
@@ -4210,25 +4227,25 @@ export default function LeadDetailPage({
                         return (
                           <div
                             key={item.type}
-                            className={`p-5 rounded-2xl border transition-all duration-300 flex flex-col justify-between space-y-4 ${
+                            className={`p-3.5 sm:p-5 rounded-2xl border transition-all duration-300 flex flex-col justify-between space-y-3 sm:space-y-4 ${
                               uploaded
                                 ? 'bg-gradient-to-br from-[#4F7D32]/10 via-slate-900/30 to-slate-950/40 border-[#4F7D32]/30 shadow-md shadow-[#4F7D32]/10'
                                 : 'bg-[var(--bg-main)] border-black dark:border-[var(--border-color)]/80 hover:border-black dark:hover:border-[var(--border-color)]'
                             }`}
                           >
                             {/* Card Header: Title & Status Badge */}
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex items-center gap-3">
-                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
+                            <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+                              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                                <div className={`w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center border ${
                                   uploaded 
                                     ? 'bg-[#4F7D32]/10 border-[#4F7D32]/20 text-[#4F7D32]' 
                                     : 'bg-[var(--bg-card)] border border-black/30 dark:border-[var(--border-color)] text-[var(--text-secondary)]'
                                 }`}>
-                                  <FileText className="w-5 h-5" />
+                                  <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
                                 </div>
-                                <div>
-                                  <h4 className="text-xs font-bold text-[var(--text-primary)] tracking-wide">{item.label}</h4>
-                                  <span className="text-[10px] text-[var(--text-muted)] block">{item.sublabel}</span>
+                                <div className="min-w-0">
+                                  <h4 className="text-xs font-bold text-[var(--text-primary)] tracking-wide truncate">{item.label}</h4>
+                                  <span className="text-[10px] text-[var(--text-muted)] block leading-snug">{item.sublabel}</span>
                                 </div>
                               </div>
 
@@ -4251,12 +4268,12 @@ export default function LeadDetailPage({
                             {/* Card Content & Upload Area */}
                             <div className="flex-1 flex flex-col justify-center min-h-[70px]">
                               {uploaded ? (
-                                <div className="p-3.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-xl flex items-center justify-between gap-3">
-                                  <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="p-2.5 sm:p-3.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+                                  <div className="flex items-center gap-2 min-w-0">
                                     <File className="w-4 h-4 text-[#4F7D32] shrink-0" />
                                     <span className="text-xs text-[var(--text-primary)] truncate font-medium">{fileName}</span>
                                   </div>
-                                  <div className="flex items-center gap-2 shrink-0">
+                                  <div className="flex items-center gap-2 shrink-0 justify-end">
                                     <button
                                       type="button"
                                       onClick={() => handleDownloadDoc(
@@ -4384,18 +4401,18 @@ export default function LeadDetailPage({
 
                     {/* Hard backend disabled submission button */}
                     {lead.order.status === 'draft' && (
-                      <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="p-3.5 sm:p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
                         <div>
                           <h4 className="text-xs font-bold text-white uppercase tracking-wide">Submit to Finance</h4>
                           <p className="text-[11px] text-[var(--text-secondary)] mt-1">
                             Verify order details are saved before submitting. Document upload is optional.
                           </p>
                         </div>
-                        <div>
+                        <div className="w-full md:w-auto">
                           {hasPermission('sales:finance_assign') || hasPermission('orders:assign_finance') || hasPermission('sales:order_punch') || hasPermission('orders:create') ? (
                             <button
                               onClick={() => handleSubmitOrderToFinance()}
-                              className="py-2.5 px-5 rounded-lg font-bold text-xs shadow-lg transition-all bg-[#4F7D32] hover:bg-[#436A2B] text-white cursor-pointer shadow-[#4F7D32]/10 focus:outline-none"
+                              className="w-full md:w-auto py-2.5 px-5 rounded-lg font-bold text-xs shadow-lg transition-all bg-[#4F7D32] hover:bg-[#436A2B] text-white cursor-pointer shadow-[#4F7D32]/10 focus:outline-none"
                             >
                               Submit Order for Approval
                             </button>
@@ -4775,20 +4792,29 @@ export default function LeadDetailPage({
 
       {/* WebRTC Camera Modal */}
       {mounted && cameraModal.isOpen && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 px-4 backdrop-blur-md overflow-y-auto">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-5 shadow-2xl max-w-md w-full space-y-4 text-center text-white animate-fade-in-up my-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-[var(--border-color)]">
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">Capture Proof Photo</span>
+        <div className="fixed inset-0 z-[9999] flex items-stretch sm:items-center justify-center bg-black sm:bg-black/85 p-0 sm:px-4 sm:backdrop-blur-md overflow-hidden sm:overflow-y-auto">
+          <div className="bg-black sm:bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-xl p-0 sm:p-5 shadow-none sm:shadow-2xl w-full h-[100dvh] sm:h-auto sm:max-w-md flex flex-col sm:block justify-between sm:space-y-4 text-center text-white animate-fade-in-up sm:my-auto relative">
+            <div className="flex justify-between items-center px-4 py-3 sm:px-0 sm:py-0 sm:pb-2 border-b border-white/10 sm:border-[var(--border-color)] bg-black/80 sm:bg-transparent z-10 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCameraModal(prev => ({ ...prev, isOpen: false }))}
+                aria-label="Back"
+                className="sm:hidden p-2 -ml-1 rounded-full bg-white/10 text-white active:scale-95 transition-all cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <span className="text-xs font-bold uppercase tracking-wider text-white sm:text-[var(--text-primary)]">Capture Proof Photo</span>
+              <div className="w-8 sm:hidden" />
               <button 
                 type="button" 
                 onClick={() => setCameraModal(prev => ({ ...prev, isOpen: false }))}
-                className="text-[var(--text-secondary)] hover:text-white cursor-pointer"
+                className="hidden sm:block text-[var(--text-secondary)] hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             
-            <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center">
+            <div className="flex-1 sm:flex-none relative w-full sm:aspect-video overflow-hidden rounded-none sm:rounded-lg bg-black sm:bg-[var(--bg-main)] border-0 sm:border sm:border-[var(--border-color)] flex items-center justify-center">
               {capturedPhoto ? (
                 <img 
                   src={capturedPhoto} 
@@ -4805,37 +4831,66 @@ export default function LeadDetailPage({
               )}
             </div>
 
-            <div className="flex gap-3 justify-center pt-2">
+            <div className="relative flex gap-3 justify-center items-center px-4 py-5 sm:p-0 sm:pt-2 bg-black/85 sm:bg-transparent border-t border-white/10 sm:border-0 shrink-0">
               {capturedPhoto ? (
                 <>
                   <button
                     type="button"
                     onClick={retakePhoto}
-                    className="w-1/2 py-2 bg-[var(--bg-card)] hover:bg-slate-750 text-slate-350 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
+                    className="w-1/2 py-2.5 sm:py-2 bg-white/15 sm:bg-[var(--bg-card)] hover:bg-white/25 sm:hover:bg-slate-750 text-white sm:text-slate-350 hover:text-white rounded-xl sm:rounded-lg text-xs font-bold transition-all cursor-pointer"
                   >
                     Retake
                   </button>
                   <button
                     type="button"
                     onClick={confirmPhoto}
-                    className="w-1/2 py-2 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-[#4F7D32]/10"
+                    className="w-1/2 py-2.5 sm:py-2 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-xl sm:rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-[#4F7D32]/10"
                   >
                     Use Photo
                   </button>
                 </>
               ) : (
                 <>
+                  {/* Mobile native-like shutter bar */}
+                  <div className="flex sm:hidden items-center justify-center w-full relative">
+                    <button
+                      type="button"
+                      onClick={() => setCameraModal(prev => ({ ...prev, isOpen: false }))}
+                      className="absolute left-1 text-xs font-semibold text-white/85 px-3 py-1.5 rounded-full bg-white/10 active:scale-95 transition-all cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={capturePhoto}
+                      aria-label="Capture Photo"
+                      className="w-16 h-16 rounded-full border-4 border-white/90 p-1 flex items-center justify-center active:scale-90 transition-transform cursor-pointer shadow-lg"
+                    >
+                      <span className="w-full h-full rounded-full bg-white block" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleCameraFacing}
+                      aria-label="Switch Camera"
+                      title={cameraFacing === 'environment' ? 'Switch to Front Camera' : 'Switch to Back Camera'}
+                      className="absolute right-1 p-3 rounded-full bg-white/15 text-white active:scale-90 transition-all cursor-pointer"
+                    >
+                      <SwitchCamera className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  {/* Desktop buttons */}
                   <button
                     type="button"
                     onClick={() => setCameraModal(prev => ({ ...prev, isOpen: false }))}
-                    className="w-1/3 py-2 bg-[var(--bg-card)] hover:bg-slate-750 text-[var(--text-secondary)] hover:text-slate-250 rounded-lg text-xs cursor-pointer"
+                    className="hidden sm:block w-1/3 py-2 bg-[var(--bg-card)] hover:bg-slate-750 text-[var(--text-secondary)] hover:text-slate-250 rounded-lg text-xs cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={capturePhoto}
-                    className="w-2/3 py-2 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-[#4F7D32]/10 flex items-center justify-center gap-1.5"
+                    className="hidden sm:flex w-2/3 py-2 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-[#4F7D32]/10 items-center justify-center gap-1.5"
                   >
                     <Camera className="w-4 h-4" />
                     <span>Capture Photo</span>

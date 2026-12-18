@@ -740,17 +740,17 @@ export default function AuthenticatedLayout({
             />
             {/* Round circular loader with Pic 2 gradient background */}
             <div
-              className="relative w-20 h-20 rounded-full flex items-center justify-center shadow-xl border border-white/25"
+              className="relative w-14 h-14 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-xl border border-white/25"
               style={{
                 background: 'linear-gradient(110deg, #0e876a 0%, #1a7e8b 26%, #2874af 58%, #c79522 100%)',
               }}
             >
-              <div className="w-13 h-13 rounded-full bg-white/20 border border-white/30 backdrop-blur-xs flex items-center justify-center shadow-inner">
-                <Sun className="w-7 h-7 text-white animate-spin" style={{ animationDuration: '3s' }} />
+              <div className="w-9 h-9 sm:w-13 sm:h-13 rounded-full bg-white/20 border border-white/30 backdrop-blur-xs flex items-center justify-center shadow-inner">
+                <Sun className="w-5 h-5 sm:w-7 sm:h-7 text-white animate-spin" style={{ animationDuration: '3s' }} />
               </div>
             </div>
           </div>
-          <p className="text-[var(--text-secondary)] text-sm font-semibold tracking-wider uppercase">Loading SolarCRM...</p>
+          <p className="text-[var(--text-secondary)] text-xs sm:text-sm font-semibold tracking-wider uppercase">Loading SolarCRM...</p>
         </div>
       </div>
     );
@@ -1181,38 +1181,7 @@ export default function AuthenticatedLayout({
 
 
 
-            {/* Territory Map Widget (Mobile - Admin & Sales Management) */}
-            {(user?.role === 'admin' || user?.role === 'director' || user?.role === 'sales_head' || user?.role === 'manager' || user?.role === 'tl' || user?.role === 'consultant' || user?.role === 'psa' || user?.role === 'operations' || user?.role === 'operations_head' || user?.department?.name === 'Sales' || user?.department?.name === 'Operations' || user?.department?.name === 'IT' || hasPermission('sales:lead_assign') || hasPermission('leads:view')) && (
-              <div className="px-4 py-2 border-t border-[var(--border-color)]">
-                <Link
-                  href="/leads-map"
-                  onClick={() => setSidebarOpen(false)}
-                  style={{
-                    background: 'linear-gradient(110deg, #0e876a 0%, #1a7e8b 26%, #2874af 58%, #c79522 100%)',
-                  }}
-                  className={`group flex items-center justify-between p-2.5 rounded-xl transition-all border shadow-sm ${
-                    pathname === '/leads-map'
-                      ? 'ring-2 ring-white/50 border-white/30'
-                      : 'border-white/20 hover:border-white/30 hover:brightness-105'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-1.5 rounded-lg bg-white/20 border border-white/25 text-white shrink-0 backdrop-blur-xs">
-                      <Globe className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-white drop-shadow-xs">
-                        Territory Map
-                      </div>
-                      <div className="text-[10px] text-white/90 truncate font-medium drop-shadow-xs">
-                        Geo Distribution & Insights
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-white/80 group-hover:text-white transition-all shrink-0" />
-                </Link>
-              </div>
-            )}
+            {/* Territory Map Widget hidden on mobile browser */}
 
             <div className="p-4 border-t border-[var(--border-color)]">
               <button
@@ -1230,81 +1199,98 @@ export default function AuthenticatedLayout({
       {/* 3. Main Workspace Container */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         {/* Header */}
-        <header className="h-14 sm:h-16 bg-[var(--bg-sidebar)] border-b border-[var(--border-color)] flex items-center justify-between gap-2 px-3 sm:px-6 z-30 relative">
+        <style>{`
+          @media (min-width: 768px) {
+            #santori-standings-top-btn,
+            .dark #santori-standings-top-btn,
+            .light #santori-standings-top-btn {
+              background-color: #4A943E !important;
+              background: #4A943E !important;
+              border-color: #4A943E !important;
+              color: #FFFFFF !important;
+            }
+            #santori-standings-top-btn:hover,
+            .dark #santori-standings-top-btn:hover {
+              background-color: #3E7D34 !important;
+              background: #3E7D34 !important;
+              border-color: #3E7D34 !important;
+            }
+            #santori-standings-top-btn *,
+            #santori-standings-top-btn span,
+            #santori-standings-top-btn svg,
+            .dark #santori-standings-top-btn *,
+            .dark #santori-standings-top-btn span,
+            .dark #santori-standings-top-btn svg {
+              color: #FFFFFF !important;
+              stroke: #FFFFFF !important;
+              -webkit-text-fill-color: #FFFFFF !important;
+            }
+          }
+          @media (max-width: 767px) {
+            #santori-standings-top-btn {
+              background-color: transparent !important;
+              background: transparent !important;
+            }
+            #mobile-workspace-header {
+              background-color: ${theme === 'dark' ? '#8BBB92' : '#091413'} !important;
+              background: ${theme === 'dark' ? '#8BBB92' : '#091413'} !important;
+            }
+            #mobile-workspace-header .hdr-ink {
+              color: ${theme === 'dark' ? '#091413' : '#FFFFFF'} !important;
+              -webkit-text-fill-color: ${theme === 'dark' ? '#091413' : '#FFFFFF'} !important;
+            }
+            #mobile-workspace-header .hdr-ink svg {
+              color: ${theme === 'dark' ? '#091413' : '#FFFFFF'} !important;
+              stroke: ${theme === 'dark' ? '#091413' : '#FFFFFF'} !important;
+            }
+            #mobile-workspace-header .hdr-btn {
+              border-color: ${theme === 'dark' ? 'rgba(9, 20, 19, 0.5)' : 'rgba(255, 255, 255, 0.45)'} !important;
+              color: ${theme === 'dark' ? '#091413' : '#FFFFFF'} !important;
+            }
+            #mobile-workspace-header .hdr-btn svg {
+              color: ${theme === 'dark' ? '#091413' : '#FFFFFF'} !important;
+              stroke: ${theme === 'dark' ? '#091413' : '#FFFFFF'} !important;
+            }
+            #mobile-workspace-header .hdr-pending {
+              background-color: ${theme === 'dark' ? 'rgba(9, 20, 19, 0.14)' : 'rgba(255, 255, 255, 0.18)'} !important;
+              color: ${theme === 'dark' ? '#091413' : '#FFFFFF'} !important;
+              -webkit-text-fill-color: ${theme === 'dark' ? '#091413' : '#FFFFFF'} !important;
+              border-color: ${theme === 'dark' ? 'rgba(9, 20, 19, 0.3)' : 'rgba(255, 255, 255, 0.35)'} !important;
+            }
+          }
+        `}</style>
+        <header id="mobile-workspace-header" className={`h-14 sm:h-16 ${theme === 'dark' ? 'bg-[#8BBB92]' : 'bg-[#091413]'} md:bg-[var(--bg-sidebar)] border-b border-[var(--border-color)] flex items-center justify-between gap-2 px-3 sm:px-6 z-30 relative`}>
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden text-[var(--text-secondary)] hover:text-white focus:outline-none shrink-0"
+              className="md:hidden hdr-ink focus:outline-none shrink-0"
             >
               <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
-            <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)] truncate">
+            <h2 className="text-sm sm:text-lg font-bold hdr-ink md:text-[var(--text-primary)] truncate">
               {visibleGroups.flatMap(g => g.items).find((item) => pathname === item.path || pathname.startsWith(item.path + '/'))?.name || 'System Details'}
             </h2>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-4 shrink-0 relative">
             {/* Santori Standings Top Bar Button */}
-            <style>{`
-              #santori-standings-top-btn,
-              .dark #santori-standings-top-btn,
-              .light #santori-standings-top-btn,
-              header #santori-standings-top-btn,
-              .dark header #santori-standings-top-btn,
-              .dark button[title*="Santori Standings"],
-              button[title*="Santori Standings"] {
-                background-color: #4A943E !important;
-                background: #4A943E !important;
-                border-color: #4A943E !important;
-                color: #FFFFFF !important;
-              }
-              #santori-standings-top-btn:hover,
-              .dark #santori-standings-top-btn:hover,
-              .dark button[title*="Santori Standings"]:hover {
-                background-color: #3E7D34 !important;
-                background: #3E7D34 !important;
-                border-color: #3E7D34 !important;
-                filter: none !important;
-              }
-              #santori-standings-top-btn *,
-              #santori-standings-top-btn span,
-              #santori-standings-top-btn svg,
-              .dark #santori-standings-top-btn *,
-              .dark #santori-standings-top-btn span,
-              .dark #santori-standings-top-btn svg,
-              .dark button[title*="Santori Standings"] *,
-              .dark button[title*="Santori Standings"] span,
-              .dark button[title*="Santori Standings"] svg {
-                color: #FFFFFF !important;
-                stroke: #FFFFFF !important;
-                -webkit-text-fill-color: #FFFFFF !important;
-              }
-            `}</style>
             <button
               id="santori-standings-top-btn"
               type="button"
               onClick={() => setLeaderboardOpen(true)}
               title="Santori Standings - View Team Leaderboard"
-              style={{
-                backgroundColor: '#4A943E',
-                borderColor: '#4A943E',
-                color: '#FFFFFF',
-              }}
-              className="p-1.5 sm:py-1.5 sm:px-3 rounded-lg border border-[#4A943E] bg-[#4A943E] hover:bg-[#3E7D34] text-white transition-all focus:outline-none cursor-pointer flex items-center gap-2 text-xs font-bold shadow-xs group"
+              className={`hdr-btn p-1.5 sm:py-1.5 sm:px-3 rounded-lg bg-transparent md:bg-[#4A943E] md:hover:bg-[#3E7D34] border md:border-[#4A943E] md:text-white ${
+                theme === 'dark'
+                  ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10 text-[#8BBB92]'
+                  : 'border-[#091413] hover:bg-[#091413]/5 text-[#091413]'
+              } transition-all focus:outline-none cursor-pointer flex items-center gap-2 text-xs font-bold shadow-xs group`}
             >
               <Trophy
-                className="w-4 h-4 shrink-0 group-hover:scale-110 transition-transform text-white"
-                style={{
-                  color: '#FFFFFF',
-                  stroke: '#FFFFFF',
-                }}
+                className={`w-4 h-4 shrink-0 group-hover:scale-110 transition-transform md:text-white ${
+                  theme === 'dark' ? 'text-[#8BBB92]' : 'text-[#091413]'
+                }`}
               />
-              <span
-                className="hidden sm:inline font-bold text-white"
-                style={{
-                  color: '#FFFFFF',
-                }}
-              >
+              <span className="hidden sm:inline font-bold md:text-white">
                 Santori Standings
               </span>
             </button>
@@ -1317,11 +1303,15 @@ export default function AuthenticatedLayout({
                   setNotifDropdownOpen(false);
                 }}
                 title="Daily Attendance Status"
-                className={`py-1 px-1.5 sm:py-1.5 sm:px-3 rounded-lg bg-transparent border ${
-                  theme === 'dark' ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10' : 'border-[#091413] hover:bg-[#091413]/5'
+                className={`hdr-btn py-1 px-1.5 sm:py-1.5 sm:px-3 rounded-lg bg-transparent border ${
+                  theme === 'dark'
+                    ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10'
+                    : 'border-[#091413] hover:bg-[#091413]/5'
                 } text-[var(--text-primary)] transition-all relative focus:outline-none cursor-pointer flex items-center gap-1 sm:gap-2 text-xs font-semibold`}
               >
-                <Clock className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${theme === 'dark' ? 'text-[#8BBB92]' : 'text-[#091413]'}`} />
+                <Clock className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
+                  theme === 'dark' ? 'text-[#8BBB92]' : 'text-[#091413]'
+                }`} />
                 <span className="hidden sm:inline font-semibold">Attendance:</span>
                 <span
                   style={
@@ -1331,8 +1321,8 @@ export default function AuthenticatedLayout({
                   }
                   className={`text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md flex items-center gap-1 border ${!todayAttendance
                     ? theme === 'dark'
-                      ? 'bg-[#8BBB92]/20 text-[#8BBB92] border-[#8BBB92]/40'
-                      : 'bg-[#091413]/10 text-[#091413] border-[#091413]/30'
+                      ? 'hdr-pending bg-[#8BBB92]/20 text-[#8BBB92] border-[#8BBB92]/40'
+                      : 'hdr-pending bg-[#091413]/10 text-[#091413] border-[#091413]/30'
                     : 'bg-[#6FAF4F] text-black border-[#6FAF4F] attendance-active-badge'
                   }`}>
                   {!todayAttendance ? 'Pending' : todayAttendance.checkOut ? 'Completed' : 'Active'}
@@ -1421,8 +1411,10 @@ export default function AuthenticatedLayout({
             <button
               type="button"
               onClick={toggleTheme}
-              className={`p-1.5 sm:p-2 rounded-lg bg-transparent border ${
-                theme === 'dark' ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10 text-[#8BBB92]' : 'border-[#091413] hover:bg-[#091413]/5 text-[#091413]'
+              className={`hdr-btn p-1.5 sm:p-2 rounded-lg bg-transparent border ${
+                theme === 'dark'
+                  ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10 text-[#8BBB92]'
+                  : 'border-[#091413] hover:bg-[#091413]/5 text-[#091413]'
               } transition-all cursor-pointer focus:outline-none`}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
@@ -1441,8 +1433,10 @@ export default function AuthenticatedLayout({
                 setNotifDropdownOpen(false);
                 setAttendanceDropdownOpen(false);
               }}
-              className={`p-1.5 sm:p-2 rounded-lg bg-transparent border ${
-                theme === 'dark' ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10 text-[#8BBB92]' : 'border-[#091413] hover:bg-[#091413]/5 text-[#091413]'
+              className={`hdr-btn p-1.5 sm:p-2 rounded-lg bg-transparent border ${
+                theme === 'dark'
+                  ? 'border-[#8BBB92] hover:bg-[#8BBB92]/10 text-[#8BBB92]'
+                  : 'border-[#091413] hover:bg-[#091413]/5 text-[#091413]'
               } transition-all cursor-pointer focus:outline-none relative`}
               title="Team Broadcast & Announcements"
             >

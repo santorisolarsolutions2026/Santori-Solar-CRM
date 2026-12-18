@@ -102,15 +102,15 @@ export default function AccessControlManager({ currentUser, users, onPermissions
   };
 
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-xl space-y-6">
-      <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-[#4F7D32]/10 border border-[#4F7D32]/20 rounded-xl">
-            <ShieldCheck className="w-6 h-6 text-[#4F7D32] dark:text-[#7bb05c]" />
+    <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-3.5 sm:p-6 shadow-xl space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3 sm:pb-4">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
+          <div className="p-2 sm:p-2.5 bg-[#4F7D32]/10 border border-[#4F7D32]/20 rounded-xl shrink-0">
+            <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-[#4F7D32] dark:text-[#7bb05c]" />
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Custom Access Level Manager</h2>
-            <p className="text-xs text-[var(--text-secondary)]">Configure granular department permissions with instant enforcement (IT & Admin Controlled)</p>
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-xl font-bold text-[var(--text-primary)] leading-snug">Custom Access Level Manager</h2>
+            <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5">Configure granular department permissions with instant enforcement (IT & Admin Controlled)</p>
           </div>
         </div>
 
@@ -118,7 +118,7 @@ export default function AccessControlManager({ currentUser, users, onPermissions
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-[#4F7D32] hover:bg-[#436A2B] text-white !text-white font-bold rounded-xl transition-all shadow-lg disabled:opacity-50 cursor-pointer text-xs border border-transparent"
+            className="w-full sm:w-auto justify-center flex items-center gap-2 px-4 py-2 bg-[#4F7D32] hover:bg-[#436A2B] text-white !text-white font-bold rounded-xl transition-all shadow-lg disabled:opacity-50 cursor-pointer text-xs border border-transparent shrink-0"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin text-white !text-white" /> : <Save className="w-4 h-4 text-white !text-white" />}
             <span className="text-white !text-white">Save Access Levels</span>
@@ -156,28 +156,28 @@ export default function AccessControlManager({ currentUser, users, onPermissions
       </div>
 
       {selectedUser && (
-        <div className="space-y-6 pt-4 border-t border-[var(--border-color)]">
-          <div className="bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span className="text-xs text-[var(--text-secondary)] font-mono uppercase">Configuring User</span>
-              <h4 className="text-lg font-bold text-[#4F7D32] dark:text-[#7bb05c]">{selectedUser.name}</h4>
-              <p className="text-xs text-[var(--text-secondary)]">{selectedUser.email} • {selectedUser.department?.name || 'Department Unassigned'} • {selectedUser.designation?.name || selectedUser.role}</p>
+        <div className="space-y-4 sm:space-y-6 pt-3 sm:pt-4 border-t border-[var(--border-color)]">
+          <div className="bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div className="min-w-0">
+              <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] font-mono uppercase">Configuring User</span>
+              <h4 className="text-base sm:text-lg font-bold text-[#4F7D32] dark:text-[#7bb05c] truncate">{selectedUser.name}</h4>
+              <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] break-words">{selectedUser.email} • {selectedUser.department?.name || 'Department Unassigned'} • {selectedUser.designation?.name || selectedUser.role}</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 w-full sm:w-auto shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   const allKeys = [...DEPARTMENT_PERMISSIONS.sales, ...DEPARTMENT_PERMISSIONS.finance, ...DEPARTMENT_PERMISSIONS.ops, ...DEPARTMENT_PERMISSIONS.admin].map(p => p.key);
                   setSelectedPermissions(new Set(allKeys));
                 }}
-                className="px-3 py-1.5 bg-[var(--bg-card)] hover:bg-slate-750 text-[var(--text-primary)] text-xs font-medium rounded-lg cursor-pointer transition-all"
+                className="flex-1 sm:flex-none px-3 py-1.5 bg-[var(--bg-card)] hover:bg-slate-750 text-[var(--text-primary)] text-[11px] sm:text-xs font-medium rounded-lg cursor-pointer transition-all text-center"
               >
                 Grant All Permissions
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedPermissions(new Set())}
-                className="px-3 py-1.5 bg-[var(--bg-card)] hover:bg-slate-750 text-[var(--text-secondary)] text-xs font-medium rounded-lg cursor-pointer transition-all"
+                className="flex-1 sm:flex-none px-3 py-1.5 bg-[var(--bg-card)] hover:bg-slate-750 text-[var(--text-secondary)] text-[11px] sm:text-xs font-medium rounded-lg cursor-pointer transition-all text-center"
               >
                 Clear All
               </button>
@@ -185,7 +185,7 @@ export default function AccessControlManager({ currentUser, users, onPermissions
           </div>
 
           {/* Department Permission Sections Grouped by Category */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-6">
 
             {/* Helper function to render grouped department permissions */}
             {([
@@ -235,24 +235,24 @@ export default function AccessControlManager({ currentUser, users, onPermissions
               }[color];
 
               return (
-                <div key={deptKey} className="bg-[var(--bg-main)] border border-[var(--border-color)] rounded-2xl p-5 space-y-5 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
-                      <h3 className={`font-bold ${colorClasses.headerText} text-sm uppercase tracking-wider flex items-center gap-2`}>
-                        <DeptIcon className="w-4 h-4" />
-                        {title}
+                <div key={deptKey} className="bg-[var(--bg-main)] border border-[var(--border-color)] rounded-2xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-5 flex flex-col justify-between">
+                  <div className="space-y-3 sm:space-y-4">
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-color)] pb-2.5 sm:pb-3">
+                      <h3 className={`font-bold ${colorClasses.headerText} text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5 sm:gap-2 min-w-0`}>
+                        <DeptIcon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{title}</span>
                       </h3>
-                      <span className={`text-[10px] ${colorClasses.badge} border px-2 py-0.5 rounded-full font-mono font-bold`}>
+                      <span className={`text-[10px] ${colorClasses.badge} border px-2 py-0.5 rounded-full font-mono font-bold shrink-0 whitespace-nowrap`}>
                         {activeCount} / {items.length} Active
                       </span>
                     </div>
 
-                    <div className="space-y-4">
+                    <div className="space-y-3 sm:space-y-4">
                       {Object.entries(grouped).map(([groupName, groupItems]) => {
                         const allGroupActive = groupItems.every(gi => selectedPermissions.has(gi.key));
 
                         return (
-                          <div key={groupName} className="space-y-2 border border-[var(--border-color)] bg-[var(--bg-card)]/30 p-3 rounded-xl">
+                          <div key={groupName} className="space-y-2 border border-[var(--border-color)] bg-[var(--bg-card)]/30 p-2.5 sm:p-3 rounded-xl">
                             <div className="flex items-center justify-between border-b border-[var(--border-color)]/60 pb-2">
                               <h4 className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
                                 {groupName}

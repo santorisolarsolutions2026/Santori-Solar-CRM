@@ -11,6 +11,7 @@ import {
   RefreshCw,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ShieldAlert,
   Clock,
   User,
@@ -130,6 +131,9 @@ export default function AuditLogsPage() {
   const [searchUser, setSearchUser] = useState('');
   const [selectedTable, setSelectedTable] = useState('');
   const [selectedAction, setSelectedAction] = useState('');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  const activeFilterCount = [searchUser, selectedTable, selectedAction, startDate, endDate].filter(Boolean).length;
 
   // Fetch functions
   const fetchLogs = async (targetPage = page) => {
@@ -187,7 +191,7 @@ export default function AuditLogsPage() {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center">
-        <RefreshCw className="w-10 h-10 text-emerald-400 animate-spin" />
+        <RefreshCw className="w-7 h-7 sm:w-10 sm:h-10 text-emerald-400 animate-spin" />
       </div>
     );
   }
@@ -244,58 +248,70 @@ export default function AuditLogsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] p-6 space-y-6">
+    <div className="min-h-screen bg-[var(--bg-main)] p-2.5 sm:p-6 space-y-3 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[var(--border-color)]">
-        <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-            <Terminal className="w-3.5 h-3.5" />
+      <div className="flex items-start sm:items-center justify-between gap-2 sm:gap-4 pb-2.5 sm:pb-4 border-b border-[var(--border-color)]">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-emerald-400 text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-0.5 sm:mb-1">
+            <Terminal className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             <span>Admin Console</span>
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-white uppercase">System Audit Logs</h1>
-          <p className="text-[var(--text-secondary)] text-xs mt-1">
+          <h1 className="text-base sm:text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-white uppercase truncate">System Audit Logs</h1>
+          <p className="hidden sm:block text-[var(--text-secondary)] text-xs mt-1">
             Real-time tracking of every model and configuration write across the Santori Solar Database.
           </p>
         </div>
         <button
           onClick={() => fetchLogs(page)}
-          className="flex items-center gap-1.5 px-3 py-2 bg-[var(--bg-card)] hover:bg-[var(--bg-card)] text-[var(--text-primary)] hover:text-white border border-[var(--border-color)] rounded-lg text-xs font-bold transition-all cursor-pointer self-end sm:self-auto"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 bg-[var(--bg-card)] hover:bg-[var(--bg-card)] text-[var(--text-primary)] hover:text-white border border-[var(--border-color)] rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer shrink-0"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-emerald-400' : ''}`} />
-          <span>Refresh Feed</span>
+          <RefreshCw className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${loading ? 'animate-spin text-emerald-400' : ''}`} />
+          <span>Refresh<span className="hidden sm:inline"> Feed</span></span>
         </button>
       </div>
 
       {/* Advanced Filters */}
-      <div className="bg-[var(--bg-card)]/60 border border-[var(--border-color)]/80 rounded-2xl p-5 shadow-xl backdrop-blur-sm space-y-4">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
-          <Filter className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Search & Filters</span>
-        </div>
+      <div className="bg-[var(--bg-card)]/60 border border-[var(--border-color)]/80 rounded-xl sm:rounded-2xl p-2.5 sm:p-5 shadow-xl backdrop-blur-sm space-y-2.5 sm:space-y-4">
+        <button
+          type="button"
+          onClick={() => setShowMobileFilters((prev) => !prev)}
+          className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] md:cursor-default"
+        >
+          <div className="flex items-center gap-1.5">
+            <Filter className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Search & Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="md:hidden px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 text-[10px] font-extrabold">
+                {activeFilterCount}
+              </span>
+            )}
+          </div>
+          <ChevronDown className={`w-4 h-4 md:hidden transition-transform ${showMobileFilters ? 'rotate-180' : ''}`} />
+        </button>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className={`${showMobileFilters ? 'grid' : 'hidden md:grid'} grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-4`}>
           {/* User Search */}
-          <div className="space-y-1">
-            <label className="block text-[10px] font-bold uppercase text-[var(--text-muted)]">Performed By (User)</label>
+          <div className="col-span-2 sm:col-span-1 space-y-1">
+            <label className="block text-[9px] sm:text-[10px] font-bold uppercase text-[var(--text-muted)]">Performed By (User)</label>
             <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-[var(--text-muted)]" />
+              <Search className="absolute left-2.5 top-2 sm:top-2.5 w-3.5 h-3.5 text-[var(--text-muted)]" />
               <input
                 type="text"
                 placeholder="Search name or email..."
                 value={searchUser}
                 onChange={(e) => setSearchUser(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-xs focus:ring-emerald-500 focus:outline-none placeholder:text-slate-600"
+                className="w-full pl-8 pr-2.5 py-1.5 sm:py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] sm:text-white text-[11px] sm:text-xs focus:ring-emerald-500 focus:outline-none placeholder:text-slate-600"
               />
             </div>
           </div>
 
           {/* Table Selector */}
           <div className="space-y-1">
-            <label className="block text-[10px] font-bold uppercase text-[var(--text-muted)]">Database Component</label>
+            <label className="block text-[9px] sm:text-[10px] font-bold uppercase text-[var(--text-muted)]">Component</label>
             <select
               value={selectedTable}
               onChange={(e) => setSelectedTable(e.target.value)}
-              className="w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:ring-emerald-500 focus:outline-none"
+              className="w-full px-2 sm:px-3 py-1.5 sm:py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-[11px] sm:text-xs focus:ring-emerald-500 focus:outline-none"
             >
               <option value="">All Tables</option>
               <option value="User">User Accounts</option>
@@ -310,49 +326,52 @@ export default function AuditLogsPage() {
 
           {/* Action Type */}
           <div className="space-y-1">
-            <label className="block text-[10px] font-bold uppercase text-[var(--text-muted)]">Operation / Action</label>
+            <label className="block text-[9px] sm:text-[10px] font-bold uppercase text-[var(--text-muted)]">Action</label>
             <input
               type="text"
-              placeholder="e.g. CREATE, role, isActive..."
+              placeholder="CREATE, role..."
               value={selectedAction}
               onChange={(e) => setSelectedAction(e.target.value)}
-              className="w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-white text-xs focus:ring-emerald-500 focus:outline-none placeholder:text-slate-600"
+              className="w-full px-2 sm:px-3 py-1.5 sm:py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] sm:text-white text-[11px] sm:text-xs focus:ring-emerald-500 focus:outline-none placeholder:text-slate-600"
             />
           </div>
 
           {/* Start Date */}
           <div className="space-y-1">
-            <label className="block text-[10px] font-bold uppercase text-[var(--text-muted)]">From Date & Time</label>
+            <label className="block text-[9px] sm:text-[10px] font-bold uppercase text-[var(--text-muted)]">From</label>
             <input
               type="datetime-local"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-slate-350 text-xs focus:ring-emerald-500 focus:outline-none"
+              className="w-full min-w-0 px-1.5 sm:px-3 py-1.5 sm:py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] sm:text-slate-350 text-[10px] sm:text-xs focus:ring-emerald-500 focus:outline-none"
             />
           </div>
 
           {/* End Date */}
           <div className="space-y-1">
-            <label className="block text-[10px] font-bold uppercase text-[var(--text-muted)]">To Date & Time</label>
+            <label className="block text-[9px] sm:text-[10px] font-bold uppercase text-[var(--text-muted)]">To</label>
             <input
               type="datetime-local"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-slate-355 text-xs focus:ring-emerald-500 focus:outline-none"
+              className="w-full min-w-0 px-1.5 sm:px-3 py-1.5 sm:py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] sm:text-slate-355 text-[10px] sm:text-xs focus:ring-emerald-500 focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 pt-2 border-t border-[var(--border-color)]">
+        <div className={`${showMobileFilters ? 'flex' : 'hidden md:flex'} items-center justify-end gap-2 sm:gap-3 pt-2 border-t border-[var(--border-color)]`}>
           <button
             onClick={handleResetFilters}
-            className="px-4 py-2 bg-transparent hover:bg-[var(--bg-card)] border border-transparent rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold transition-all cursor-pointer"
+            className="flex-1 sm:flex-none px-3 sm:px-4 py-1.5 sm:py-2 bg-transparent hover:bg-[var(--bg-card)] border border-[var(--border-color)] sm:border-transparent rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[11px] sm:text-xs font-bold transition-all cursor-pointer"
           >
-            Clear Fields
+            Clear
           </button>
           <button
-            onClick={() => fetchLogs(1)}
-            className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-slate-955 rounded-lg text-xs font-extrabold shadow-lg shadow-emerald-500/10 transition-all cursor-pointer uppercase tracking-wider"
+            onClick={() => {
+              fetchLogs(1);
+              setShowMobileFilters(false);
+            }}
+            className="flex-1 sm:flex-none px-4 sm:px-5 py-1.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 text-slate-955 rounded-lg text-[11px] sm:text-xs font-extrabold shadow-lg shadow-emerald-500/10 transition-all cursor-pointer uppercase tracking-wider"
           >
             Apply Filters
           </button>
@@ -360,7 +379,7 @@ export default function AuditLogsPage() {
       </div>
 
       {/* Logs Table */}
-      <div className="bg-[var(--bg-card)]/60 border border-[var(--border-color)]/80 rounded-2xl shadow-xl overflow-hidden backdrop-blur-sm">
+      <div className="md:bg-[var(--bg-card)]/60 md:border md:border-[var(--border-color)]/80 md:rounded-2xl md:shadow-xl overflow-hidden md:backdrop-blur-sm">
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3">
             <RefreshCw className="w-8 h-8 text-emerald-400 animate-spin" />
@@ -374,7 +393,76 @@ export default function AuditLogsPage() {
             <p className="text-[var(--text-muted)] text-xs uppercase font-extrabold tracking-wider">No audit logs matching this filter</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Mobile Audit Log Cards */}
+          <div className="flex flex-col gap-2 md:hidden">
+            {logs.map((log) => {
+              const dept = log.user.department?.name || 'Shared';
+              return (
+                <div
+                  key={log.id}
+                  className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2.5 space-y-1.5 shadow-sm"
+                >
+                  {/* Top Row: Operator + Timestamp */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="w-6 h-6 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center text-emerald-500 dark:text-emerald-400 shrink-0 font-extrabold text-[10px]">
+                        {log.user.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[var(--text-primary)] truncate leading-tight">{log.user.name}</div>
+                        <div className="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider truncate leading-tight">
+                          {dept} · {log.user.role.includes(':') ? log.user.role.split(':')[1] : log.user.role}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-semibold text-[var(--text-secondary)] shrink-0 text-right">
+                      {new Date(log.createdAt).toLocaleString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+
+                  {/* Target & Action Badges */}
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[var(--bg-main)] border border-[var(--border-color)] rounded text-[var(--text-primary)] font-mono text-[9px] uppercase font-bold">
+                      {log.tableName}
+                      <span className="text-emerald-600 dark:text-emerald-400 font-normal">#{log.recordId}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono text-[9px] font-bold uppercase tracking-wider">
+                      {log.fieldName}
+                    </span>
+                  </div>
+
+                  {/* Executive Summary */}
+                  <div className="text-[11px] font-medium text-[#4F7D32] dark:text-emerald-400 break-words leading-snug">
+                    {formatExecutiveSummary(log)}
+                  </div>
+
+                  {/* Old -> New State */}
+                  <div className="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-[var(--border-color)]/40 text-[10px]">
+                    <div className="min-w-0 bg-[var(--bg-main)]/50 rounded px-2 py-1">
+                      <span className="text-[8px] font-bold uppercase tracking-wider text-[var(--text-muted)] block">Old</span>
+                      <div className="text-[var(--text-secondary)] break-words line-clamp-2">
+                        {STAGE_NAMES[log.oldValue || ''] || formatChangeValue(log.oldValue)}
+                      </div>
+                    </div>
+                    <div className="min-w-0 bg-[var(--bg-main)]/50 rounded px-2 py-1">
+                      <span className="text-[8px] font-bold uppercase tracking-wider text-[var(--text-muted)] block">New</span>
+                      <div className="text-[var(--text-primary)] font-semibold break-words line-clamp-2">
+                        {STAGE_NAMES[log.newValue || ''] || formatChangeValue(log.newValue)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
 
               <thead>
@@ -467,13 +555,14 @@ export default function AuditLogsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {/* Pagination controls */}
         {!loading && totalPages > 1 && (
-          <div className="flex items-center justify-between px-5 py-4 border-t border-[var(--border-color)] bg-[var(--bg-main)]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 px-3.5 sm:px-5 py-3 sm:py-4 border-t border-[var(--border-color)] bg-[var(--bg-main)] mt-3 md:mt-0 rounded-xl md:rounded-none border md:border-x-0 md:border-b-0">
             <span className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wide">
-              Showing <span className="text-white">{logs.length}</span> of <span className="text-white">{total}</span> logs
+              Showing <span className="text-[var(--text-primary)] sm:text-white">{logs.length}</span> of <span className="text-[var(--text-primary)] sm:text-white">{total}</span> logs
             </span>
             <div className="flex items-center gap-2">
               <button

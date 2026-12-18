@@ -35,7 +35,7 @@ const DashboardChart = dynamic(() => import('@/components/DashboardChart'), {
   ssr: false,
   loading: () => (
     <div className="h-full w-full flex items-center justify-center bg-[var(--bg-main)] rounded-xl border border-[var(--border-color)]">
-      <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      <div className="w-6 h-6 sm:w-8 sm:h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
     </div>
   ),
 });

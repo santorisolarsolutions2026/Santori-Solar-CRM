@@ -30,6 +30,9 @@ import {
   Phone,
   MapPin,
   Hash,
+  ArrowLeft,
+  SwitchCamera,
+  BarChart3,
 } from 'lucide-react';
 import Link from 'next/link';
 import CustomSelect from '@/components/CustomSelect';
@@ -129,7 +132,7 @@ export default function FinancePage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#6FAF4F]"></div>
+        <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-[#6FAF4F]"></div>
       </div>
     );
   }
@@ -156,6 +159,7 @@ export default function FinancePage() {
   // Modals & Panels
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [modalMode, setModalMode] = useState<'verify' | 'ledger_detail'>('verify');
+  const [showMobileAnalytics, setShowMobileAnalytics] = useState(false);
   
   // Verification action inputs
   const [financeRemark, setFinanceRemark] = useState('');
@@ -455,11 +459,83 @@ export default function FinancePage() {
     }
   };
 
-  // Handle receipt image upload
-  const handleReceiptFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // Live WebRTC Camera states for Receipt Capture
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+  const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
+  const [cameraFacing, setCameraFacing] = useState<'environment' | 'user'>('environment');
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
+  const startCamera = async (facing: 'environment' | 'user' = cameraFacing) => {
+    try {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing },
+      });
+      setCameraStream(stream);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Could not access camera. Please check permissions.');
+      setCameraOpen(false);
+    }
+  };
+
+  const stopCamera = () => {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach((track) => track.stop());
+      setCameraStream(null);
+    }
+    setCapturedPhoto(null);
+  };
+
+  const toggleCameraFacing = async () => {
+    const nextFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+    setCameraFacing(nextFacing);
+    await startCamera(nextFacing);
+  };
+
+  useEffect(() => {
+    if (cameraOpen) {
+      startCamera();
+    } else {
+      stopCamera();
+    }
+    return () => {
+      stopCamera();
+    };
+  }, [cameraOpen]);
+
+  const capturePhoto = () => {
+    if (!videoRef.current) return;
+    const video = videoRef.current;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      setCapturedPhoto(dataUrl);
+      if (cameraStream) {
+        cameraStream.getVideoTracks().forEach((track) => { track.enabled = false; });
+      }
+    }
+  };
+
+  const retakePhoto = () => {
+    setCapturedPhoto(null);
+    if (cameraStream) {
+      cameraStream.getVideoTracks().forEach((track) => { track.enabled = true; });
+    }
+  };
+
+  // Upload receipt image helper (shared by file input & live camera)
+  const uploadReceiptFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       alert('Only image files are allowed as receipt copies.');
       return;
@@ -493,6 +569,28 @@ export default function FinancePage() {
     } finally {
       setReceiptUploading(false);
     }
+  };
+
+  const confirmPhoto = () => {
+    if (!capturedPhoto) return;
+    const byteString = atob(capturedPhoto.split(',')[1]);
+    const mimeString = capturedPhoto.split(',')[0].split(':')[1].split(';')[0];
+    const ab = new ArrayBuffer(byteString.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < byteString.length; i++) {
+      ia[i] = byteString.charCodeAt(i);
+    }
+    const blob = new Blob([ab], { type: mimeString });
+    const file = new window.File([blob], `receipt_camera_${Date.now()}.jpg`, { type: 'image/jpeg' });
+    setCameraOpen(false);
+    uploadReceiptFile(file);
+  };
+
+  // Handle receipt image upload
+  const handleReceiptFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadReceiptFile(file);
   };
 
   // Add ledger payment action
@@ -744,52 +842,197 @@ export default function FinancePage() {
   const totalCollected = filteredOrders.reduce((sum, o) => sum + o.totalPaid, 0);
   const totalOutstanding = filteredOrders.reduce((sum, o) => sum + o.balanceOutstanding, 0);
 
+  const renderAnalyticsSummary = () => {
+    const methodAmounts = filteredOrders.reduce((acc: Record<string, number>, order) => {
+      order.payments.forEach(p => {
+        if (p.isDiscarded) return;
+        const m = p.paymentMethod || 'other';
+        acc[m] = (acc[m] || 0) + p.amount;
+      });
+      return acc;
+    }, {});
+
+    const pieChartData = Object.entries(methodAmounts).map(([method, amount]) => ({
+      name: METHOD_LABELS[method] || method.toUpperCase(),
+      value: amount,
+    })).filter(item => item.value > 0);
+
+    const PIE_COLORS = ['#6FAF4F', '#3B82F6', '#F59E0B', '#8B5CF6', '#EF4444', '#EC4899'];
+    const totalPaymentSum = pieChartData.reduce((acc, item) => acc + item.value, 0);
+
+    return (
+      <div className="space-y-4">
+        {/* Top Key Metric Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+          <div className="p-3 sm:p-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl flex items-center justify-between gap-2 shadow-lg hover:shadow-[0_12px_24px_-10px_rgba(111,175,79,0.12)] hover:border-[#6FAF4F]/25 md:hover:-translate-y-1 transition-all duration-350 ease-out">
+            <div className="min-w-0">
+              <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">Total Order Value</span>
+              <span className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] sm:text-white mt-0.5 sm:mt-1 block break-words">₹{totalValue.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-[#6FAF4F]/10 border border-[#6FAF4F]/20 flex items-center justify-center text-[#6FAF4F]">
+              <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+          </div>
+
+          <div className="p-3 sm:p-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl flex items-center justify-between gap-2 shadow-lg hover:shadow-[0_12px_24px_-10px_rgba(111,175,79,0.12)] hover:border-[#6FAF4F]/25 md:hover:-translate-y-1 transition-all duration-350 ease-out">
+            <div className="min-w-0">
+              <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">Payments Collected</span>
+              <span className="text-lg sm:text-xl font-extrabold text-[#6FAF4F] mt-0.5 sm:mt-1 block break-words">₹{totalCollected.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-[#6FAF4F]/10 border border-[#6FAF4F]/20 flex items-center justify-center text-[#6FAF4F]">
+              <IndianRupee className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+          </div>
+
+          <div className="p-3 sm:p-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl flex items-center justify-between gap-2 shadow-lg hover:shadow-[0_12px_24px_-10px_rgba(111,175,79,0.12)] hover:border-[#6FAF4F]/25 md:hover:-translate-y-1 transition-all duration-350 ease-out">
+            <div className="min-w-0">
+              <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">Outstanding Balance</span>
+              <span className="text-lg sm:text-xl font-extrabold text-[#6FAF4F] mt-0.5 sm:mt-1 block break-words">₹{totalOutstanding.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-[#6FAF4F]/10 border border-[#6FAF4F]/20 flex items-center justify-center text-[#6FAF4F]">
+              <ArrowDownLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+          </div>
+        </div>
+
+        {/* Payment Methods Breakdown Card */}
+        <div className="p-3.5 sm:p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl space-y-2.5 sm:space-y-3 hover:shadow-[0_12px_24px_-10px_rgba(111,175,79,0.10)] hover:border-[#6FAF4F]/20 md:hover:-translate-y-0.5 transition-all duration-350 ease-out">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 border-b border-[var(--border-color)] pb-2 sm:pb-2.5">
+            <div className="flex items-center gap-2">
+              <PieChartIcon className="w-4 h-4 text-[#6FAF4F] shrink-0" />
+              <span className="text-[11px] sm:text-xs text-[var(--text-primary)] font-bold uppercase tracking-wider">Verified Payment Methods Breakdown</span>
+            </div>
+            <span className="text-[10px] text-[var(--text-secondary)] font-mono">
+              Total Collected: <strong className="text-[#6FAF4F] font-bold">₹{totalPaymentSum.toLocaleString('en-IN')}</strong>
+            </span>
+          </div>
+
+          {pieChartData.length === 0 ? (
+            <div className="py-6 text-center text-[var(--text-muted)] text-xs italic">
+              No verified payments recorded in selected timeline
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center pt-1">
+              {/* Donut Ring Chart */}
+              <div className="md:col-span-5 h-[160px] relative flex items-center justify-center">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={pieChartData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={42}
+                      outerRadius={65}
+                      paddingAngle={4}
+                      dataKey="value"
+                      stroke="none"
+                    >
+                      {pieChartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <ChartTooltip
+                      contentStyle={{
+                        backgroundColor: 'var(--bg-card)',
+                        border: '1px solid var(--border-color)',
+                        borderRadius: '8px',
+                        padding: '8px',
+                        boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.12)',
+                      }}
+                      itemStyle={{ fontSize: '11px', color: 'var(--text-primary)' }}
+                      formatter={(value: any) => [`₹${Number(value).toLocaleString('en-IN')}`, 'Amount']}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase">Methods</span>
+                  <span className="text-xs font-black text-[var(--text-primary)]">{pieChartData.length}</span>
+                </div>
+              </div>
+
+              {/* Legend Cards with Rupee values & Percentages */}
+              <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
+                {pieChartData.map((item, index) => {
+                  const color = PIE_COLORS[index % PIE_COLORS.length];
+                  const pct = totalPaymentSum > 0 ? Math.round((item.value / totalPaymentSum) * 100) : 0;
+                  return (
+                    <div key={item.name} className="p-2.5 bg-slate-955/80 border border-[var(--border-color)] rounded-lg flex items-center justify-between gap-2 sm:gap-3 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                        <span className="text-xs text-[var(--text-primary)] font-bold break-words">{item.name}</span>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-xs font-black text-[var(--text-primary)] sm:text-white block">₹{item.value.toLocaleString('en-IN')}</span>
+                        <span className="text-[10px] text-[var(--text-secondary)] font-mono block">{pct}% share</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header and Stats */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-wide">Finance & Payments Ledger</h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">Verify incoming sales orders and maintain the financial transaction ledger.</p>
+          <h1 className="text-lg sm:text-2xl font-bold text-[var(--text-primary)] sm:text-white tracking-wide">Finance & Payments Ledger</h1>
+          <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5 sm:mt-1">Verify incoming sales orders and maintain the financial transaction ledger.</p>
         </div>
         
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-64">
             <input
               type="text"
-              placeholder="Search by client, order, connection..."
+              placeholder="Search client, order, ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:outline-none focus:border-[var(--border-color)] placeholder-slate-500"
+              className="w-full pl-8 sm:pl-9 pr-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:outline-none focus:border-[var(--border-color)] placeholder-slate-500"
             />
-            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--text-muted)] absolute left-2.5 sm:left-3 top-2.5" />
           </form>
 
-          <button
-            type="button"
-            onClick={() => setShowFilters(!showFilters)}
-            className={`px-3 py-2 border rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-              showFilters || filterDateRange !== 'all' || filterPaymentMethod !== 'all' || filterBalanceStatus !== 'all' || filterMinAmount || filterMaxAmount || filterOrderStatus !== 'all' || filterSubmittedBy !== 'all' || filterVerifiedBy !== 'all'
-                ? 'bg-[#6FAF4F]/10 border-[#6FAF4F]/30 text-[#6FAF4F]'
-                : 'bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-slate-750'
-            }`}
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span className="relative">
-              Filters
-              {(filterDateRange !== 'all' || filterPaymentMethod !== 'all' || filterBalanceStatus !== 'all' || filterMinAmount || filterMaxAmount || filterOrderStatus !== 'all' || filterSubmittedBy !== 'all' || filterVerifiedBy !== 'all') && (
-                <span className="absolute -top-1 -right-2 w-1.5 h-1.5 bg-[#6FAF4F] rounded-full animate-ping" />
-              )}
-            </span>
-          </button>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => setShowFilters(!showFilters)}
+              className={`flex-1 sm:flex-none justify-center px-3 py-2 border rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
+                showFilters || filterDateRange !== 'all' || filterPaymentMethod !== 'all' || filterBalanceStatus !== 'all' || filterMinAmount || filterMaxAmount || filterOrderStatus !== 'all' || filterSubmittedBy !== 'all' || filterVerifiedBy !== 'all'
+                  ? 'bg-[#6FAF4F]/10 border-[#6FAF4F]/30 text-[#6FAF4F]'
+                  : 'bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-slate-750'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span className="relative">
+                Filters
+                {(filterDateRange !== 'all' || filterPaymentMethod !== 'all' || filterBalanceStatus !== 'all' || filterMinAmount || filterMaxAmount || filterOrderStatus !== 'all' || filterSubmittedBy !== 'all' || filterVerifiedBy !== 'all') && (
+                  <span className="absolute -top-1 -right-2 w-1.5 h-1.5 bg-[#6FAF4F] rounded-full animate-ping" />
+                )}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowMobileAnalytics(true)}
+              className="sm:hidden flex-1 justify-center px-3 py-2 bg-[#6FAF4F] hover:bg-[#5ea140] text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap shadow-sm active:scale-95"
+            >
+              <BarChart3 className="w-3.5 h-3.5 text-white shrink-0" />
+              <span>Finance Analytics</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Advanced Filter Panel */}
       {showFilters && (
-        <div className="p-4 bg-[var(--bg-card)]/40 border border-slate-805 rounded-xl shadow-xl space-y-4">
-          <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-2.5">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+        <div className="p-3.5 sm:p-4 bg-[var(--bg-card)]/40 border border-slate-805 rounded-xl shadow-xl space-y-3.5 sm:space-y-4">
+          <div className="flex justify-between items-center border-b border-[var(--border-color)] pb-2 sm:pb-2.5">
+            <h3 className="text-xs font-bold text-[var(--text-primary)] sm:text-white uppercase tracking-wider flex items-center gap-1.5">
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#6FAF4F]" />
               <span>Advanced Filters</span>
             </h3>
@@ -802,7 +1045,7 @@ export default function FinancePage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
             {/* Date Range Filter */}
             <div className="space-y-1">
               <label className="block text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Date Created</label>
@@ -905,21 +1148,21 @@ export default function FinancePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[var(--border-color)]">
             {/* Custom Date Inputs */}
             {filterDateRange === 'custom' ? (
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <label className="block text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">Custom Date Range</label>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="flex-1 px-2.5 py-1.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32]"
+                    className="w-full min-w-0 flex-1 px-2 sm:px-2.5 py-1.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32]"
                   />
-                  <span className="text-[var(--text-muted)] text-xs">to</span>
+                  <span className="text-[var(--text-muted)] text-xs shrink-0">to</span>
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="flex-1 px-2.5 py-1.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32]"
+                    className="w-full min-w-0 flex-1 px-2 sm:px-2.5 py-1.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32]"
                   />
                 </div>
               </div>
@@ -928,23 +1171,23 @@ export default function FinancePage() {
             )}
 
             {/* Contract Value Range */}
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <label className="block text-[9px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">Contract Value Range (₹)</label>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <input
                   type="number"
                   placeholder="Min Value"
                   value={filterMinAmount}
                   onChange={(e) => setFilterMinAmount(e.target.value)}
-                  className="flex-1 px-2.5 py-1.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32] placeholder:text-[var(--text-muted)]"
+                  className="w-full min-w-0 flex-1 px-2.5 py-1.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32] placeholder:text-[var(--text-muted)]"
                 />
-                <span className="text-[var(--text-muted)] text-xs">to</span>
+                <span className="text-[var(--text-muted)] text-xs shrink-0">to</span>
                 <input
                   type="number"
                   placeholder="Max Value"
                   value={filterMaxAmount}
                   onChange={(e) => setFilterMaxAmount(e.target.value)}
-                  className="flex-1 px-2.5 py-1.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32] placeholder:text-[var(--text-muted)]"
+                  className="w-full min-w-0 flex-1 px-2.5 py-1.5 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32] placeholder:text-[var(--text-muted)]"
                 />
               </div>
             </div>
@@ -952,148 +1195,16 @@ export default function FinancePage() {
         </div>
       )}
 
-      {/* Analytics Summary */}
-      {(() => {
-        // Calculate payment methods breakdown for Pie Chart across portal orders
-        const methodAmounts = filteredOrders.reduce((acc: Record<string, number>, order) => {
-          order.payments.forEach(p => {
-            if (p.isDiscarded) return;
-            const m = p.paymentMethod || 'other';
-            acc[m] = (acc[m] || 0) + p.amount;
-          });
-          return acc;
-        }, {});
-
-        const pieChartData = Object.entries(methodAmounts).map(([method, amount]) => ({
-          name: METHOD_LABELS[method] || method.toUpperCase(),
-          value: amount,
-        })).filter(item => item.value > 0);
-
-        const PIE_COLORS = ['#6FAF4F', '#3B82F6', '#F59E0B', '#8B5CF6', '#EF4444', '#EC4899'];
-
-        const totalPaymentSum = pieChartData.reduce((acc, item) => acc + item.value, 0);
-
-        return (
-          <div className="space-y-4">
-            {/* Top Key Metric Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl flex items-center justify-between shadow-lg hover:shadow-[0_12px_24px_-10px_rgba(111,175,79,0.12)] hover:border-[#6FAF4F]/25 md:hover:-translate-y-1 transition-all duration-350 ease-out">
-                <div>
-                  <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">Total Order Value</span>
-                  <span className="text-xl font-extrabold text-white mt-1 block">₹{totalValue.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="w-10 h-10 rounded-lg bg-[#6FAF4F]/10 border border-[#6FAF4F]/20 flex items-center justify-center text-[#6FAF4F]">
-                  <FileText className="w-5 h-5" />
-                </div>
-              </div>
-
-              <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl flex items-center justify-between shadow-lg hover:shadow-[0_12px_24px_-10px_rgba(111,175,79,0.12)] hover:border-[#6FAF4F]/25 md:hover:-translate-y-1 transition-all duration-350 ease-out">
-                <div>
-                  <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">Payments Collected</span>
-                  <span className="text-xl font-extrabold text-[#6FAF4F] mt-1 block">₹{totalCollected.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="w-10 h-10 rounded-lg bg-[#6FAF4F]/10 border border-[#6FAF4F]/20 flex items-center justify-center text-[#6FAF4F]">
-                  <IndianRupee className="w-5 h-5" />
-                </div>
-              </div>
-
-              <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl flex items-center justify-between shadow-lg hover:shadow-[0_12px_24px_-10px_rgba(111,175,79,0.12)] hover:border-[#6FAF4F]/25 md:hover:-translate-y-1 transition-all duration-350 ease-out">
-                <div>
-                  <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">Outstanding Balance</span>
-                  <span className="text-xl font-extrabold text-[#6FAF4F] mt-1 block">₹{totalOutstanding.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="w-10 h-10 rounded-lg bg-[#6FAF4F]/10 border border-[#6FAF4F]/20 flex items-center justify-center text-[#6FAF4F]">
-                  <ArrowDownLeft className="w-5 h-5" />
-                </div>
-              </div>
-            </div>
-
-            {/* Payment Methods Breakdown Card */}
-            <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl space-y-3 hover:shadow-[0_12px_24px_-10px_rgba(111,175,79,0.10)] hover:border-[#6FAF4F]/20 md:hover:-translate-y-0.5 transition-all duration-350 ease-out">
-              <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2.5">
-                <div className="flex items-center gap-2">
-                  <PieChartIcon className="w-4 h-4 text-[#6FAF4F]" />
-                  <span className="text-xs text-[var(--text-primary)] font-bold uppercase tracking-wider">Verified Payment Methods Breakdown</span>
-                </div>
-                <span className="text-[10px] text-[var(--text-secondary)] font-mono">
-                  Total Collected: <strong className="text-[#6FAF4F] font-bold">₹{totalPaymentSum.toLocaleString('en-IN')}</strong>
-                </span>
-              </div>
-
-              {pieChartData.length === 0 ? (
-                <div className="py-6 text-center text-[var(--text-muted)] text-xs italic">
-                  No verified payments recorded in selected timeline
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center pt-1">
-                  {/* Donut Ring Chart */}
-                  <div className="md:col-span-5 h-[160px] relative flex items-center justify-center">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={pieChartData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={42}
-                          outerRadius={65}
-                          paddingAngle={4}
-                          dataKey="value"
-                          stroke="none"
-                        >
-                          {pieChartData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <ChartTooltip
-                          contentStyle={{
-                            backgroundColor: 'var(--bg-card)',
-                            border: '1px solid var(--border-color)',
-                            borderRadius: '8px',
-                            padding: '8px',
-                            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.12)',
-                          }}
-                          itemStyle={{ fontSize: '11px', color: 'var(--text-primary)' }}
-                          formatter={(value: any) => [`₹${Number(value).toLocaleString('en-IN')}`, 'Amount']}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                      <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase">Methods</span>
-                      <span className="text-xs font-black text-[var(--text-primary)]">{pieChartData.length}</span>
-                    </div>
-                  </div>
-
-                  {/* Legend Cards with Rupee values & Percentages */}
-                  <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {pieChartData.map((item, index) => {
-                      const color = PIE_COLORS[index % PIE_COLORS.length];
-                      const pct = totalPaymentSum > 0 ? Math.round((item.value / totalPaymentSum) * 100) : 0;
-                      return (
-                        <div key={item.name} className="p-2.5 bg-slate-955/80 border border-[var(--border-color)] rounded-lg flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: color }} />
-                            <span className="text-xs text-[var(--text-primary)] font-bold truncate">{item.name}</span>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <span className="text-xs font-black text-white block">₹{item.value.toLocaleString('en-IN')}</span>
-                            <span className="text-[10px] text-[var(--text-secondary)] font-mono block">{pct}% share</span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      })()}
+      {/* Analytics Summary (Desktop inline; Mobile via Finance Analytics button) */}
+      <div className="hidden sm:block">
+        {renderAnalyticsSummary()}
+      </div>
 
       {/* Tabs */}
       <div className="flex border border-slate-200 dark:border-[var(--border-color)] relative w-full sm:w-fit p-1 bg-slate-100/90 dark:bg-[var(--bg-card)]/60 rounded-xl gap-1 shadow-xs">
         <button
           onClick={() => { setActiveTab('pending'); setSelectedOrderIds([]); }}
-          className={`flex-1 sm:flex-none px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider transition-all duration-200 rounded-lg flex items-center justify-center gap-2 relative z-10 cursor-pointer ${
+          className={`flex-1 sm:flex-none px-2.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider transition-all duration-200 rounded-lg flex items-center justify-center gap-1.5 sm:gap-2 relative z-10 cursor-pointer whitespace-nowrap ${
             activeTab === 'pending'
               ? 'text-[#2B6119] dark:text-[#6FAF4F] bg-[#6FAF4F]/20 dark:bg-[#6FAF4F]/15 border border-[#6FAF4F]/60 dark:border-[#6FAF4F]/40 shadow-sm'
               : 'border border-transparent text-slate-600 dark:text-[var(--text-secondary)] hover:text-slate-900 dark:hover:text-[var(--text-primary)] hover:bg-slate-200/60 dark:hover:bg-white/5'
@@ -1108,7 +1219,7 @@ export default function FinancePage() {
         </button>
         <button
           onClick={() => { setActiveTab('ledger'); setSelectedOrderIds([]); }}
-          className={`flex-1 sm:flex-none px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider transition-all duration-200 rounded-lg flex items-center justify-center gap-2 relative z-10 cursor-pointer ${
+          className={`flex-1 sm:flex-none px-2.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider transition-all duration-200 rounded-lg flex items-center justify-center gap-1.5 sm:gap-2 relative z-10 cursor-pointer whitespace-nowrap ${
             activeTab === 'ledger'
               ? 'text-[#2B6119] dark:text-[#6FAF4F] bg-[#6FAF4F]/20 dark:bg-[#6FAF4F]/15 border border-[#6FAF4F]/60 dark:border-[#6FAF4F]/40 shadow-sm'
               : 'border border-transparent text-slate-600 dark:text-[var(--text-secondary)] hover:text-slate-900 dark:hover:text-[var(--text-primary)] hover:bg-slate-200/60 dark:hover:bg-white/5'
@@ -1127,7 +1238,7 @@ export default function FinancePage() {
 
       {/* Bulk assign toolbar */}
       {canAssignFinance && selectedOrderIds.length > 0 && (
-        <div className="flex items-center justify-between p-3 bg-[#6FAF4F]/5 border border-[#6FAF4F]/20 rounded-xl animate-fade-in-up">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 bg-[#6FAF4F]/5 border border-[#6FAF4F]/20 rounded-xl animate-fade-in-up">
           <span className="text-xs font-bold text-[#6FAF4F]">
             {selectedOrderIds.length} order{selectedOrderIds.length > 1 ? 's' : ''} selected
           </span>
@@ -1165,7 +1276,7 @@ export default function FinancePage() {
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xl">
+            <div className="md:bg-[var(--bg-card)] md:border md:border-[var(--border-color)] md:rounded-xl md:overflow-hidden md:shadow-xl">
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
@@ -1297,13 +1408,13 @@ export default function FinancePage() {
               </div>
 
               {/* Mobile Cards Fallback Layout */}
-              <div className="block md:hidden divide-y divide-slate-800/40 bg-[var(--bg-card)]/30 text-sm">
+              <div className="flex flex-col gap-3 md:hidden text-sm">
                 {pendingOrders.map((order) => {
                   const assignedName = order.assignedFinance ? order.assignedFinance.name : 'Unassigned';
                   return (
                     <div
                       key={order.id}
-                      className="p-4 hover:bg-[var(--bg-card)]/35 active:bg-[var(--bg-card)]/50 transition-all cursor-pointer flex flex-col gap-3"
+                      className="p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-sm hover:border-[#6FAF4F]/40 active:bg-[var(--bg-card)]/80 transition-all flex flex-col gap-2.5"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-mono font-bold text-xs text-[var(--text-primary)]">
@@ -1315,7 +1426,7 @@ export default function FinancePage() {
                       </div>
 
                       <div>
-                        <h4 className="font-bold text-white text-base">
+                        <h4 className="font-bold text-[var(--text-primary)] text-base">
                           {order.lead.customerName}
                           {order.subsidyApplicable && (
                             <span 
@@ -1378,7 +1489,7 @@ export default function FinancePage() {
             <p className="text-xs text-[var(--text-muted)] mt-1">Verified orders will display here to manage ledger entries and payment schedules.</p>
           </div>
         ) : (
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xl">
+          <div className="md:bg-[var(--bg-card)] md:border md:border-[var(--border-color)] md:rounded-xl md:overflow-hidden md:shadow-xl">
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
@@ -1528,7 +1639,7 @@ export default function FinancePage() {
             </div>
 
             {/* Mobile Cards Fallback Layout */}
-            <div className="block md:hidden divide-y divide-slate-800/40 bg-[var(--bg-card)]/30 text-sm">
+            <div className="flex flex-col gap-3 md:hidden text-sm">
               {verifiedOrders.map((order) => {
                 const assignedName = order.assignedFinance 
                   ? order.assignedFinance.name 
@@ -1548,7 +1659,7 @@ export default function FinancePage() {
                 return (
                   <div
                     key={order.id}
-                    className="p-4 hover:bg-[var(--bg-card)]/35 active:bg-[var(--bg-card)]/50 transition-all cursor-pointer flex flex-col gap-3"
+                    className="p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-sm hover:border-[#6FAF4F]/40 active:bg-[var(--bg-card)]/80 transition-all flex flex-col gap-2.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-bold text-xs text-[var(--text-primary)]">
@@ -1560,7 +1671,7 @@ export default function FinancePage() {
                     </div>
 
                     <div>
-                      <h4 className="font-bold text-white text-base">
+                      <h4 className="font-bold text-[var(--text-primary)] text-base">
                         {order.lead.customerName}
                         {order.subsidyApplicable && (
                           <span 
@@ -1602,9 +1713,9 @@ export default function FinancePage() {
                         {canMaintainLedger && (
                           <button
                             onClick={() => { setSelectedOrder(order); setModalMode('ledger_detail'); }}
-                            className="px-3 py-1.5 bg-[var(--bg-card)] hover:bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-slate-650 text-[var(--text-primary)] rounded font-bold text-[11px] transition-all cursor-pointer inline-flex items-center gap-1 shadow-sm active:scale-95"
+                            className="px-2.5 py-1 bg-[#6FAF4F] hover:bg-[#5ea140] text-white rounded-md font-bold text-[10px] transition-all cursor-pointer inline-flex items-center gap-1 shadow-sm active:scale-95"
                           >
-                            <CreditCard className="w-3.5 h-3.5 text-[#6FAF4F]" />
+                            <CreditCard className="w-3 h-3 text-white" />
                             <span>View Ledger</span>
                           </button>
                         )}
@@ -1620,44 +1731,54 @@ export default function FinancePage() {
 
       {/* Modal dialogs */}
       {mounted && selectedOrder && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md px-4 overflow-y-auto">
-          <div className="w-full max-w-4xl bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden animate-fade-in-up flex flex-col max-h-[90vh] my-auto">
+        <div className="fixed inset-0 z-[9999] flex items-stretch sm:items-center justify-center bg-[var(--bg-main)] sm:bg-black/80 sm:backdrop-blur-md p-0 sm:px-4 overflow-y-auto">
+          <div className="w-full h-[100dvh] sm:h-auto sm:max-w-4xl bg-[var(--bg-main)] sm:bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl overflow-hidden animate-fade-in-up flex flex-col sm:max-h-[90vh] sm:my-auto">
             
             {/* Header */}
-            <div className="p-5 border-b border-[var(--border-color)] bg-[var(--bg-card)]/30 flex justify-between items-center">
-              <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                  {modalMode === 'verify' ? 'Review & Verify Order' : `Financial Ledger — Order ${selectedOrder.orderCode}`}
-                </h3>
-                <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                  Client:{' '}
-                  <Link href={`/leads/${selectedOrder.lead.id}`} className="text-[#6FAF4F] hover:underline font-bold">
-                    {selectedOrder.lead.customerName}
-                    {selectedOrder.subsidyApplicable && (
-                      <span 
-                        title="Subsidy Eligible" 
-                        className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-yellow-500 text-black text-[9px] font-medium ml-1.5 align-top select-none"
-                      >
-                        S
-                      </span>
-                    )}
-                  </Link>{' '}
-                  ({selectedOrder.lead.city})
-                </p>
+            <div className="p-3.5 sm:p-5 border-b border-[var(--border-color)] bg-[var(--bg-card)] sm:bg-[var(--bg-card)]/30 flex justify-between items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  aria-label="Back"
+                  className="sm:hidden p-2 -ml-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="min-w-0">
+                  <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] sm:text-white truncate">
+                    {modalMode === 'verify' ? 'Review & Verify Order' : `Financial Ledger — Order ${selectedOrder.orderCode}`}
+                  </h3>
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 truncate">
+                    Client:{' '}
+                    <Link href={`/leads/${selectedOrder.lead.id}`} className="text-[#6FAF4F] hover:underline font-bold">
+                      {selectedOrder.lead.customerName}
+                      {selectedOrder.subsidyApplicable && (
+                        <span 
+                          title="Subsidy Eligible" 
+                          className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-yellow-500 text-black text-[9px] font-medium ml-1.5 align-top select-none"
+                        >
+                          S
+                        </span>
+                      )}
+                    </Link>{' '}
+                    ({selectedOrder.lead.city})
+                  </p>
+                </div>
               </div>
               <button 
                 onClick={() => setSelectedOrder(null)} 
-                className="text-[var(--text-secondary)] hover:text-white cursor-pointer"
+                className="hidden sm:block text-[var(--text-secondary)] hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-4 sm:space-y-6">
               
               {/* Common details */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 p-3 sm:p-4 bg-[var(--bg-card)] sm:bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs">
                 <div>
                   <span className="text-[var(--text-secondary)] block font-semibold">Total Contract Value</span>
                   <span className="text-sm font-extrabold text-white">₹{selectedOrder.totalValue.toLocaleString('en-IN')}</span>
@@ -2076,7 +2197,7 @@ export default function FinancePage() {
 
                               <button
                                 type="button"
-                                onClick={() => cameraInputRef.current?.click()}
+                                onClick={() => setCameraOpen(true)}
                                 disabled={selectedOrder.balanceOutstanding === 0}
                                 className="flex flex-col items-center justify-center p-4 bg-[var(--bg-main)] hover:bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[#6FAF4F]/30 rounded-xl space-y-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed group"
                               >
@@ -2359,6 +2480,146 @@ export default function FinancePage() {
                 {previewImage.title}
               </div>
             )}
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Live WebRTC Camera Modal for Receipt Photo */}
+      {mounted && cameraOpen && createPortal(
+        <div className="fixed inset-0 z-[10002] flex items-stretch sm:items-center justify-center bg-black sm:bg-black/85 p-0 sm:px-4 sm:backdrop-blur-md overflow-hidden sm:overflow-y-auto">
+          <div className="bg-black sm:bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-xl p-0 sm:p-5 shadow-none sm:shadow-2xl w-full h-[100dvh] sm:h-auto sm:max-w-md flex flex-col sm:block justify-between sm:space-y-4 text-center text-white animate-fade-in-up sm:my-auto relative">
+            <div className="flex justify-between items-center px-4 py-3 sm:px-0 sm:py-0 sm:pb-2 border-b border-white/10 sm:border-[var(--border-color)] bg-black/80 sm:bg-transparent z-10 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCameraOpen(false)}
+                aria-label="Back"
+                className="sm:hidden p-2 -ml-1 rounded-full bg-white/10 text-white active:scale-95 transition-all cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <span className="text-xs font-bold uppercase tracking-wider text-white sm:text-[var(--text-primary)]">Capture Receipt Photo</span>
+              <div className="w-8 sm:hidden" />
+              <button
+                type="button"
+                onClick={() => setCameraOpen(false)}
+                className="hidden sm:block text-[var(--text-secondary)] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 sm:flex-none relative w-full sm:aspect-video overflow-hidden rounded-none sm:rounded-lg bg-black sm:bg-[var(--bg-main)] border-0 sm:border sm:border-[var(--border-color)] flex items-center justify-center">
+              {capturedPhoto ? (
+                <img
+                  src={capturedPhoto}
+                  alt="Captured Receipt Preview"
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              )}
+            </div>
+
+            <div className="relative flex gap-3 justify-center items-center px-4 py-5 sm:p-0 sm:pt-2 bg-black/85 sm:bg-transparent border-t border-white/10 sm:border-0 shrink-0">
+              {capturedPhoto ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={retakePhoto}
+                    className="w-1/2 py-2.5 sm:py-2 bg-white/15 sm:bg-[var(--bg-card)] hover:bg-white/25 sm:hover:bg-slate-750 text-white sm:text-slate-350 hover:text-white rounded-xl sm:rounded-lg text-xs font-bold transition-all cursor-pointer"
+                  >
+                    Retake
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmPhoto}
+                    className="w-1/2 py-2.5 sm:py-2 bg-[#6FAF4F] hover:bg-[#5ea140] text-white rounded-xl sm:rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-[#6FAF4F]/10"
+                  >
+                    Use Photo
+                  </button>
+                </>
+              ) : (
+                <>
+                  {/* Mobile native-like shutter bar */}
+                  <div className="flex sm:hidden items-center justify-center w-full relative">
+                    <button
+                      type="button"
+                      onClick={() => setCameraOpen(false)}
+                      className="absolute left-1 text-xs font-semibold text-white/85 px-3 py-1.5 rounded-full bg-white/10 active:scale-95 transition-all cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={capturePhoto}
+                      aria-label="Capture Photo"
+                      className="w-16 h-16 rounded-full border-4 border-white/90 p-1 flex items-center justify-center active:scale-90 transition-transform cursor-pointer shadow-lg"
+                    >
+                      <span className="w-full h-full rounded-full bg-white block" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleCameraFacing}
+                      aria-label="Switch Camera"
+                      title={cameraFacing === 'environment' ? 'Switch to Front Camera' : 'Switch to Back Camera'}
+                      className="absolute right-1 p-3 rounded-full bg-white/15 text-white active:scale-90 transition-all cursor-pointer"
+                    >
+                      <SwitchCamera className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  {/* Desktop buttons */}
+                  <button
+                    type="button"
+                    onClick={() => setCameraOpen(false)}
+                    className="hidden sm:block w-1/3 py-2 bg-[var(--bg-card)] hover:bg-slate-750 text-[var(--text-secondary)] hover:text-slate-250 rounded-lg text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={capturePhoto}
+                    className="hidden sm:flex w-2/3 py-2 bg-[#6FAF4F] hover:bg-[#5ea140] text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-[#6FAF4F]/10 items-center justify-center gap-1.5"
+                  >
+                    <Camera className="w-4 h-4" />
+                    <span>Capture Photo</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Mobile Full-Screen Finance Analytics Modal */}
+      {mounted && showMobileAnalytics && createPortal(
+        <div className="sm:hidden fixed inset-0 z-[9999] bg-[var(--bg-main)] flex flex-col h-[100dvh] animate-fade-in-up">
+          <div className="p-3.5 border-b border-[var(--border-color)] bg-[var(--bg-card)] flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowMobileAnalytics(false)}
+              aria-label="Back"
+              className="p-2 -ml-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-2 min-w-0">
+              <PieChartIcon className="w-4 h-4 text-[#6FAF4F] shrink-0" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] truncate">
+                Finance Analytics
+              </h3>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-3.5">
+            {renderAnalyticsSummary()}
           </div>
         </div>,
         document.body

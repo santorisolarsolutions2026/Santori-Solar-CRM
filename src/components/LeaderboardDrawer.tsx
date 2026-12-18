@@ -20,7 +20,8 @@ import {
   Phone,
   FileCheck,
   CheckCircle2,
-  Filter
+  Filter,
+  ArrowLeft
 } from 'lucide-react';
 import CustomSelect, { SelectOption } from '@/components/CustomSelect';
 
@@ -208,29 +209,37 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
   };
 
   const modalContent = (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in font-sans overflow-y-auto">
+    <div className="fixed inset-0 z-[9999] flex items-stretch sm:items-center justify-center p-0 sm:p-6 bg-[var(--bg-main)] sm:bg-black/80 sm:backdrop-blur-md animate-fade-in font-sans overflow-y-auto">
       <div 
         ref={drawerRef}
-        className="w-full max-w-4xl max-h-[88vh] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-col overflow-hidden my-auto text-[var(--text-secondary)]"
+        className="w-full h-[100dvh] sm:h-auto sm:max-w-4xl sm:max-h-[88vh] bg-[var(--bg-main)] sm:bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl flex flex-col overflow-hidden sm:my-auto text-[var(--text-secondary)]"
       >
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-[var(--border-color)] bg-[var(--bg-main)] relative overflow-hidden flex items-center justify-between shrink-0">
-          <div className="absolute -top-12 -left-12 w-32 h-32 bg-[#4F7D32]/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#4F7D32] flex items-center justify-center shadow-lg shadow-[#4F7D32]/20 shrink-0">
-              <Trophy className="w-5 h-5 font-bold text-white" />
+        <div className="p-3.5 sm:p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] sm:bg-[var(--bg-main)] relative overflow-hidden flex items-center justify-between gap-2.5 shrink-0">
+          <div className="hidden sm:block absolute -top-12 -left-12 w-32 h-32 bg-[#4F7D32]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Back"
+              className="sm:hidden p-2 -ml-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#4F7D32] flex items-center justify-center shadow-lg shadow-[#4F7D32]/20 shrink-0">
+              <Trophy className="w-4 h-4 sm:w-5 sm:h-5 font-bold text-white" />
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-[var(--text-primary)] tracking-wide flex items-center gap-1.5">
-                Santori Standings <Sparkles className="w-4 h-4 text-[#4A943E] animate-pulse" />
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-lg font-bold text-[var(--text-primary)] tracking-wide flex items-center gap-1.5 truncate">
+                Santori Standings <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4A943E] animate-pulse shrink-0" />
               </h3>
-              <p className="text-xs text-[var(--text-secondary)]">Actual Work &amp; Performance Standings</p>
+              <p className="text-[10px] sm:text-xs text-[var(--text-secondary)] truncate">Actual Work &amp; Performance Standings</p>
             </div>
           </div>
           <button 
             type="button"
             onClick={onClose} 
-            className="w-8 h-8 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--border-color)]/20 border border-[var(--border-color)] hover:border-[#4F7D32] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+            className="hidden sm:flex w-8 h-8 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--border-color)]/20 border border-[var(--border-color)] hover:border-[#4F7D32] items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer shrink-0"
             title="Close Standings"
           >
             <X className="w-4 h-4" />
@@ -238,17 +247,17 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
         </div>
 
         {/* Filters Panel */}
-        <div className="p-4 sm:p-5 bg-[var(--bg-main)]/60 border-b border-[var(--border-color)] space-y-3 relative z-30 shrink-0">
+        <div className="p-3 sm:p-5 bg-[var(--bg-main)]/60 border-b border-[var(--border-color)] space-y-2.5 sm:space-y-3 relative z-30 shrink-0">
           {/* Top row: Timeframe + Departments */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             {/* Timeframe Selectors */}
-            <div className="flex gap-1.5 p-1 bg-[var(--bg-card)] rounded-lg border border-[var(--border-color)] shrink-0">
+            <div className="grid grid-cols-4 sm:flex gap-1 sm:gap-1.5 p-1 bg-[var(--bg-card)] rounded-lg border border-[var(--border-color)] shrink-0 w-full sm:w-auto">
               {(['week', 'month', 'all', 'custom'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setTimeframe(t)}
-                  className={`py-1.5 px-3 text-xs font-bold rounded-md uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`py-1.5 px-1 sm:px-3 text-[10px] sm:text-xs font-bold rounded-md uppercase tracking-normal sm:tracking-wider transition-all cursor-pointer text-center ${
                     timeframe === t
                       ? 'bg-[#4F7D32] text-white shadow-md'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -285,7 +294,7 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
 
           {/* Custom Date Range Picker */}
           {timeframe === 'custom' && (
-            <div className="flex items-center gap-2 bg-[var(--bg-card)]/90 p-2 rounded-lg border border-[var(--border-color)] text-xs">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-[var(--bg-card)]/90 p-2 rounded-lg border border-[var(--border-color)] text-xs">
               <div className="flex-1 flex items-center gap-1.5">
                 <span className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider shrink-0">From:</span>
                 <input
@@ -321,8 +330,8 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
           )}
 
           {/* Designation & Primary Metric Filters + Search in wide layout */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 relative z-20 items-end">
-            <div className="sm:col-span-3">
+          <div className="grid grid-cols-2 sm:grid-cols-12 gap-2.5 sm:gap-3 relative z-20 items-end">
+            <div className="col-span-1 sm:col-span-3 min-w-0">
               <label className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1 flex items-center gap-1">
                 <Filter className="w-3 h-3 text-[#4A943E]" /> Designation
               </label>
@@ -334,7 +343,7 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
               />
             </div>
 
-            <div className="sm:col-span-3">
+            <div className="col-span-1 sm:col-span-3 min-w-0">
               <label className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1 flex items-center gap-1">
                 <Award className="w-3 h-3 text-[#4A943E]" /> Rank Parameter
               </label>
@@ -346,7 +355,7 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
               />
             </div>
 
-            <div className="sm:col-span-6">
+            <div className="col-span-2 sm:col-span-6">
               <div className="relative">
                 <Search className="absolute left-3 top-2.5 w-4 h-4 text-[var(--text-muted)]" />
                 <input
@@ -362,7 +371,7 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
         </div>
 
         {/* Standings List */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 custom-scrollbar">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-2.5 sm:space-y-3 custom-scrollbar">
           {loading ? (
             <div className="h-48 flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-2 border-[#4F7D32] border-t-transparent rounded-full animate-spin" />
@@ -390,11 +399,11 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
                   <button
                     type="button"
                     onClick={() => setExpandedUserId(isExpanded ? null : user.id)}
-                    className="w-full text-left p-3.5 flex items-center justify-between cursor-pointer focus:outline-none hover:bg-[var(--bg-card)]/50 transition-colors"
+                    className="w-full text-left p-2.5 sm:p-3.5 flex items-center justify-between gap-2 cursor-pointer focus:outline-none hover:bg-[var(--bg-card)]/50 transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                       {/* Rank Indicator */}
-                      <div className={`w-7 h-7 rounded-lg border flex items-center justify-center font-black text-xs shrink-0 ${badgeStyle.bg}`}>
+                      <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center font-black text-[11px] sm:text-xs shrink-0 ${badgeStyle.bg}`}>
                         {rank}
                       </div>
 
@@ -403,13 +412,13 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
                         <img
                           src={`/api/v1/users/${user.id}/photograph`}
                           alt={user.name}
-                          className="w-10 h-10 rounded-xl object-cover border border-[var(--border-color)] shrink-0"
+                          className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl object-cover border border-[var(--border-color)] shrink-0"
                           onError={(e) => {
                             (e.target as HTMLElement).style.display = 'none';
                           }}
                         />
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] font-bold text-sm shrink-0 uppercase">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] font-bold text-xs sm:text-sm shrink-0 uppercase">
                           {user.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
                         </div>
                       )}
@@ -436,9 +445,9 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                       <div className="text-right">
-                        <span className="text-base font-black text-[#4F7D32] dark:text-[#68A344] tracking-wide block">
+                        <span className="text-sm sm:text-base font-black text-[#4F7D32] dark:text-[#68A344] tracking-wide block">
                           {user.primaryWorkValue}
                         </span>
                         <span className="text-[8px] text-[var(--text-secondary)] block -mt-0.5 font-bold uppercase tracking-wider">
@@ -455,8 +464,8 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
 
                   {/* Actual Work Breakdown Details */}
                   {isExpanded && (
-                    <div className="px-4 pb-4 pt-2.5 border-t border-[var(--border-color)] bg-[var(--bg-card)] text-[11px] space-y-2.5">
-                      <div className="flex items-center justify-between text-[var(--text-secondary)] font-bold uppercase text-[9px] tracking-wider">
+                    <div className="px-3 pb-3 pt-2 sm:px-4 sm:pb-4 sm:pt-2.5 border-t border-[var(--border-color)] bg-[var(--bg-card)] text-[11px] space-y-2.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[var(--text-secondary)] font-bold uppercase text-[9px] tracking-wider">
                         <span className="flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5 text-[#4F7D32] dark:text-[#68A344]" /> Actual Work Breakdown ({timeframe === 'week' ? 'Weekly' : timeframe === 'month' ? 'Monthly' : timeframe === 'custom' ? 'Custom Range' : 'All-time'})
                         </span>
@@ -498,7 +507,7 @@ export default function LeaderboardDrawer({ isOpen, onClose }: LeaderboardDrawer
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-[var(--border-color)] bg-[var(--bg-main)] flex justify-between items-center text-xs text-[var(--text-secondary)] shrink-0">
+        <div className="p-3 sm:p-4 border-t border-[var(--border-color)] bg-[var(--bg-main)] flex justify-between items-center text-xs text-[var(--text-secondary)] shrink-0">
           <span>
             Showing {filteredData.length} team members
           </span>

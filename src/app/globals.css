@@ -398,38 +398,7 @@ body {
    LIGHT MODE — TOP BAR BUTTONS (#091413 Accents)
    ============================================================ */
 
-/* Santori Standings Button */
-button[title*="Santori Standings"],
-.light button[title*="Santori Standings"],
-.dark button[title*="Santori Standings"] {
-  background-color: #4A943E !important;
-  border-color: #4A943E !important;
-  color: #FFFFFF !important;
-}
-button[title*="Santori Standings"] *,
-button[title*="Santori Standings"] span,
-.light button[title*="Santori Standings"] *,
-.light button[title*="Santori Standings"] span,
-.dark button[title*="Santori Standings"] *,
-.dark button[title*="Santori Standings"] span {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  font-weight: 700 !important;
-}
-button[title*="Santori Standings"] svg,
-.light button[title*="Santori Standings"] svg,
-.dark button[title*="Santori Standings"] svg {
-  color: #FFFFFF !important;
-  stroke: #FFFFFF !important;
-}
-button[title*="Santori Standings"]:hover,
-.light button[title*="Santori Standings"]:hover,
-.dark button[title*="Santori Standings"]:hover {
-  background-color: #3E7D34 !important;
-  border-color: #3E7D34 !important;
-  opacity: 0.95 !important;
-  filter: none !important;
-}
+
 
 /* Dashboard Welcome User Name & Add New Lead Button (#6FAF4F) */
 .welcome-user-name,
@@ -596,25 +565,7 @@ header button img[src*="/photograph"],
    DARK MODE — TOP BAR BUTTONS (#8BBB92 Accents)
    ============================================================ */
 
-/* Santori Standings Button */
-.dark button[title*="Santori Standings"] {
-  background-color: #4A943E !important;
-  border-color: #4A943E !important;
-  color: #FFFFFF !important;
-}
-.dark button[title*="Santori Standings"] span {
-  color: #FFFFFF !important;
-  font-weight: 700 !important;
-}
-.dark button[title*="Santori Standings"] svg {
-  color: #FFFFFF !important;
-  stroke: #FFFFFF !important;
-}
-.dark button[title*="Santori Standings"]:hover {
-  background-color: #3E7D34 !important;
-  border-color: #3E7D34 !important;
-  filter: none !important;
-}
+
 
 /* Daily Attendance Button — #8BBB92 Outline Style */
 .dark button[title*="Daily Attendance Status"] {

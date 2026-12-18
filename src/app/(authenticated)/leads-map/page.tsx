@@ -1634,8 +1634,18 @@ export default function LeadsMapPage() {
   const totalEnergyKw = plants.reduce((sum, p) => sum + (p.systemSizeKw || 0), 0);
 
   return (
+    <>
+    <div className="md:hidden flex flex-col items-center justify-center min-h-[60vh] p-6 text-center bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg mt-4 mx-auto space-y-3">
+      <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 dark:text-emerald-400">
+        <ShieldAlert className="w-6 h-6" />
+      </div>
+      <h2 className="text-base font-bold text-[var(--text-primary)]">Desktop View Recommended</h2>
+      <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-xs">
+        Territory Map is hidden on mobile browsers for better performance. Please open this page on a desktop or laptop.
+      </p>
+    </div>
     <div 
-      className="-m-4 sm:-m-6 p-4 sm:p-6 min-h-[calc(100vh-4rem)] space-y-6 pb-16 transition-all"
+      className="hidden md:block -m-4 sm:-m-6 p-4 sm:p-6 min-h-[calc(100vh-4rem)] space-y-6 pb-16 transition-all"
       style={{
         background: 'linear-gradient(115deg, #092c22 0%, #0d4a3b 30%, #0b5e52 58%, #087f8c 82%, #0284c7 100%)',
       }}
@@ -3536,5 +3546,6 @@ export default function LeadsMapPage() {
         }
       `}</style>
     </div>
+    </>
   );
 }

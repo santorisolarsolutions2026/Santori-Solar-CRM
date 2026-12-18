@@ -629,23 +629,23 @@ export default function AttendancePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Title Header & Daily Control */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-5">
+      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-3.5 sm:p-6 shadow-xl flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3.5 sm:gap-5">
         <div>
-          <h1 className="text-xl font-bold text-white tracking-wide flex items-center gap-2.5">
-            <Clock className="w-6 h-6 text-[#4F7D32] shrink-0" />
+          <h1 className="text-base sm:text-xl font-bold text-[var(--text-primary)] sm:text-white tracking-wide flex items-center gap-2 sm:gap-2.5">
+            <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-[#4F7D32] shrink-0" />
             <span>Team Member Attendance & Work Hours</span>
           </h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-xl">
+          <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-1 max-w-xl">
             Track daily check-ins, check-outs, working durations, and attendance logs across the organization.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap w-full 2xl:w-auto">
           {/* Quick Personal Action Box */}
-          <div className="px-4 py-2 bg-[var(--bg-main)]/60 border border-[var(--border-color)] rounded-xl flex items-center gap-3 shadow-inner shrink-0">
-            <div className="text-right">
+          <div className="w-full sm:w-auto px-3 sm:px-4 py-2 bg-[var(--bg-main)]/60 border border-[var(--border-color)] rounded-xl flex items-center justify-between sm:justify-start gap-3 shadow-inner shrink-0">
+            <div className="text-left sm:text-right">
               <span className="text-[9px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold block">Today's Status</span>
               <span className={`text-xs font-bold font-mono ${
                 !todayAttendance
@@ -709,11 +709,11 @@ export default function AttendancePage() {
             <button
               type="button"
               onClick={() => handleDownloadAttendanceRegister()}
-              className="py-2.5 px-4 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all shadow-md shadow-[#4F7D32]/20 font-sans shrink-0"
+              className="flex-1 sm:flex-none justify-center py-2 sm:py-2.5 px-3 sm:px-4 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-xl font-bold text-[11px] sm:text-xs flex items-center gap-1.5 cursor-pointer transition-all shadow-md shadow-[#4F7D32]/20 font-sans shrink-0"
               title="Download Monthwise Attendance Register (School/Company Register Format)"
             >
-              <FileSpreadsheet className="w-4 h-4 text-white" />
-              <span>Download Attendance Register</span>
+              <FileSpreadsheet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+              <span className="truncate">Download Register</span>
             </button>
           )}
 
@@ -723,69 +723,69 @@ export default function AttendancePage() {
                 fetchHolidays();
                 setShowHolidayModal(true);
               }}
-              className="py-2.5 px-4 bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer hover:border-[var(--border-color)] transition-all font-sans shrink-0"
+              className="flex-1 sm:flex-none justify-center py-2 sm:py-2.5 px-3 sm:px-4 bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white rounded-xl font-bold text-[11px] sm:text-xs flex items-center gap-1.5 cursor-pointer hover:border-[var(--border-color)] transition-all font-sans shrink-0"
             >
-              <Calendar className="w-4 h-4 text-[#4F7D32]" />
-              <span>Manage Holidays</span>
+              <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4F7D32] shrink-0" />
+              <span className="truncate">Manage Holidays</span>
             </button>
           )}
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl flex items-center justify-between">
-          <div>
-            <span className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold block">Total Team Members</span>
-            <span className="text-xl font-extrabold text-white mt-1 block font-mono">{teamRoster.length}</span>
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="p-2.5 sm:p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl sm:rounded-2xl flex items-center justify-between gap-1">
+          <div className="min-w-0">
+            <span className="text-[9px] sm:text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold block truncate">Team Members</span>
+            <span className="text-base sm:text-xl font-extrabold text-[var(--text-primary)] sm:text-white mt-0.5 sm:mt-1 block font-mono">{teamRoster.length}</span>
           </div>
-          <div className="w-10 h-10 flex items-center justify-center text-[#4F7D32]">
+          <div className="hidden sm:flex w-10 h-10 items-center justify-center text-[#4F7D32]">
             <Users className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl flex items-center justify-between">
-          <div>
-            <span className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold block">Checked In (Active)</span>
-            <span className="text-xl font-extrabold text-[#4F7D32] mt-1 block font-mono">{checkedInCount}</span>
+        <div className="p-2.5 sm:p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl sm:rounded-2xl flex items-center justify-between gap-1">
+          <div className="min-w-0">
+            <span className="text-[9px] sm:text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold block truncate">Checked In</span>
+            <span className="text-base sm:text-xl font-extrabold text-[#4F7D32] mt-0.5 sm:mt-1 block font-mono">{checkedInCount}</span>
           </div>
-          <div className="w-10 h-10 flex items-center justify-center text-[#4F7D32]">
+          <div className="hidden sm:flex w-10 h-10 items-center justify-center text-[#4F7D32]">
             <UserCheck className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl flex items-center justify-between">
-          <div>
-            <span className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold block">Checked Out (Completed)</span>
-            <span className="text-xl font-extrabold text-[#4F7D32] mt-1 block font-mono">{completedCount}</span>
+        <div className="p-2.5 sm:p-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl sm:rounded-2xl flex items-center justify-between gap-1">
+          <div className="min-w-0">
+            <span className="text-[9px] sm:text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold block truncate">Checked Out</span>
+            <span className="text-base sm:text-xl font-extrabold text-[#4F7D32] mt-0.5 sm:mt-1 block font-mono">{completedCount}</span>
           </div>
-          <div className="w-10 h-10 flex items-center justify-center text-[#4F7D32]">
+          <div className="hidden sm:flex w-10 h-10 items-center justify-center text-[#4F7D32]">
             <CheckCircle2 className="w-5 h-5" />
           </div>
         </div>
       </div>
 
       {/* Filter and Search Controls */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row gap-4 justify-between items-center">
-        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-3 sm:p-5 shadow-lg flex flex-col sm:flex-row gap-3 sm:gap-4 justify-between items-stretch sm:items-center">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
           {activeTab !== 'monthly' && activeTab !== 'summary' && (
-            <div className="flex items-center gap-2 bg-[var(--bg-main)] border border-[var(--border-color)] px-3 py-2 rounded-xl text-xs text-[var(--text-primary)]">
+            <div className="flex items-center gap-2 bg-[var(--bg-main)] border border-[var(--border-color)] px-3 py-2 rounded-xl text-xs text-[var(--text-primary)] w-full sm:w-auto">
               <Calendar className="w-4 h-4 text-[#4F7D32] shrink-0" />
               <input
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="bg-transparent text-white focus:outline-none cursor-pointer font-mono"
+                className="bg-transparent text-[var(--text-primary)] sm:text-white focus:outline-none cursor-pointer font-mono w-full sm:w-auto"
               />
             </div>
           )}
 
-          <div className="flex bg-slate-955/60 border border-[var(--border-color)] p-1 rounded-xl">
+          <div className="grid grid-cols-2 sm:flex bg-slate-955/60 border border-[var(--border-color)] p-1 rounded-xl gap-1 sm:gap-0 w-full sm:w-auto">
             {isSupervisor && (
               <button
                 type="button"
                 onClick={() => setActiveTab('team')}
-                className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`py-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center ${
                   activeTab === 'team' ? 'bg-[#4F7D32] hover:bg-[#436A2B] text-white shadow' : 'text-slate-450 hover:text-white'
                 }`}
               >
@@ -795,7 +795,7 @@ export default function AttendancePage() {
             <button
               type="button"
               onClick={() => setActiveTab('personal')}
-              className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`py-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center ${
                 activeTab === 'personal' ? 'bg-[#4F7D32] hover:bg-[#436A2B] text-white shadow' : 'text-slate-450 hover:text-white'
               }`}
             >
@@ -804,7 +804,7 @@ export default function AttendancePage() {
             <button
               type="button"
               onClick={() => setActiveTab('monthly')}
-              className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`py-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center ${
                 activeTab === 'monthly' ? 'bg-[#4F7D32] hover:bg-[#436A2B] text-white shadow' : 'text-slate-450 hover:text-white'
               }`}
             >
@@ -814,7 +814,7 @@ export default function AttendancePage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('summary')}
-                className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`py-1.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center ${
                   activeTab === 'summary' ? 'bg-[#4F7D32] hover:bg-[#436A2B] text-white shadow' : 'text-slate-450 hover:text-white'
                 }`}
               >
@@ -838,12 +838,12 @@ export default function AttendancePage() {
         )}
 
         {activeTab === 'monthly' && (
-          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
             {/* Employee Selector (Shown for supervisors / admins with multiple subordinates) */}
             {isSupervisor && visibleEmployees.length > 1 && (
-              <div className="flex items-center gap-2">
+              <div className="col-span-2 sm:col-span-1 flex items-center gap-2 min-w-0">
                 <span className="text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold shrink-0">Employee:</span>
-                <div className="min-w-[190px] sm:min-w-[220px]">
+                <div className="flex-1 min-w-0 sm:min-w-[220px]">
                   <CustomDropdown
                     options={visibleEmployees.map((emp) => ({
                       value: emp.id.toString(),
@@ -858,9 +858,9 @@ export default function AttendancePage() {
             )}
 
             {/* Month Selector */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span className="text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold shrink-0">Month:</span>
-              <div className="w-36">
+              <div className="flex-1 min-w-0 sm:w-36">
                 <CustomDropdown
                   options={Array.from({ length: 12 }, (_, i) => i + 1).map((m) => ({
                     value: m.toString(),
@@ -874,9 +874,9 @@ export default function AttendancePage() {
             </div>
 
             {/* Year Selector */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span className="text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold shrink-0">Year:</span>
-              <div className="w-28">
+              <div className="flex-1 min-w-0 sm:w-28">
                 <CustomDropdown
                   options={[-2, -1, 0, 1].map((offset) => {
                     const y = new Date().getFullYear() + offset;
@@ -889,11 +889,11 @@ export default function AttendancePage() {
               </div>
             </div>
             {/* View Toggle (Calendar | List) */}
-            <div className="flex bg-[var(--bg-main)] border border-[var(--border-color)] p-1 rounded-xl">
+            <div className="col-span-2 sm:col-span-1 flex bg-[var(--bg-main)] border border-[var(--border-color)] p-1 rounded-xl">
               <button
                 type="button"
                 onClick={() => setMonthlyViewMode('calendar')}
-                className={`py-1 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`flex-1 sm:flex-none py-1 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   monthlyViewMode === 'calendar' ? 'bg-[#4F7D32] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -902,7 +902,7 @@ export default function AttendancePage() {
               <button
                 type="button"
                 onClick={() => setMonthlyViewMode('list')}
-                className={`py-1 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`flex-1 sm:flex-none py-1 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   monthlyViewMode === 'list' ? 'bg-[#4F7D32] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -913,8 +913,8 @@ export default function AttendancePage() {
         )}
 
         {activeTab === 'summary' && (
-          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-            <div className="relative w-full sm:w-56">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+            <div className="col-span-2 sm:col-span-1 relative w-full sm:w-56">
               <input
                 type="text"
                 value={summarySearch}
@@ -925,9 +925,9 @@ export default function AttendancePage() {
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-2.5" />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span className="text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold shrink-0">Month:</span>
-              <div className="w-36">
+              <div className="flex-1 min-w-0 sm:w-36">
                 <CustomDropdown
                   options={Array.from({ length: 12 }, (_, i) => i + 1).map((m) => ({
                     value: m.toString(),
@@ -940,9 +940,9 @@ export default function AttendancePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span className="text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-bold shrink-0">Year:</span>
-              <div className="w-28">
+              <div className="flex-1 min-w-0 sm:w-28">
                 <CustomDropdown
                   options={[-2, -1, 0, 1].map((offset) => {
                     const y = new Date().getFullYear() + offset;
@@ -958,7 +958,7 @@ export default function AttendancePage() {
             <button
               type="button"
               onClick={() => handleDownloadAttendanceRegister()}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4F7D32] hover:bg-[#436A2B] text-white text-xs font-bold cursor-pointer transition-colors"
+              className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#4F7D32] hover:bg-[#436A2B] text-white text-xs font-bold cursor-pointer transition-colors"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
               CSV
@@ -968,14 +968,15 @@ export default function AttendancePage() {
       </div>
 
       {/* Attendance Roster Table */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-xl">
+      <div className="md:bg-[var(--bg-card)] md:border md:border-[var(--border-color)] md:rounded-2xl md:overflow-hidden md:shadow-xl">
         {loading && (activeTab === 'team' || activeTab === 'personal') ? (
-          <div className="p-12 text-center text-[var(--text-secondary)] flex flex-col items-center gap-3">
+          <div className="p-12 text-center text-[var(--text-secondary)] flex flex-col items-center gap-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl md:border-0">
             <Loader2 className="w-6 h-6 animate-spin text-[#4F7D32]" />
             <span className="text-xs font-semibold">Loading daily attendance records...</span>
           </div>
         ) : activeTab === 'team' ? (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[900px]">
               <thead>
                 <tr className="border-b border-[var(--border-color)] bg-[var(--bg-card)]/40 text-[var(--text-secondary)] text-xs font-semibold uppercase tracking-wider">
@@ -1130,8 +1131,106 @@ export default function AttendancePage() {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile Team Roster Cards */}
+          <div className="flex flex-col gap-2.5 md:hidden">
+            {filteredRoster.length === 0 ? (
+              <div className="p-8 text-center text-xs text-[var(--text-muted)] italic bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl">
+                No team members found for the selected date.
+              </div>
+            ) : (
+              filteredRoster.map(({ user: member, attendance }) => {
+                const locText = (attendance?.checkInLocation && !attendance.checkInLocation.includes('Web Portal') && !attendance.checkInLocation.includes('Web Browser Login'))
+                  ? attendance.checkInLocation
+                  : (member.loginLocation && !member.loginLocation.includes('Web Portal') && !member.loginLocation.includes('Web Browser Login'))
+                    ? member.loginLocation
+                    : null;
+
+                return (
+                  <div key={member.id} className="p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-2.5 shadow-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="relative shrink-0">
+                          {member.photograph ? (
+                            <img
+                              src={`/api/v1/users/${member.id}/photograph`}
+                              alt={member.name}
+                              className="w-9 h-9 rounded-full object-cover border border-[var(--border-color)]"
+                              onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+                            />
+                          ) : (
+                            <div className="w-9 h-9 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center text-[#4F7D32]">
+                              <User className="w-4 h-4" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <span className="font-bold text-[var(--text-primary)] text-sm block truncate">{member.name}</span>
+                          <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                            <span className="text-[10px] text-[var(--text-secondary)] capitalize">{member.role}</span>
+                            {member.employeeId && (
+                              <span className="text-[9px] font-mono text-[#4F7D32] bg-[#4F7D32]/10 px-1.5 py-0.5 rounded font-bold">
+                                {member.employeeId}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0">
+                        {!attendance ? (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300">Pending</span>
+                        ) : (attendance.notes?.includes('Auto-closed') || attendance.notes?.includes('Missed') || attendance.status === 'auto_checkout') ? (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-orange-500/15 text-orange-600 dark:text-orange-400">Auto Checkout</span>
+                        ) : attendance.status === 'half_day' ? (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">Half Day</span>
+                        ) : attendance.status === 'late' && !attendance.checkOut ? (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-yellow-500/15 text-amber-700 dark:text-yellow-400">Late (Active)</span>
+                        ) : attendance.status === 'absent' ? (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400">Absent</span>
+                        ) : attendance.checkOut ? (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#4F7D32]/15 text-[#4F7D32]">Full Day</span>
+                        ) : (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#4F7D32]/15 text-[#4F7D32]">Active</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-color)]/50 text-xs">
+                      <div>
+                        <span className="text-[9px] uppercase text-[var(--text-muted)] font-bold block">Check In</span>
+                        <span className="font-mono font-semibold text-[var(--text-primary)]">
+                          {attendance ? new Date(attendance.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] uppercase text-[var(--text-muted)] font-bold block">Check Out</span>
+                        <span className="font-mono font-semibold text-[var(--text-primary)]">
+                          {attendance?.checkOut ? new Date(attendance.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-'}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[9px] uppercase text-[var(--text-muted)] font-bold block">Duration</span>
+                        <span className="font-mono font-semibold text-[#4F7D32]">
+                          {attendance?.workDurationMin ? `${Math.floor(attendance.workDurationMin / 60)}h ${attendance.workDurationMin % 60}m` : '-'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {locText && (
+                      <p className="text-[11px] text-[var(--text-secondary)] truncate pt-1 border-t border-[var(--border-color)]/30">
+                        📍 {locText}
+                      </p>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+          </>
         ) : activeTab === 'personal' ? (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[700px]">
               <thead>
                 <tr className="border-b border-[var(--border-color)] bg-[var(--bg-card)]/40 text-[var(--text-secondary)] text-xs font-semibold uppercase tracking-wider">
@@ -1173,10 +1272,45 @@ export default function AttendancePage() {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile Personal Log Cards */}
+          <div className="flex flex-col gap-2.5 md:hidden">
+            {records.length === 0 ? (
+              <div className="p-8 text-center text-xs text-[var(--text-muted)] italic bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl">
+                No personal attendance records found for this date.
+              </div>
+            ) : (
+              records.map((att) => (
+                <div key={att.id} className="p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-2 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-bold text-xs text-[var(--text-primary)]">{att.date.split('T')[0]}</span>
+                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/15 text-[#4F7D32] capitalize">
+                      {att.status}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-color)]/50 text-xs font-mono">
+                    <div>
+                      <span className="text-[9px] uppercase text-[var(--text-muted)] font-sans font-bold block">In</span>
+                      <span className="text-[var(--text-primary)]">{new Date(att.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase text-[var(--text-muted)] font-sans font-bold block">Out</span>
+                      <span className="text-[var(--text-primary)]">{att.checkOut ? new Date(att.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-'}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[9px] uppercase text-[var(--text-muted)] font-sans font-bold block">Hours</span>
+                      <span className="text-[#4F7D32] font-bold">{att.workDurationMin ? `${Math.floor(att.workDurationMin / 60)}h ${att.workDurationMin % 60}m` : '-'}</span>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          </>
         ) : activeTab === 'monthly' ? (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl md:border-0">
             {/* Monthly Stats Summary Cards - 6 Separate Clear Metric Blocks */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 p-5 bg-[var(--bg-card)]/20 border-b border-[var(--border-color)]">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5 p-3 sm:p-5 bg-[var(--bg-card)]/20 border-b border-[var(--border-color)]">
               {/* 1. Effective Attendance */}
               <div className="p-3.5 bg-[var(--bg-card)]/60 border border-[#4F7D32]/35 dark:border-[#4F7D32]/45 rounded-xl flex items-center justify-between shadow-xs">
                 <div>
@@ -1578,12 +1712,13 @@ export default function AttendancePage() {
         {activeTab === 'summary' && (
           <div className="overflow-x-auto">
             {summaryLoading ? (
-              <div className="p-12 text-center text-[var(--text-secondary)] flex flex-col items-center gap-3">
+              <div className="p-12 text-center text-[var(--text-secondary)] flex flex-col items-center gap-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl md:border-0">
                 <Loader2 className="w-6 h-6 animate-spin text-[#4F7D32]" />
                 <span className="text-xs font-semibold">Loading all staff attendance summary...</span>
               </div>
             ) : (
-              <table className="w-full text-left border-collapse min-w-[900px]">
+              <>
+              <table className="hidden md:table w-full text-left border-collapse min-w-[900px]">
                 <thead>
                   <tr className="border-b border-[var(--border-color)] bg-[var(--bg-card)]/40 text-slate-700 dark:text-[var(--text-secondary)] text-[11px] font-bold uppercase tracking-wider">
                     <th className="py-3.5 px-5">Employee</th>
@@ -1652,6 +1787,49 @@ export default function AttendancePage() {
                   )}
                 </tbody>
               </table>
+
+              {/* Mobile All Staff Summary Cards */}
+              <div className="flex flex-col gap-2.5 md:hidden">
+                {summaryRows
+                  .filter((r) => {
+                    const q = summarySearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      r.name?.toLowerCase().includes(q) ||
+                      r.employeeId?.toLowerCase().includes(q) ||
+                      r.department?.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((row) => (
+                    <div key={row.userId} className="p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-2.5 shadow-sm">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-bold text-[var(--text-primary)] text-sm block truncate">{row.name}</span>
+                          <span className="text-[11px] text-[var(--text-secondary)] block truncate">
+                            {row.employeeId} • {row.department}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#E6F2DF] border border-[#4F7D32]/50 text-[#2E5218] dark:bg-[#4F7D32]/20 dark:text-[#86CE5A] font-extrabold text-[11px] shrink-0">
+                          {row.totalPayableDays} / {summaryDaysInMonth}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-color)]/50 text-[11px]">
+                        <div><span className="text-[var(--text-muted)]">Full:</span> <strong className="text-[#4F7D32]">{row.presentDays}</strong></div>
+                        <div><span className="text-[var(--text-muted)]">Half:</span> <strong className="text-amber-600 dark:text-amber-400">{row.halfDays}</strong></div>
+                        <div><span className="text-[var(--text-muted)]">Late:</span> <strong>{row.lateDays}{row.lateDeduction > 0 ? ` (-${row.lateDeduction})` : ''}</strong></div>
+                        <div><span className="text-[var(--text-muted)]">Absent:</span> <strong className="text-rose-600 dark:text-rose-400">{row.absentDays}</strong></div>
+                        <div><span className="text-[var(--text-muted)]">Sandwich:</span> <strong className="text-orange-600 dark:text-orange-400">{row.sandwichDays || 0}</strong></div>
+                        <div><span className="text-[var(--text-muted)]">Paid Off:</span> <strong>+{row.paidHolidayDays || 0}</strong></div>
+                      </div>
+                    </div>
+                  ))}
+                {summaryRows.length === 0 && (
+                  <div className="p-8 text-center text-xs text-[var(--text-muted)] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl">
+                    No attendance records found for this month.
+                  </div>
+                )}
+              </div>
+              </>
             )}
           </div>
         )}

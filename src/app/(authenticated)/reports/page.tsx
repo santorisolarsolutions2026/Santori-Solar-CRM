@@ -52,6 +52,7 @@ import {
   ChevronUp,
   Award,
   Sparkles,
+  ArrowLeft,
 } from 'lucide-react';
 import CustomSelect from '@/components/CustomSelect';
 
@@ -106,7 +107,7 @@ export default function ReportsPage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4F7D32]"></div>
+        <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-[#4F7D32]"></div>
       </div>
     );
   }
@@ -159,13 +160,32 @@ export default function ReportsPage() {
   // Hierarchy modal states
   const [hierarchyModalData, setHierarchyModalData] = useState<any>(null);
   const [hierarchyLoading, setHierarchyLoading] = useState(false);
+  const [selectedMobileEmp, setSelectedMobileEmp] = useState<any>(null);
+  const [isMobileScreen, setIsMobileScreen] = useState(false);
+  const [mobileDetailsLimit, setMobileDetailsLimit] = useState(50);
+  const [mobileTimelineLimit, setMobileTimelineLimit] = useState(50);
 
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
     setIsMounted(true);
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobileScreen(mobile);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  const isAnyModalOpen = Boolean(selectedAuditEmpId !== null || selectedTimelineEmpId !== null || hierarchyModalData !== null);
+  useEffect(() => {
+    setMobileDetailsLimit(isMobileScreen ? 25 : 50);
+  }, [selectedAuditEmpId, activeDetailType, auditSearchQuery, isMobileScreen]);
+
+  useEffect(() => {
+    setMobileTimelineLimit(isMobileScreen ? 25 : 50);
+  }, [selectedTimelineEmpId, isMobileScreen]);
+
+  const isAnyModalOpen = Boolean(selectedAuditEmpId !== null || selectedTimelineEmpId !== null || hierarchyModalData !== null || selectedMobileEmp !== null);
 
   useEffect(() => {
     if (isAnyModalOpen) {
@@ -181,6 +201,7 @@ export default function ReportsPage() {
   // Sorting and preset states for Employee Audit
   const [sortField, setSortField] = useState<string>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const handleSort = (field: string) => {
     if (sortField === field) {
@@ -494,7 +515,7 @@ export default function ReportsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center">
-        <Sun className="w-12 h-12 text-[#4F7D32] dark:text-[#7bb05c] animate-spin" />
+        <Sun className="w-8 h-8 sm:w-12 sm:h-12 text-[#4F7D32] dark:text-[#7bb05c] animate-spin" />
       </div>
     );
   }
@@ -519,14 +540,35 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6 print:bg-white print:text-black">
       {/* Title & Exporters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
-        <div>
-          <h1 className="text-xl font-bold text-white tracking-wide">Employee Audit</h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">
-            Inspect staff performance metrics, activity logs, and detailed work audit trails.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 print:hidden">
+        <div className="flex items-center justify-between gap-2 sm:block">
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-xl font-bold text-[var(--text-primary)] sm:text-white tracking-wide truncate">Employee Audit</h1>
+            <p className="hidden sm:block text-xs text-[var(--text-secondary)] mt-1">
+              Inspect staff performance metrics, activity logs, and detailed work audit trails.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 sm:hidden shrink-0">
+            <button
+              onClick={handleExportCSV}
+              className="py-1 px-2 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md font-bold text-[10px] flex items-center gap-1 transition-all cursor-pointer"
+            >
+              <FileSpreadsheet className="w-3 h-3 text-[#4F7D32] dark:text-[#7bb05c]" />
+              <span>Excel</span>
+            </button>
+            <button
+              onClick={handleExportPDF}
+              className="py-1 px-2 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-md font-bold text-[10px] flex items-center gap-1 transition-all cursor-pointer"
+            >
+              <FileText className="w-3 h-3 text-[#4F7D32] dark:text-[#7bb05c]" />
+              <span>PDF</span>
+            </button>
+          </div>
         </div>
-        <div className="flex gap-3">
+        <p className="sm:hidden text-[11px] text-[var(--text-secondary)]">
+          Inspect staff performance metrics, activity logs, and detailed work audit trails.
+        </p>
+        <div className="hidden sm:flex gap-3">
           <button
             onClick={handleExportCSV}
             className="py-2.5 px-4 bg-[var(--bg-card)] hover:bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-lg font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
@@ -545,19 +587,39 @@ export default function ReportsPage() {
       </div>
 
       {/* Employee Audit Dashboard */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
+          {/* Mobile Single-Button Filter Toggle */}
+          <div className="md:hidden">
+            <button
+              type="button"
+              onClick={() => setShowMobileFilters((prev) => !prev)}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs font-bold text-[var(--text-primary)] shadow-sm cursor-pointer"
+            >
+              <span className="flex items-center gap-2 uppercase tracking-wider">
+                <Filter className="w-3.5 h-3.5 text-[#4F7D32] dark:text-[#7bb05c]" />
+                <span>Filters</span>
+                {(filterStartDate || filterEndDate || filterDesignation !== 'all') && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#4F7D32]/15 text-[#4F7D32] dark:text-[#7bb05c] text-[10px] font-extrabold">
+                    {[filterDesignation !== 'all', Boolean(filterStartDate), Boolean(filterEndDate)].filter(Boolean).length}
+                  </span>
+                )}
+              </span>
+              <ChevronDown className={`w-4 h-4 text-[var(--text-secondary)] transition-transform ${showMobileFilters ? 'rotate-180' : ''}`} />
+            </button>
+          </div>
+
           {/* Employee Audit Filter Bar */}
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-xl space-y-5">
+          <div className={`${showMobileFilters ? 'block' : 'hidden'} md:block bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-3.5 sm:p-6 shadow-xl space-y-4 sm:space-y-5`}>
             {/* Header & Clear Button */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-color)]/80 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-[var(--border-color)]/80 pb-3 sm:pb-4">
               <div>
-                <h2 className="text-base font-bold text-white tracking-wide uppercase flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] sm:text-white tracking-wide uppercase flex items-center gap-2">
                   <div className="p-1.5 bg-[#4F7D32]/10 border border-[#4F7D32]/20 rounded-lg text-[#4F7D32] dark:text-[#7bb05c]">
                     <Filter className="w-4 h-4" />
                   </div>
                   <span>Employee Audit Filters</span>
                 </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">
+                <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-1">
                   Filter performance metrics and activity logs by designation, date range, or quick presets.
                 </p>
               </div>
@@ -688,8 +750,11 @@ export default function ReportsPage() {
                     <button
                       key={p.key}
                       type="button"
-                      onClick={() => setPresetRange(p.key as any)}
-                      className={`px-3.5 py-1.5 rounded-xl transition-all text-xs font-semibold cursor-pointer flex items-center gap-1.5 shadow-sm border ${
+                      onClick={() => {
+                        setPresetRange(p.key as any);
+                        setShowMobileFilters(false);
+                      }}
+                      className={`px-3 sm:px-3.5 py-1.5 rounded-xl transition-all text-[11px] sm:text-xs font-semibold cursor-pointer flex items-center gap-1.5 shadow-sm border ${
                         isSelected
                           ? 'bg-[#4F7D32] border-[#4F7D32] text-white font-extrabold shadow-md'
                           : 'bg-[var(--bg-card)]/90 hover:bg-[var(--bg-card)] border-[var(--border-color)] hover:border-[var(--border-color)] text-[var(--text-primary)] hover:text-white'
@@ -700,6 +765,13 @@ export default function ReportsPage() {
                   );
                 })}
               </div>
+              <button
+                type="button"
+                onClick={() => setShowMobileFilters(false)}
+                className="md:hidden w-full py-2 rounded-xl bg-[#4F7D32] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+              >
+                Done
+              </button>
             </div>
           </div>
 
@@ -740,59 +812,72 @@ export default function ReportsPage() {
             });
 
             return (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-color)]/80 rounded-xl flex items-center justify-between shadow-lg">
-                  <div>
-                    <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">Active Staff</span>
-                    <span className="text-xl font-extrabold text-white mt-1 block">{staffCount} <span className="text-xs text-[var(--text-muted)] font-normal">Members</span></span>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
+                <div className="p-3 sm:p-4 bg-[var(--bg-card)] border border-[var(--border-color)]/80 rounded-xl flex items-center justify-between gap-2 shadow-lg min-w-0">
+                  <div className="min-w-0">
+                    <span className="text-[9px] sm:text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block truncate">Active Staff</span>
+                    <span className="text-base sm:text-xl font-extrabold text-[var(--text-primary)] sm:text-white mt-0.5 sm:mt-1 block truncate">{staffCount} <span className="text-[10px] sm:text-xs text-[var(--text-muted)] font-normal">Members</span></span>
                   </div>
-                  <div className="w-10 h-10 rounded-lg bg-[#4F7D32]/10 border border-[#4F7D32]/20 flex items-center justify-center text-[#4F7D32] dark:text-[#7bb05c]">
-                    <Users className="w-5 h-5" />
-                  </div>
-                </div>
-
-                <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-color)]/80 rounded-xl flex items-center justify-between shadow-lg">
-                  <div>
-                    <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">{outputLabel}</span>
-                    <span className="text-xl font-extrabold text-[#4F7D32] dark:text-[#7bb05c] mt-1 block">{totalOutput.toLocaleString('en-IN')}</span>
-                  </div>
-                  <div className="w-10 h-10 rounded-lg bg-[#4F7D32]/10 border border-[#4F7D32]/20 flex items-center justify-center text-[#4F7D32] dark:text-[#7bb05c]">
-                    <Award className="w-5 h-5" />
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[#4F7D32]/10 border border-[#4F7D32]/20 flex items-center justify-center text-[#4F7D32] dark:text-[#7bb05c] shrink-0">
+                    <Users className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
 
-                <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-color)]/80 rounded-xl flex items-center justify-between shadow-lg">
-                  <div>
-                    <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">Active Department</span>
-                    <span className="text-sm font-bold text-[var(--text-primary)] mt-1 block flex items-center gap-1.5">
-                      <span className={`w-2 h-2 rounded-full ${
+                <div className="p-3 sm:p-4 bg-[var(--bg-card)] border border-[var(--border-color)]/80 rounded-xl flex items-center justify-between gap-2 shadow-lg min-w-0">
+                  <div className="min-w-0">
+                    <span className="text-[9px] sm:text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block truncate">{outputLabel}</span>
+                    <span className="text-base sm:text-xl font-extrabold text-[#4F7D32] dark:text-[#7bb05c] mt-0.5 sm:mt-1 block truncate">{totalOutput.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[#4F7D32]/10 border border-[#4F7D32]/20 flex items-center justify-center text-[#4F7D32] dark:text-[#7bb05c] shrink-0">
+                    <Award className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </div>
+                </div>
+
+                <div className="p-3 sm:p-4 bg-[var(--bg-card)] border border-[var(--border-color)]/80 rounded-xl flex items-center justify-between gap-2 shadow-lg min-w-0">
+                  <div className="min-w-0">
+                    <span className="text-[9px] sm:text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block truncate">Active Department</span>
+                    <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-0.5 sm:mt-1 flex items-center gap-1.5 truncate">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${
                         activeDeptTab === 'Sales' ? 'bg-cyan-400' : activeDeptTab === 'Finance' ? 'bg-[#4F7D32]' : activeDeptTab === 'Operations' ? 'bg-purple-400' : 'bg-[#4F7D32]'
                       }`} />
-                      {activeDeptTab}
+                      <span className="truncate">{activeDeptTab}</span>
                     </span>
                   </div>
-                  <div className="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-                    <Layers className="w-5 h-5" />
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+                    <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
 
-                <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-color)]/80 rounded-xl flex items-center justify-between shadow-lg">
-                  <div>
-                    <span className="text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block">Top Contributor</span>
-                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 mt-1 block truncate max-w-[130px]" title={topStaff}>
+                <div className="p-3 sm:p-4 bg-[var(--bg-card)] border border-[var(--border-color)]/80 rounded-xl flex items-center justify-between gap-2 shadow-lg min-w-0">
+                  <div className="min-w-0">
+                    <span className="text-[9px] sm:text-[10px] text-[var(--text-secondary)] font-bold uppercase tracking-wider block truncate">Top Contributor</span>
+                    <span className="text-[11px] sm:text-xs font-bold text-amber-700 dark:text-amber-300 mt-0.5 sm:mt-1 block truncate max-w-[130px]" title={topStaff}>
                       {topStaff}
                     </span>
                   </div>
-                  <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                    <Sparkles className="w-5 h-5" />
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                    <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
               </div>
             );
           })()}
 
-          {/* Department Tab Buttons */}
-          <div className="flex gap-2 border-b border-[var(--border-color)] bg-slate-955/20 p-1.5 rounded-xl overflow-x-auto whitespace-nowrap scrollbar-none">
+          {/* Mobile Department Selector (No Horizontal Slide) */}
+          <div className="md:hidden">
+            <CustomSelect
+              options={(['Sales', 'Finance', 'Operations', 'Other'] as const).map((dept) => ({
+                value: dept,
+                label: `${dept} Department (${auditData?.departments?.[dept]?.length || 0})`,
+              }))}
+              value={activeDeptTab}
+              onChange={(val) => setActiveDeptTab(val as any)}
+              placeholder="Select Department"
+            />
+          </div>
+
+          {/* Department Tab Buttons (Desktop) */}
+          <div className="hidden md:flex gap-2 border-b border-[var(--border-color)] bg-slate-955/20 p-1.5 rounded-xl overflow-x-auto whitespace-nowrap scrollbar-none">
             {(['Sales', 'Finance', 'Operations', 'Other'] as const).map((dept) => {
               const isActive = activeDeptTab === (dept as any);
               const count = auditData?.departments?.[dept]?.length || 0;
@@ -818,10 +903,10 @@ export default function ReportsPage() {
           </div>
 
           {/* Dynamic Table Section */}
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-xl space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-[var(--border-color)] pb-4">
-              <h3 className="text-sm font-bold text-white tracking-wide uppercase flex items-center gap-2">
-                <span className={`w-2.5 h-2.5 rounded-full ${
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-3.5 sm:p-6 shadow-xl space-y-3 sm:space-y-4">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 sm:gap-3 border-b border-[var(--border-color)] pb-3 sm:pb-4">
+              <h3 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] sm:text-white tracking-wide uppercase flex items-center gap-2">
+                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                   activeDeptTab === 'Sales' ? 'bg-cyan-500' :
                   activeDeptTab === 'Finance' ? 'bg-[#4F7D32]' :
                   activeDeptTab === 'Operations' ? 'bg-purple-500' : 'bg-[#4F7D32]'
@@ -887,9 +972,55 @@ export default function ReportsPage() {
                   );
                 }
 
+                const mobileNameList = (
+                  <div className="flex flex-col divide-y divide-[var(--border-color)]/50 md:hidden">
+                    {employeesList.map((emp: any) => (
+                      <button
+                        key={emp.id}
+                        type="button"
+                        onClick={() => setSelectedMobileEmp(emp)}
+                        className="w-full py-2.5 px-1 flex items-center justify-between gap-2.5 text-left hover:bg-[var(--bg-main)]/40 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {emp.photograph ? (
+                            <img
+                              src={`/api/v1/users/${emp.id}/photograph`}
+                              alt={emp.name}
+                              className="w-8 h-8 rounded-full object-cover border border-[var(--border-color)] shrink-0"
+                              onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+                            />
+                          ) : (
+                            <div className="w-8 h-8 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+                              {getInitials(emp.name)}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-[var(--text-primary)] truncate">{emp.name}</div>
+                            <div className="text-[10px] text-[var(--text-secondary)] truncate">{emp.designation || activeDeptTab}</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--bg-main)] border border-[var(--border-color)] text-[10px] font-bold text-[#4F7D32] dark:text-[#7bb05c]">
+                            {activeDeptTab === 'Sales' || activeDeptTab === 'PSA'
+                              ? `${emp.metrics?.leadsWorked || 0}L · ${emp.metrics?.salesDone || 0}S`
+                              : activeDeptTab === 'Finance'
+                              ? `${emp.metrics?.ordersVerified || 0} Verified`
+                              : activeDeptTab === 'Operations'
+                              ? `${emp.metrics?.installationsCompleted || 0} Inst`
+                              : `${emp.metrics?.leadsWorked || 0} Leads`}
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                );
+
                 if (activeDeptTab === 'Sales' || activeDeptTab === 'PSA') {
                   return (
-                    <table className="w-full text-left border-collapse min-w-[950px]">
+                    <>
+                    {mobileNameList}
+                    <table className="hidden md:table w-full text-left border-collapse min-w-[950px]">
                       <thead>
                         <tr className="border-b border-[var(--border-color)] text-[var(--text-secondary)] text-xs font-semibold uppercase tracking-wider bg-[var(--bg-main)] select-none">
                           <th onClick={() => handleSort('name')} className="pb-3 px-4 text-left cursor-pointer hover:text-white transition-colors">
@@ -1010,12 +1141,15 @@ export default function ReportsPage() {
                         ))}
                       </tbody>
                     </table>
+                    </>
                   );
                 }
 
                 if (activeDeptTab === 'Finance') {
                   return (
-                    <table className="w-full text-left border-collapse min-w-[850px]">
+                    <>
+                    {mobileNameList}
+                    <table className="hidden md:table w-full text-left border-collapse min-w-[850px]">
                       <thead>
                         <tr className="border-b border-[var(--border-color)] text-[var(--text-secondary)] text-xs font-semibold uppercase tracking-wider bg-[var(--bg-main)] select-none">
                           <th onClick={() => handleSort('name')} className="pb-3 px-4 text-left cursor-pointer hover:text-white transition-colors">
@@ -1103,12 +1237,15 @@ export default function ReportsPage() {
                         ))}
                       </tbody>
                     </table>
+                    </>
                   );
                 }
 
                 if (activeDeptTab === 'Operations') {
                   return (
-                    <table className="w-full text-left border-collapse min-w-[850px]">
+                    <>
+                    {mobileNameList}
+                    <table className="hidden md:table w-full text-left border-collapse min-w-[850px]">
                       <thead>
                         <tr className="border-b border-[var(--border-color)] text-[var(--text-secondary)] text-xs font-semibold uppercase tracking-wider bg-[var(--bg-main)] select-none">
                           <th onClick={() => handleSort('name')} className="pb-3 px-4 text-left cursor-pointer hover:text-white transition-colors">
@@ -1206,11 +1343,14 @@ export default function ReportsPage() {
                         ))}
                       </tbody>
                     </table>
+                    </>
                   );
                 }
 
                 return (
-                  <table className="w-full text-left border-collapse min-w-[700px]">
+                  <>
+                  {mobileNameList}
+                  <table className="hidden md:table w-full text-left border-collapse min-w-[700px]">
                     <thead>
                       <tr className="border-b border-[var(--border-color)] text-[var(--text-secondary)] text-xs font-semibold uppercase tracking-wider bg-[var(--bg-main)] select-none">
                         <th onClick={() => handleSort('name')} className="pb-3 px-4 text-left cursor-pointer hover:text-white transition-colors">
@@ -1281,6 +1421,7 @@ export default function ReportsPage() {
                       ))}
                     </tbody>
                   </table>
+                  </>
                 );
               })()}
             </div>
@@ -1289,49 +1430,61 @@ export default function ReportsPage() {
 
       {/* Employee Detail Audit Modal */}
       {isMounted && selectedAuditEmpId !== null && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-fade-in">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-5xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-0 sm:p-4 bg-[var(--bg-main)] sm:bg-black/80 sm:backdrop-blur-md overflow-y-auto animate-fade-in">
+          <div className="bg-[var(--bg-main)] sm:bg-[var(--bg-card)] border-0 sm:border border-[var(--border-color)] rounded-none sm:rounded-2xl w-full max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
             {/* Modal Header */}
-            <div className="p-6 border-b border-[var(--border-color)] flex justify-between items-start gap-4">
-              <div>
-                <span className="text-[9px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Detailed Activity Trail</span>
-                <h2 className="text-lg font-bold text-white mt-1 flex items-center gap-2">
-                  <span>{modalData?.employee?.name || 'Loading Employee...'}</span>
-                  {modalData?.employee && (
-                    <span className="text-[10px] bg-[var(--bg-card)] border border-[var(--border-color)] px-2 py-0.5 rounded text-[var(--text-secondary)] font-mono">
-                      {modalData.employee.designation?.name || modalData.employee.role.toUpperCase()} ({modalData.employee.department?.name || 'Sales'})
-                    </span>
-                  )}
-                  {modalData?.teamSize && modalData.teamSize > 1 && (
-                    <span className="text-[10px] bg-[#4F7D32]/10 border border-[#4F7D32]/20 text-[#4F7D32] dark:text-[#7bb05c] px-2 py-0.5 rounded font-mono">
-                      Hierarchy Team ({modalData.teamSize} members)
-                    </span>
-                  )}
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Drilldown Line Items for: <span className="text-[#4F7D32] dark:text-[#7bb05c] font-bold uppercase tracking-wider">{activeDetailType.replace('_', ' ')}</span>
-                </p>
+            <div className="p-3.5 sm:p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] sm:bg-transparent flex justify-between items-center sm:items-start gap-3 sm:gap-4 shrink-0">
+              <div className="flex items-center gap-2.5 sm:block min-w-0">
+                <button
+                  type="button"
+                  onClick={handleCloseAuditModal}
+                  className="sm:hidden p-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-primary)] shrink-0 cursor-pointer"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="min-w-0">
+                  <span className="hidden sm:inline text-[9px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Detailed Activity Trail</span>
+                  <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)] sm:text-white sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="truncate">{modalData?.employee?.name || 'Loading Employee...'}</span>
+                    {modalData?.employee && (
+                      <span className="hidden sm:inline-block text-[10px] bg-[var(--bg-card)] border border-[var(--border-color)] px-2 py-0.5 rounded text-[var(--text-secondary)] font-mono">
+                        {modalData.employee.designation?.name || modalData.employee.role.toUpperCase()} ({modalData.employee.department?.name || 'Sales'})
+                      </span>
+                    )}
+                    {modalData?.teamSize && modalData.teamSize > 1 && (
+                      <span className="text-[10px] bg-[#4F7D32]/10 border border-[#4F7D32]/20 text-[#4F7D32] dark:text-[#7bb05c] px-2 py-0.5 rounded font-mono">
+                        Team ({modalData.teamSize})
+                      </span>
+                    )}
+                  </h2>
+                  <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5 truncate">
+                    <span className="hidden sm:inline">Drilldown Line Items for: </span><span className="text-[#4F7D32] dark:text-[#7bb05c] font-bold uppercase tracking-wider">{activeDetailType.replace('_', ' ')}</span>
+                  </p>
+                </div>
               </div>
               <button
                 onClick={handleCloseAuditModal}
-                className="p-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)]/60 text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer outline-none"
+                className="hidden sm:block p-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)]/60 text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer outline-none"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 flex-1 overflow-y-auto min-h-[400px]">
+            <div className="p-3.5 sm:p-6 flex-1 overflow-y-auto min-h-0 sm:min-h-[400px]">
               {modalData?.results && modalData.results.length > 0 && (
-                <div className="mb-6 relative">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                  <input
-                    type="text"
-                    placeholder="Search by Lead Name, ID, or Details..."
-                    value={auditSearchQuery}
-                    onChange={(e) => setAuditSearchQuery(e.target.value)}
-                    className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg pl-9 pr-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32]/50"
-                  />
+                <div className="sticky top-0 z-10 bg-[var(--bg-main)] sm:static sm:bg-transparent pb-3 sm:pb-0 mb-3 sm:mb-6">
+                  <div className="relative">
+                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                    <input
+                      type="text"
+                      placeholder="Search by Lead Name, ID, or Details..."
+                      value={auditSearchQuery}
+                      onChange={(e) => setAuditSearchQuery(e.target.value)}
+                      className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg pl-9 pr-4 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#4F7D32]/50"
+                    />
+                  </div>
                 </div>
               )}
 
@@ -1379,10 +1532,11 @@ export default function ReportsPage() {
                     return acc;
                   }, {});
                   const groupArray = Object.values(groupedLeads);
+                  const visibleGroups = groupArray.slice(0, mobileDetailsLimit);
                   
                   return (
                     <div className="space-y-4">
-                      {groupArray.map((group: any) => (
+                      {visibleGroups.map((group: any) => (
                         <div key={group.leadId} className="border border-[var(--border-color)] rounded-xl overflow-hidden bg-[var(--bg-card)]">
                           <button
                             onClick={() => setExpandedLeadIds(prev => ({ ...prev, [group.leadId]: !prev[group.leadId] }))}
@@ -1430,12 +1584,75 @@ export default function ReportsPage() {
                           )}
                         </div>
                       ))}
+                      {groupArray.length > mobileDetailsLimit && (
+                        <button
+                          type="button"
+                          onClick={() => setMobileDetailsLimit((prev) => prev + (isMobileScreen ? 25 : 50))}
+                          className="w-full py-2.5 px-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs font-bold text-[#4F7D32] dark:text-[#7bb05c] hover:bg-[var(--bg-card)]/80 transition-all cursor-pointer"
+                        >
+                          Load More ({groupArray.length - mobileDetailsLimit} remaining)
+                        </button>
+                      )}
                     </div>
                   );
                 }
 
+                const visibleResults = filteredResults.slice(0, mobileDetailsLimit);
+
                 return (
-                  <div className="overflow-x-auto bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden">
+                  <div className="space-y-3">
+                  {/* Mobile Drilldown Cards */}
+                  <div className="flex flex-col gap-2 md:hidden">
+                    {visibleResults.map((item: any) => (
+                      <div
+                        key={item.id}
+                        className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-3 space-y-1.5 shadow-sm"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            {item.leadId && !['deliveries_completed', 'installations_completed', 'commissioned_completed', 'subsidies_applied'].includes(activeDetailType) ? (
+                              <a href={`/leads/${item.leadId}`} className="text-xs font-bold text-[#4F7D32] dark:text-[#7bb05c] hover:underline block truncate">
+                                {item.customerName || `Lead #${item.leadCode}`}
+                              </a>
+                            ) : (
+                              <span className="text-xs font-bold text-[var(--text-primary)] block truncate">
+                                {item.customerName || `Lead #${item.leadCode}`}
+                              </span>
+                            )}
+                            {item.leadCode && (
+                              <span className="text-[9px] text-[var(--text-muted)] font-mono block">#{item.leadCode}</span>
+                            )}
+                          </div>
+                          {item.value !== undefined && item.value !== null && (
+                            <span className="text-xs font-extrabold font-mono text-[var(--text-primary)] shrink-0">
+                              ₹{Number(item.value || 0).toLocaleString('en-IN')}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="text-[11px] font-semibold text-[var(--text-primary)] break-words">
+                          {item.detail1}
+                        </div>
+                        {item.detail2 && (
+                          <p className="text-[11px] text-[var(--text-secondary)] break-words leading-snug">
+                            {item.detail2}
+                          </p>
+                        )}
+
+                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border-color)]/40 text-[10px] text-[var(--text-muted)]">
+                          <span className="truncate font-medium text-[var(--text-secondary)]">
+                            {item.executedBy ? item.executedBy.name : 'Self'}
+                          </span>
+                          <span className="font-mono shrink-0">
+                            {item.date || new Date(item.timestamp).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden">
                     <table className="w-full text-left border-collapse min-w-[850px]">
                       <thead>
                         <tr className="border-b border-[var(--border-color)] bg-[var(--bg-card)]/40 text-[var(--text-secondary)] text-[10px] font-bold uppercase tracking-wider">
@@ -1450,7 +1667,7 @@ export default function ReportsPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-800/40 text-xs text-[var(--text-primary)]">
-                        {filteredResults.map((item: any) => (
+                        {visibleResults.map((item: any) => (
                           <tr key={item.id} className="hover:bg-[var(--bg-card)]/80 transition-colors group">
                             <td className="py-3.5 px-4 text-[var(--text-secondary)] font-mono whitespace-nowrap">
                               {item.date || new Date(item.timestamp).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
@@ -1493,12 +1710,22 @@ export default function ReportsPage() {
                       </tbody>
                     </table>
                   </div>
+                  {filteredResults.length > mobileDetailsLimit && (
+                    <button
+                      type="button"
+                      onClick={() => setMobileDetailsLimit((prev) => prev + (isMobileScreen ? 25 : 50))}
+                      className="w-full py-2.5 px-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs font-bold text-[#4F7D32] dark:text-[#7bb05c] hover:bg-[var(--bg-card)]/80 transition-all cursor-pointer"
+                    >
+                      Load More ({filteredResults.length - mobileDetailsLimit} remaining)
+                    </button>
+                  )}
+                  </div>
                 );
               })()}
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[var(--border-color)] bg-slate-955/20 text-right">
+            <div className="hidden sm:block p-4 border-t border-[var(--border-color)] bg-slate-955/20 text-right">
               <button
                 onClick={handleCloseAuditModal}
                 className="py-2 px-5 bg-[var(--bg-card)] border border-[var(--border-color)] text-slate-355 hover:text-white rounded-lg font-bold text-xs transition-all cursor-pointer outline-none"
@@ -1513,29 +1740,39 @@ export default function ReportsPage() {
 
       {/* Activity Timeline Calendar Modal */}
       {isMounted && selectedTimelineEmpId !== null && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-fade-in font-sans">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-0 sm:p-4 bg-[var(--bg-main)] sm:bg-black/80 sm:backdrop-blur-md overflow-y-auto animate-fade-in font-sans">
+          <div className="bg-[var(--bg-main)] sm:bg-[var(--bg-card)] border-0 sm:border border-[var(--border-color)] rounded-none sm:rounded-2xl w-full max-w-3xl h-full sm:h-auto max-h-full sm:max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
             {/* Modal Header */}
-            <div className="p-6 border-b border-[var(--border-color)] flex justify-between items-start gap-4">
-              <div>
-                <span className="text-[9px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Employee Performance Audit</span>
-                <h2 className="text-lg font-bold text-white mt-1 flex items-center gap-2">
-                  <span>{selectedTimelineEmpName}'s Task Timeline Calendar</span>
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Chronological trail of daily check-ins, pipeline updates, and meetings.
-                </p>
+            <div className="p-3.5 sm:p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] sm:bg-transparent flex justify-between items-center sm:items-start gap-3 sm:gap-4 shrink-0">
+              <div className="flex items-center gap-2.5 sm:block min-w-0">
+                <button
+                  type="button"
+                  onClick={handleCloseTimelineModal}
+                  className="sm:hidden p-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-primary)] shrink-0 cursor-pointer"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="min-w-0">
+                  <span className="hidden sm:inline text-[9px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Employee Performance Audit</span>
+                  <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)] sm:text-white sm:mt-1 truncate">
+                    {selectedTimelineEmpName}&apos;s Task Timeline
+                  </h2>
+                  <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5 truncate">
+                    Daily check-ins, pipeline updates, and meetings.
+                  </p>
+                </div>
               </div>
               <button
                 onClick={handleCloseTimelineModal}
-                className="p-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)]/60 text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer outline-none"
+                className="hidden sm:block p-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)]/60 text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer outline-none"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 flex-1 overflow-y-auto min-h-[350px] space-y-4">
+            <div className="p-3 sm:p-6 flex-1 overflow-y-auto overflow-x-hidden min-h-0 sm:min-h-[350px] space-y-4">
               {timelineLoading ? (
                 <div className="flex flex-col items-center justify-center py-20 text-[var(--text-muted)] text-xs italic gap-2">
                   <Loader2 className="w-6 h-6 animate-spin text-[#4F7D32] dark:text-[#7bb05c]" />
@@ -1546,35 +1783,38 @@ export default function ReportsPage() {
                   <p>No logged check-ins, status modifications, or meetings in this timeframe.</p>
                 </div>
               ) : (
-                <div className="relative border-l border-[var(--border-color)] ml-4 pl-6 space-y-6">
-                  {timelineEvents.map((evt: any) => {
+                <div className="space-y-4 min-w-0">
+                <div className="relative border-l-2 border-[var(--border-color)] ml-3 sm:ml-4 pl-4 sm:pl-6 space-y-3.5 sm:space-y-6 min-w-0">
+                  {timelineEvents.slice(0, mobileTimelineLimit).map((evt: any) => {
                     const isCheckIn = evt.type === 'check_in';
                     const isCheckOut = evt.type === 'check_out';
                     const isLog = evt.type === 'log';
                     const isMeet = evt.type === 'meeting';
 
-                    const theme = isCheckIn ? { border: 'border-[#4F7D32]', bg: 'bg-[#4F7D32]/10', text: 'text-[#4F7D32] dark:text-[#7bb05c]' } :
-                                  isCheckOut ? { border: 'border-teal-500', bg: 'bg-teal-500/10', text: 'text-teal-400' } :
-                                  isLog ? { border: 'border-[#4F7D32]', bg: 'bg-[#4F7D32]/10', text: 'text-[#4F7D32] dark:text-[#7bb05c]' } :
-                                  isMeet ? { border: 'border-cyan-500', bg: 'bg-cyan-500/10', text: 'text-cyan-400' } :
-                                  { border: 'border-purple-500', bg: 'bg-purple-500/10', text: 'text-purple-400' };
+                    const theme = isCheckIn ? { border: 'border-[#4F7D32]', dot: 'bg-[#4F7D32]', bg: 'bg-[#4F7D32]/10', text: 'text-[#4F7D32] dark:text-[#7bb05c]' } :
+                                  isCheckOut ? { border: 'border-teal-500', dot: 'bg-teal-500', bg: 'bg-teal-500/10', text: 'text-teal-600 dark:text-teal-400' } :
+                                  isLog ? { border: 'border-[#4F7D32]', dot: 'bg-[#4F7D32]', bg: 'bg-[#4F7D32]/10', text: 'text-[#4F7D32] dark:text-[#7bb05c]' } :
+                                  isMeet ? { border: 'border-cyan-500', dot: 'bg-cyan-500', bg: 'bg-cyan-500/10', text: 'text-cyan-600 dark:text-cyan-400' } :
+                                  { border: 'border-purple-500', dot: 'bg-purple-500', bg: 'bg-purple-500/10', text: 'text-purple-600 dark:text-purple-400' };
 
                     return (
-                      <div key={evt.id} className="relative group">
+                      <div key={evt.id} className="relative group min-w-0">
                         {/* Dot indicator */}
-                        <div className={`absolute -left-9 top-1 w-5 h-5 rounded-full border-2 ${theme.border} bg-[var(--bg-card)] flex items-center justify-center`} />
+                        <div className={`absolute -left-[24px] sm:-left-[35px] top-1.5 sm:top-1 w-3.5 h-3.5 sm:w-5 sm:h-5 rounded-full border-2 ${theme.border} bg-[var(--bg-main)] flex items-center justify-center shadow-xs`}>
+                          <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${theme.dot}`} />
+                        </div>
                         
-                        <div className="bg-[var(--bg-card)]/35 border border-[var(--border-color)] hover:border-[var(--border-color)] p-4 rounded-xl space-y-1.5 transition-colors">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className={`text-xs font-bold uppercase tracking-wider ${theme.text}`}>{evt.title}</span>
-                            <span className="text-[10px] text-[var(--text-muted)] font-mono font-medium">
+                        <div className="bg-[var(--bg-card)] sm:bg-[var(--bg-card)]/35 border border-[var(--border-color)] hover:border-[var(--border-color)] p-3 sm:p-4 rounded-xl space-y-1.5 transition-colors min-w-0 overflow-hidden">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 min-w-0">
+                            <span className={`text-[11px] sm:text-xs font-bold uppercase tracking-wider break-words min-w-0 ${theme.text}`}>{evt.title}</span>
+                            <span className="text-[10px] text-[var(--text-muted)] font-mono font-medium shrink-0">
                               {new Date(evt.timestamp).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                             </span>
                           </div>
-                          <p className="text-xs text-[var(--text-primary)] leading-relaxed font-sans">{evt.description}</p>
+                          <p className="text-[11px] sm:text-xs text-[var(--text-primary)] leading-relaxed font-sans break-words [overflow-wrap:anywhere]">{evt.description}</p>
                           
                           {evt.meta && (evt.meta.notes || evt.meta.remark) && (
-                            <div className="text-[11px] bg-[var(--bg-main)] border border-[var(--border-color)] px-3 py-1.5 rounded-lg text-[var(--text-secondary)] italic">
+                            <div className="text-[11px] bg-[var(--bg-main)] border border-[var(--border-color)] px-2.5 sm:px-3 py-1.5 rounded-lg text-[var(--text-secondary)] italic break-words [overflow-wrap:anywhere]">
                               &ldquo;{evt.meta.notes || evt.meta.remark}&rdquo;
                             </div>
                           )}
@@ -1583,11 +1823,21 @@ export default function ReportsPage() {
                     );
                   })}
                 </div>
+                {timelineEvents.length > mobileTimelineLimit && (
+                  <button
+                    type="button"
+                    onClick={() => setMobileTimelineLimit((prev) => prev + (isMobileScreen ? 25 : 50))}
+                    className="w-full py-2.5 px-4 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-xs font-bold text-[#4F7D32] dark:text-[#7bb05c] hover:bg-[var(--bg-card)]/80 transition-all cursor-pointer"
+                  >
+                    Load More ({timelineEvents.length - mobileTimelineLimit} remaining)
+                  </button>
+                )}
+                </div>
               )}
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[var(--border-color)] bg-slate-955/20 text-right">
+            <div className="hidden sm:block p-4 border-t border-[var(--border-color)] bg-slate-955/20 text-right">
               <button
                 type="button"
                 onClick={handleCloseTimelineModal}
@@ -1603,29 +1853,39 @@ export default function ReportsPage() {
 
       {/* Team Hierarchy Modal */}
       {isMounted && hierarchyModalData && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-fade-in font-sans">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-0 sm:p-4 bg-[var(--bg-main)] sm:bg-black/80 sm:backdrop-blur-md overflow-y-auto animate-fade-in font-sans">
+          <div className="bg-[var(--bg-main)] sm:bg-[var(--bg-card)] border-0 sm:border border-[var(--border-color)] rounded-none sm:rounded-2xl w-full max-w-2xl h-full sm:h-auto max-h-full sm:max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
             {/* Modal Header */}
-            <div className="p-6 border-b border-[var(--border-color)] flex justify-between items-start gap-4">
-              <div>
-                <span className="text-[9px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Organizational Structure</span>
-                <h2 className="text-lg font-bold text-white mt-1 flex items-center gap-2">
-                  <span>Team Hierarchy</span>
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  View the direct and indirect reporting structure.
-                </p>
+            <div className="p-3.5 sm:p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] sm:bg-transparent flex justify-between items-center sm:items-start gap-3 sm:gap-4 shrink-0">
+              <div className="flex items-center gap-2.5 sm:block min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setHierarchyModalData(null)}
+                  className="sm:hidden p-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-primary)] shrink-0 cursor-pointer"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="min-w-0">
+                  <span className="hidden sm:inline text-[9px] uppercase font-bold text-[var(--text-muted)] tracking-wider">Organizational Structure</span>
+                  <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)] sm:text-white sm:mt-1 truncate">
+                    Team Hierarchy
+                  </h2>
+                  <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5 truncate">
+                    Direct and indirect reporting structure.
+                  </p>
+                </div>
               </div>
               <button
                 onClick={() => setHierarchyModalData(null)}
-                className="p-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)]/60 text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer outline-none"
+                className="hidden sm:block p-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)]/60 text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer outline-none"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 flex-1 overflow-y-auto min-h-[300px]">
+            <div className="p-3.5 sm:p-6 flex-1 overflow-y-auto min-h-0 sm:min-h-[300px]">
               {hierarchyLoading || hierarchyModalData.loading ? (
                 <div className="flex flex-col items-center justify-center py-20 text-[var(--text-muted)] text-xs italic gap-2">
                   <Loader2 className="w-6 h-6 animate-spin text-[#4F7D32] dark:text-[#7bb05c]" />
@@ -1666,7 +1926,7 @@ export default function ReportsPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[var(--border-color)] bg-slate-955/20 text-right">
+            <div className="hidden sm:block p-4 border-t border-[var(--border-color)] bg-slate-955/20 text-right">
               <button
                 onClick={() => setHierarchyModalData(null)}
                 className="py-2 px-5 bg-[var(--bg-card)] border border-[var(--border-color)] text-slate-355 hover:text-white rounded-lg font-bold text-xs transition-all cursor-pointer outline-none"
@@ -1674,6 +1934,222 @@ export default function ReportsPage() {
                 Close Tree
               </button>
             </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Mobile Full-Screen Employee Audit Detail Screen */}
+      {isMounted && selectedMobileEmp && createPortal(
+        <div className="fixed inset-0 z-[45] md:hidden bg-[var(--bg-main)] flex flex-col overflow-hidden">
+          {/* Header with Back Button */}
+          <div className="flex items-center justify-between gap-2 px-3.5 py-3 border-b border-[var(--border-color)] bg-[var(--bg-card)] shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setSelectedMobileEmp(null)}
+                className="p-1.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] shrink-0 cursor-pointer"
+                aria-label="Back to employee list"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              {selectedMobileEmp.photograph ? (
+                <img
+                  src={`/api/v1/users/${selectedMobileEmp.id}/photograph`}
+                  alt={selectedMobileEmp.name}
+                  className="w-8 h-8 rounded-full object-cover border border-[var(--border-color)] shrink-0"
+                  onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center font-bold text-xs shrink-0">
+                  {getInitials(selectedMobileEmp.name)}
+                </div>
+              )}
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-[var(--text-primary)] truncate">{selectedMobileEmp.name}</h3>
+                <p className="text-[10px] text-[var(--text-secondary)] truncate">{selectedMobileEmp.designation || activeDeptTab}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleOpenTimelineModal(selectedMobileEmp.id, selectedMobileEmp.name)}
+              className="px-2.5 py-1.5 rounded-lg bg-[#4F7D32] text-white text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Timeline</span>
+            </button>
+          </div>
+
+          {/* Scrollable Audit Metrics Body */}
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+            <div className="grid grid-cols-2 gap-2.5">
+              {/* Team Members */}
+              <button
+                type="button"
+                onClick={() => handleOpenHierarchyModal(selectedMobileEmp.id)}
+                className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+              >
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Team Members</span>
+                <span className="text-lg font-extrabold font-mono text-[#4F7D32] dark:text-[#7bb05c] block">{selectedMobileEmp.teamSize || 1}</span>
+              </button>
+
+              {(activeDeptTab === 'Sales' || activeDeptTab === 'PSA') && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'leads_worked')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Leads Worked</span>
+                    <span className="text-lg font-extrabold text-[#4F7D32] dark:text-[#7bb05c] block">{selectedMobileEmp.metrics?.leadsWorked || 0}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'meetings_booked')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Meetings Booked</span>
+                    <span className="text-lg font-extrabold text-cyan-500 dark:text-cyan-400 block">{selectedMobileEmp.metrics?.meetingsBooked || 0}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'meetings_recorded')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Meetings Recorded</span>
+                    <span className="text-lg font-extrabold text-sky-500 dark:text-sky-400 block">{selectedMobileEmp.metrics?.meetingsRecorded || 0}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'meetings_cancelled')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Meetings Cancelled</span>
+                    <span className="text-lg font-extrabold text-red-500 dark:text-red-400 block">
+                      {selectedMobileEmp.metrics?.meetingsCancelled || 0}{' '}
+                      <span className="text-[10px] font-normal text-[var(--text-muted)]">({selectedMobileEmp.metrics?.cancellationRate || 0}%)</span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'sales_done')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Sales Done</span>
+                    <span className="text-lg font-extrabold text-[#4F7D32] dark:text-[#7bb05c] block">
+                      {selectedMobileEmp.metrics?.salesDone || 0}{' '}
+                      <span className="text-[10px] font-normal text-[var(--text-muted)]">({selectedMobileEmp.metrics?.saleConversionRate || 0}%)</span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'orders_punched')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Orders Punched</span>
+                    <span className="text-lg font-extrabold text-teal-500 dark:text-teal-400 block">{selectedMobileEmp.metrics?.ordersPunched || 0}</span>
+                  </button>
+                </>
+              )}
+
+              {activeDeptTab === 'Finance' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'orders_verified')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Orders Verified</span>
+                    <span className="text-lg font-extrabold text-[#4F7D32] dark:text-[#7bb05c] block">{selectedMobileEmp.metrics?.ordersVerified || 0}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'ledger_activities')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Ledger Activities</span>
+                    <span className="text-lg font-extrabold text-[#4F7D32] dark:text-[#7bb05c] block">{selectedMobileEmp.metrics?.ledgerActivities || 0}</span>
+                  </button>
+
+                  <div className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Payments Handled</span>
+                    <span className="text-base font-extrabold text-[var(--text-primary)] block">₹{(selectedMobileEmp.metrics?.paymentsAmount || 0).toLocaleString('en-IN')}</span>
+                  </div>
+
+                  <div className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Total Verified Value</span>
+                    <span className="text-base font-extrabold font-mono text-[var(--text-primary)] block">₹{(selectedMobileEmp.metrics?.ordersVerifiedValue || 0).toLocaleString('en-IN')}</span>
+                  </div>
+                </>
+              )}
+
+              {activeDeptTab === 'Operations' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'deliveries_completed')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Deliveries</span>
+                    <span className="text-lg font-extrabold text-sky-500 dark:text-sky-400 block">{selectedMobileEmp.metrics?.deliveriesCompleted || 0}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'installations_completed')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Installations</span>
+                    <span className="text-lg font-extrabold text-purple-500 dark:text-purple-400 block">{selectedMobileEmp.metrics?.installationsCompleted || 0}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'commissioned_completed')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Plants Commissioned</span>
+                    <span className="text-lg font-extrabold text-[#4F7D32] dark:text-[#7bb05c] block">{selectedMobileEmp.metrics?.commissionedCompleted || 0}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'subsidies_applied')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Subsidies Applied</span>
+                    <span className="text-lg font-extrabold text-[#4F7D32] dark:text-[#7bb05c] block">{selectedMobileEmp.metrics?.subsidiesApplied || 0}</span>
+                  </button>
+                </>
+              )}
+
+              {activeDeptTab === 'Other' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetailsModal(selectedMobileEmp.id, 'leads_worked')}
+                    className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl text-left space-y-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Leads Worked</span>
+                    <span className="text-lg font-extrabold text-[#4F7D32] dark:text-[#7bb05c] block">{selectedMobileEmp.metrics?.leadsWorked || 0}</span>
+                  </button>
+
+                  <div className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Actions Logged</span>
+                    <span className="text-lg font-extrabold text-[var(--text-primary)] block">{selectedMobileEmp.metrics?.ledgerActivities || selectedMobileEmp.metrics?.leadsWorked || 0}</span>
+                  </div>
+                </>
+              )}
+            </div>
+            <p className="text-[10px] text-center text-[var(--text-muted)] pt-1">
+              Tap any metric card above to inspect detailed records.
+            </p>
           </div>
         </div>,
         document.body

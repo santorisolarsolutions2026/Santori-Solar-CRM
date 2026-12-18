@@ -126,7 +126,7 @@ export function BeautifulAudioPlayer({ src, defaultDuration }: BeautifulAudioPla
   const progressPercent = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-4 flex flex-col gap-3 shadow-md transition-all w-full">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-2.5 sm:p-4 flex flex-col gap-2 sm:gap-3 shadow-md transition-all w-full overflow-hidden">
       <audio
         ref={audioRef}
         src={src}
@@ -152,15 +152,15 @@ export function BeautifulAudioPlayer({ src, defaultDuration }: BeautifulAudioPla
       />
 
       {/* Progress bar and timeline */}
-      <div className="flex items-center gap-3 w-full">
+      <div className="flex items-center gap-2 sm:gap-3 w-full">
         <span 
-          className="text-[11px] font-mono font-bold select-none w-10 text-right"
+          className="text-[11px] font-mono font-bold select-none w-8 sm:w-10 text-right shrink-0"
           style={{ color: '#8E9162' }}
         >
           {formatTime(currentTime)}
         </span>
 
-        <div className="relative flex-1 group flex items-center">
+        <div className="relative flex-1 group flex items-center min-w-0">
           <input
             type="range"
             min="0"
@@ -177,29 +177,29 @@ export function BeautifulAudioPlayer({ src, defaultDuration }: BeautifulAudioPla
           />
         </div>
 
-        <span className="text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 select-none w-10 text-left">
+        <span className="text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 select-none w-8 sm:w-10 text-left shrink-0">
           {formatTime(duration)}
         </span>
       </div>
 
       {/* Controls row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-1.5 sm:gap-3 pt-0.5 sm:pt-1">
+        <div className="flex items-center gap-1 sm:gap-2 min-w-0">
           {/* Play/Pause Button - Solid #8E9162 with High-Contrast White Icon */}
           <button
             type="button"
             onClick={togglePlay}
             disabled={!src}
-            className="w-10 h-10 flex items-center justify-center rounded-full text-white font-semibold shadow-md hover:shadow-lg active:scale-95 transition-all hover:scale-105 disabled:opacity-50 flex-shrink-0 cursor-pointer"
+            className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full text-white font-semibold shadow-md hover:shadow-lg active:scale-95 transition-all hover:scale-105 disabled:opacity-50 flex-shrink-0 cursor-pointer"
             style={{ backgroundColor: '#8E9162', color: '#ffffff' }}
             title={isPlaying ? 'Pause' : 'Play'}
           >
             {isLoading ? (
-              <Loader2 className="w-5 h-5 animate-spin" style={{ color: '#ffffff' }} />
+              <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" style={{ color: '#ffffff' }} />
             ) : isPlaying ? (
-              <Pause className="w-5 h-5" style={{ fill: '#ffffff', color: '#ffffff' }} />
+              <Pause className="w-4 h-4 sm:w-5 sm:h-5" style={{ fill: '#ffffff', color: '#ffffff' }} />
             ) : (
-              <Play className="w-5 h-5 translate-x-[1px]" style={{ fill: '#ffffff', color: '#ffffff' }} />
+              <Play className="w-4 h-4 sm:w-5 sm:h-5 translate-x-[1px]" style={{ fill: '#ffffff', color: '#ffffff' }} />
             )}
           </button>
 
@@ -208,9 +208,9 @@ export function BeautifulAudioPlayer({ src, defaultDuration }: BeautifulAudioPla
             type="button"
             onClick={restartAudio}
             title="Restart from beginning"
-            className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-[#8E9162] hover:border-[#8E9162]/40 transition-colors flex-shrink-0 cursor-pointer shadow-2xs"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-[#8E9162] hover:border-[#8E9162]/40 transition-colors flex-shrink-0 cursor-pointer shadow-2xs"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
 
           {/* Playback speed selector */}
@@ -218,7 +218,7 @@ export function BeautifulAudioPlayer({ src, defaultDuration }: BeautifulAudioPla
             type="button"
             onClick={handlePlaybackRateChange}
             title="Speed"
-            className="px-2.5 h-8 text-[11px] font-bold flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-[#8E9162]/40 transition-colors select-none font-mono flex-shrink-0 cursor-pointer shadow-2xs"
+            className="px-1.5 sm:px-2.5 h-7 sm:h-8 text-[10px] sm:text-[11px] font-bold flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-[#8E9162]/40 transition-colors select-none font-mono flex-shrink-0 cursor-pointer shadow-2xs"
             style={{ color: '#8E9162' }}
           >
             {playbackRate.toFixed(2)}x
@@ -231,7 +231,7 @@ export function BeautifulAudioPlayer({ src, defaultDuration }: BeautifulAudioPla
             target="_blank"
             rel="noopener noreferrer"
             title="Download Audio Recording"
-            className="h-8 px-2.5 flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-[#8E9162] hover:border-[#8E9162]/40 transition-colors flex-shrink-0 text-[11px] font-bold shadow-2xs"
+            className="h-7 sm:h-8 px-1.5 sm:px-2.5 flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-[#8E9162] hover:border-[#8E9162]/40 transition-colors flex-shrink-0 text-[11px] font-bold shadow-2xs"
           >
             <Download className="w-3.5 h-3.5" style={{ color: '#8E9162' }} />
             <span className="hidden sm:inline">Download Audio</span>
@@ -239,17 +239,17 @@ export function BeautifulAudioPlayer({ src, defaultDuration }: BeautifulAudioPla
         </div>
 
         {/* Volume controls */}
-        <div className="flex items-center gap-2 ml-auto sm:ml-0">
+        <div className="flex items-center gap-2 ml-auto sm:ml-0 shrink-0">
           <button
             type="button"
             onClick={toggleMute}
-            className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-[#8E9162] transition-colors flex-shrink-0 cursor-pointer shadow-2xs"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-[#8E9162] transition-colors flex-shrink-0 cursor-pointer shadow-2xs"
             title={isMuted ? 'Unmute' : 'Mute'}
           >
             {isMuted || volume === 0 ? (
-              <VolumeX className="w-4 h-4 text-rose-500" />
+              <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500" />
             ) : (
-              <Volume2 className="w-4 h-4" style={{ color: '#8E9162' }} />
+              <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" style={{ color: '#8E9162' }} />
             )}
           </button>
 
@@ -260,7 +260,7 @@ export function BeautifulAudioPlayer({ src, defaultDuration }: BeautifulAudioPla
             step="0.05"
             value={isMuted ? 0 : volume}
             onChange={handleVolumeChange}
-            className="w-16 sm:w-20 md:w-24 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer focus:outline-none"
+            className="hidden sm:block w-20 md:w-24 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer focus:outline-none"
             style={{
               accentColor: '#8E9162',
               background: `linear-gradient(to right, #8E9162 0%, #8E9162 ${(isMuted ? 0 : volume) * 100}%, #cbd5e1 ${(isMuted ? 0 : volume) * 100}%, #cbd5e1 100%)`,

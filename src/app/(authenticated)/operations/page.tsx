@@ -36,6 +36,9 @@ import {
   ChevronDown,
   Check,
   ExternalLink,
+  ArrowLeft,
+  SlidersHorizontal,
+  SwitchCamera,
 } from 'lucide-react';
 
 interface Order {
@@ -108,7 +111,7 @@ export default function OperationsPage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500"></div>
+        <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-emerald-500"></div>
       </div>
     );
   }
@@ -141,6 +144,14 @@ export default function OperationsPage() {
   const [dateShortcut, setDateShortcut] = useState('all');
 
   const [employees, setEmployees] = useState<any[]>([]);
+  const [showFilters, setShowFilters] = useState(false);
+  const [opsModalTab, setOpsModalTab] = useState<'workflow' | 'client'>('workflow');
+  const [phaseGallery, setPhaseGallery] = useState<{
+    title: string;
+    images: { id: number; fileName: string; status: string }[];
+    index: number;
+    canDelete: boolean;
+  } | null>(null);
   const [selectedOrderIds, setSelectedOrderIds] = useState<number[]>([]);
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assignTargetUserId, setAssignTargetUserId] = useState('');
@@ -465,12 +476,16 @@ export default function OperationsPage() {
 
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
+  const [cameraFacing, setCameraFacing] = useState<'environment' | 'user'>('environment');
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const startCamera = async () => {
+  const startCamera = async (facing: 'environment' | 'user' = cameraFacing) => {
     try {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+      }
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }
+        video: { facingMode: facing }
       });
       setCameraStream(stream);
       if (videoRef.current) {
@@ -481,6 +496,12 @@ export default function OperationsPage() {
       showAlert('Could not access camera. Please check permissions.', 'error');
       setCameraModal(prev => ({ ...prev, isOpen: false }));
     }
+  };
+
+  const toggleCameraFacing = async () => {
+    const nextFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+    setCameraFacing(nextFacing);
+    await startCamera(nextFacing);
   };
 
   const stopCamera = () => {
@@ -523,6 +544,10 @@ export default function OperationsPage() {
     setCapturedPhoto(null);
     if (cameraStream) {
       cameraStream.getVideoTracks().forEach(track => track.enabled = true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = cameraStream;
+        videoRef.current.play().catch(() => {});
+      }
     }
   };
 
@@ -1292,35 +1317,51 @@ export default function OperationsPage() {
   const portalNode = isMounted && typeof window !== 'undefined' ? document.body : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-wide">Operations & Delivery</h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">Manage delivery, solar structure installation, net meter installation, plant commissioning, subsidies, and track completion logs.</p>
+          <h1 className="text-lg sm:text-2xl font-bold text-[var(--text-primary)] sm:text-white tracking-wide">Operations & Delivery</h1>
+          <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5 sm:mt-1">Manage delivery, solar structure installation, net meter installation, plant commissioning, subsidies, and track completion logs.</p>
         </div>
         
 
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-4 space-y-4 shadow-lg animate-fade-in">
-        <div className="flex flex-wrap gap-4 items-end">
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Search Orders</label>
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search by client or order code..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:outline-none focus:border-[#4F7D32] placeholder-slate-500 outline-none"
-              />
-              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-2.5" />
+      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-3 sm:p-4 space-y-3 sm:space-y-4 shadow-lg animate-fade-in">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 sm:items-end">
+          <div className="flex items-end gap-2 w-full sm:flex-1 sm:min-w-[200px]">
+            <div className="flex-1 min-w-0">
+              <label className="block text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Search Orders</label>
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search client or order code..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full pl-8 sm:pl-9 pr-3 py-2 bg-[var(--bg-main)] border border-black dark:border-[var(--border-color)] rounded-lg text-[var(--text-primary)] text-xs focus:outline-none focus:border-[#4F7D32] placeholder-slate-500 outline-none"
+                />
+                <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--text-muted)] absolute left-2.5 sm:left-3 top-2.5" />
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setShowFilters(!showFilters)}
+              className={`sm:hidden px-3 py-2 border rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap ${
+                showFilters || filterManagerId !== 'all' || filterStage !== 'all' || dateShortcut !== 'all' || stateFilter || cityFilter || divisionFilter
+                  ? 'bg-[#4F7D32]/15 border-[#4F7D32] text-[#4F7D32]'
+                  : 'bg-[var(--bg-main)] border-black dark:border-[var(--border-color)] text-[var(--text-secondary)]'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filters</span>
+            </button>
           </div>
 
-          <div className="w-full sm:w-auto min-w-[150px]">
+          <div className={`${showFilters ? 'grid' : 'hidden sm:flex'} grid-cols-2 sm:flex-wrap gap-2.5 sm:gap-4 items-end w-full sm:w-auto sm:contents`}>
+
+          <div className="w-full sm:w-auto min-w-0 sm:min-w-[150px]">
             <label className="block text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Assigned To</label>
             <CustomSelect
               value={filterManagerId}
@@ -1336,7 +1377,7 @@ export default function OperationsPage() {
             />
           </div>
 
-          <div className="w-full sm:w-auto min-w-[190px]">
+          <div className="w-full sm:w-auto min-w-0 sm:min-w-[190px]">
             <label className="block text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Current Stage</label>
             <CustomSelect
               value={filterStage}
@@ -1355,7 +1396,7 @@ export default function OperationsPage() {
             />
           </div>
 
-          <div className="w-full sm:w-auto min-w-[140px]">
+          <div className="w-full sm:w-auto min-w-0 sm:min-w-[140px]">
             <label className="block text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Date Shortcut</label>
             <CustomSelect
               options={[
@@ -1372,7 +1413,7 @@ export default function OperationsPage() {
           </div>
 
           {/* State Text Input */}
-          <div className="w-full sm:w-auto min-w-[130px]">
+          <div className="w-full sm:w-auto min-w-0 sm:min-w-[130px]">
             <label className="block text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">State</label>
             <div className="relative">
               <input
@@ -1396,7 +1437,7 @@ export default function OperationsPage() {
           </div>
 
           {/* City Text Input */}
-          <div className="w-full sm:w-auto min-w-[130px]">
+          <div className="w-full sm:w-auto min-w-0 sm:min-w-[130px]">
             <label className="block text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">City</label>
             <div className="relative">
               <input
@@ -1420,7 +1461,7 @@ export default function OperationsPage() {
           </div>
 
           {/* Division Text Input */}
-          <div className="w-full sm:w-auto min-w-[140px]">
+          <div className="w-full sm:w-auto min-w-0 sm:min-w-[140px]">
             <label className="block text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Division / Area</label>
             <div className="relative">
               <input
@@ -1441,6 +1482,7 @@ export default function OperationsPage() {
                 </button>
               )}
             </div>
+          </div>
           </div>
         </div>
 
@@ -1485,21 +1527,21 @@ export default function OperationsPage() {
         <>
           {/* Bulk Assign Operations Member Bar */}
           {canAssignOps && selectedOrderIds.length > 0 && (
-            <div className="flex items-center justify-between bg-[#4F7D32]/10 border border-[#4F7D32]/20 px-4 py-3 rounded-xl mb-4 text-xs">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-[#4F7D32]/10 border border-[#4F7D32]/20 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl mb-4 text-xs">
               <div className="flex items-center gap-2 text-[#4F7D32] font-bold">
                 <Users className="w-4 h-4 text-[#4F7D32]" />
                 <span>Selected {selectedOrderIds.length} order{selectedOrderIds.length > 1 ? 's' : ''}</span>
               </div>
               <button
                 onClick={() => setShowAssignModal(true)}
-                className="px-4 py-2 bg-[#4F7D32] hover:bg-[#436A2B] text-white font-bold rounded-lg transition-all shadow-md shadow-[#4F7D32]/20 flex items-center gap-1.5 cursor-pointer"
+                className="w-full sm:w-auto justify-center px-4 py-2 bg-[#4F7D32] hover:bg-[#436A2B] text-white font-bold rounded-lg transition-all shadow-md shadow-[#4F7D32]/20 flex items-center gap-1.5 cursor-pointer"
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Assign / Reassign Operations Member</span>
               </button>
             </div>
           )}
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-2xl">
+          <div className="md:bg-[var(--bg-card)] md:border md:border-[var(--border-color)] md:rounded-xl md:overflow-hidden md:shadow-2xl">
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -1667,7 +1709,7 @@ export default function OperationsPage() {
             </div>
 
             {/* Mobile Cards Fallback Layout */}
-            <div className="block md:hidden divide-y divide-slate-800/40 bg-[var(--bg-card)]/30 text-sm">
+            <div className="flex flex-col gap-3 md:hidden text-sm">
               {filteredOrders.map((order) => {
                 let stageText = 'Awaiting Schedule';
                 let stageClass = 'bg-slate-100 text-slate-700 border border-slate-300/80 dark:border-slate-600/60 dark:bg-slate-700/40 dark:text-slate-200';
@@ -1697,7 +1739,7 @@ export default function OperationsPage() {
                 return (
                   <div
                     key={order.id}
-                    className="p-4 hover:bg-[var(--bg-card)]/35 active:bg-[var(--bg-card)]/50 transition-all flex flex-col gap-3"
+                    className="p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-sm hover:border-[#4F7D32]/40 active:bg-[var(--bg-card)]/80 transition-all flex flex-col gap-2.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-bold text-xs text-[var(--text-primary)]">
@@ -1709,7 +1751,7 @@ export default function OperationsPage() {
                     </div>
 
                     <div>
-                      <Link href={`/leads/${order.lead.id}`} className="font-bold text-emerald-400 dark:text-[#4F7D32] hover:underline text-base block">
+                      <Link href={`/leads/${order.lead.id}`} className="font-bold text-[#4F7D32] dark:text-[#6BB347] hover:underline text-base block">
                         {order.lead.customerName}
                         {order.subsidyApplicable && (
                           <span 
@@ -1728,7 +1770,7 @@ export default function OperationsPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-color)]/40">
                       <div className="flex flex-col gap-0.5">
                         <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Assigned Ops</span>
-                        <span className="text-xs font-semibold text-white">
+                        <span className="text-xs font-semibold text-[var(--text-primary)]">
                           {assignedName}
                         </span>
                       </div>
@@ -1738,6 +1780,7 @@ export default function OperationsPage() {
                           <button
                             onClick={() => {
                               setSelectedOrder(order);
+                              setOpsModalTab('workflow');
                               setShowScheduleForm(false);
                               setShowInstallForm(false);
                               setShowActualDeliveryForm(false);
@@ -1746,9 +1789,9 @@ export default function OperationsPage() {
                               setShowActualCommissionForm(false);
                               setNewSubsidyAmount('');
                             }}
-                            className="px-3 py-1.5 bg-[var(--bg-card)] border border-black dark:border-[var(--border-color)] hover:bg-[var(--bg-card)] text-emerald-400 dark:text-[#4F7D32] rounded-lg font-bold text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-sm active:scale-95"
+                            className="px-2.5 py-1 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-md font-bold text-[10px] transition-all cursor-pointer inline-flex items-center gap-1 shadow-sm active:scale-95"
                           >
-                            <Eye className="w-3.5 h-3.5" />
+                            <Eye className="w-3 h-3 text-white" />
                             <span>Manage</span>
                           </button>
                         )}
@@ -1772,34 +1815,141 @@ export default function OperationsPage() {
         // Subsidy can only be applied when balance outstanding is 0
         const canApplySubsidy = balanceOutstanding <= 0;
 
+        const renderPhaseGalleryTrigger = (
+          images: { id: number; fileName: string; status: string }[],
+          title: string,
+          emptyText: string,
+          canDelete: boolean
+        ) => {
+          if (images.length === 0) {
+            return (
+              <div className="py-4 text-center text-[10px] text-[var(--text-muted)] bg-slate-955/10 rounded-lg">
+                {emptyText}
+              </div>
+            );
+          }
+
+          const hero = images[0];
+          const heroUrl = `/api/v1/orders/${selectedOrder.id}/installation-images/${hero.id}`;
+          const isVideo = /\.(mp4|mov|webm|avi)$/i.test(hero.fileName);
+          const isPdf = /\.pdf$/i.test(hero.fileName);
+
+          return (
+            <div className="flex items-center gap-3 p-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl">
+              <button
+                type="button"
+                onClick={() => setPhaseGallery({ title, images, index: 0, canDelete })}
+                className="relative group cursor-pointer w-24 h-14 sm:w-28 sm:h-16 rounded-lg overflow-hidden border border-black/20 dark:border-white/20 bg-slate-900 shrink-0 transition-all hover:border-[#6FAF4F] hover:ring-2 hover:ring-[#6FAF4F]/30 shadow-xs"
+                title={`Click to view ${images.length} ${title.toLowerCase()}`}
+              >
+                {isVideo ? (
+                  <div className="w-full h-full flex items-center justify-center bg-slate-900 text-[#6FAF4F]">
+                    <Camera className="w-4 h-4" />
+                  </div>
+                ) : isPdf ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-slate-900 text-red-400 text-[9px] font-mono font-bold">
+                    <span>📄 PDF</span>
+                  </div>
+                ) : (
+                  <img
+                    src={heroUrl}
+                    alt={hero.fileName}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                    loading="lazy"
+                  />
+                )}
+
+                <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-md text-[9px] font-mono font-bold !text-white flex items-center gap-1 border border-white/20 shadow-xs">
+                  <Camera className="w-2.5 h-2.5 text-[#6FAF4F]" />
+                  <span className="!text-white">{images.length}</span>
+                </div>
+
+                <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                  <Eye className="w-4 h-4 text-white drop-shadow" />
+                </div>
+              </button>
+
+              <div className="min-w-0 flex-1">
+                <button
+                  type="button"
+                  onClick={() => setPhaseGallery({ title, images, index: 0, canDelete })}
+                  className="text-left cursor-pointer group"
+                >
+                  <span className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[#4F7D32] transition-colors block">
+                    {images.length} {images.length === 1 ? 'File' : 'Files'} Uploaded
+                  </span>
+                </button>
+              </div>
+            </div>
+          );
+        };
+
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-            <div className="w-full max-w-5xl bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden animate-fade-in-up flex flex-col max-h-[90vh]">
+          <div className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center bg-[var(--bg-main)] sm:bg-black/60 sm:backdrop-blur-sm p-0 sm:px-4">
+            <div className="w-full h-[100dvh] sm:h-auto sm:max-w-5xl bg-[var(--bg-main)] sm:bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-xl shadow-none sm:shadow-2xl overflow-hidden animate-fade-in-up flex flex-col sm:max-h-[90vh]">
               
               {/* Header */}
-              <div className="p-5 border-b border-[var(--border-color)]/60 bg-[var(--bg-card)]/10 flex justify-between items-center">
-                <div>
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                    <Wrench className="w-4 h-4 text-[#4F7D32]" />
-                    <span>Operations & Scheduling Panel</span>
-                    <span className="text-[var(--text-muted)] font-mono text-xs font-normal">({selectedOrder.orderCode})</span>
-                  </h3>
-                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Project manager view for solar deployment workflow.</p>
+              <div className="p-3.5 sm:p-5 border-b border-[var(--border-color)]/60 bg-[var(--bg-card)] sm:bg-[var(--bg-card)]/10 flex justify-between items-center gap-2.5 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOrder(null)}
+                    aria-label="Back"
+                    className="sm:hidden p-2 -ml-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] active:scale-95 transition-all cursor-pointer shrink-0"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <div className="min-w-0">
+                    <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] sm:text-white flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <Wrench className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4F7D32] shrink-0" />
+                      <span>Operations Panel</span>
+                      <span className="text-[var(--text-muted)] font-mono text-[11px] sm:text-xs font-normal">({selectedOrder.orderCode})</span>
+                    </h3>
+                    <p className="text-[10px] sm:text-[11px] text-[var(--text-secondary)] mt-0.5 truncate">Project manager view for solar deployment workflow.</p>
+                  </div>
                 </div>
                 <button 
                   onClick={() => setSelectedOrder(null)} 
-                  className="text-[var(--text-secondary)] hover:text-white cursor-pointer"
+                  className="hidden sm:block text-[var(--text-secondary)] hover:text-white cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
+              {/* Mobile/Tablet Tabs (Material Delivery & Stages vs Client Info) */}
+              <div className="lg:hidden flex border-b border-[var(--border-color)] bg-[var(--bg-card)]/60 px-3 pt-2 gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setOpsModalTab('workflow')}
+                  className={`flex-1 py-2 px-3 text-[11px] font-bold uppercase tracking-wider rounded-t-lg border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    opsModalTab === 'workflow'
+                      ? 'border-[#4F7D32] text-[#4F7D32] bg-[#4F7D32]/10'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Truck className="w-3.5 h-3.5 shrink-0" />
+                  <span>Material Delivery</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpsModalTab('client')}
+                  className={`flex-1 py-2 px-3 text-[11px] font-bold uppercase tracking-wider rounded-t-lg border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    opsModalTab === 'client'
+                      ? 'border-[#4F7D32] text-[#4F7D32] bg-[#4F7D32]/10'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <User className="w-3.5 h-3.5 shrink-0" />
+                  <span>Client Info</span>
+                </button>
+              </div>
+
               {/* Modal Body - Grid Dual Column Layout */}
-              <div className="flex-1 overflow-y-auto p-6">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="flex-1 overflow-y-auto p-3.5 sm:p-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-8">
                   
                   {/* LEFT COLUMN: Operations Phase Stepper Workflow (Takes 2/3 space) */}
-                  <div className="lg:col-span-2 space-y-8 pr-0 lg:pr-2">
+                  <div className={`${opsModalTab === 'workflow' ? 'block' : 'hidden'} lg:block lg:col-span-2 space-y-6 sm:space-y-8 pr-0 lg:pr-2`}>
                     
                     {/* ==================== 1. DELIVERY PHASE ==================== */}
                     <div className="space-y-4">
@@ -2009,48 +2159,11 @@ export default function OperationsPage() {
                           </div>
 
                           {/* Delivery Media Grid */}
-                          {deliveredImages.length === 0 ? (
-                            <div className="py-4 text-center text-[10px] text-slate-550 bg-slate-955/10 rounded-lg">
-                              No delivered item files uploaded yet.
-                            </div>
-                          ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                              {deliveredImages.map((img) => {
-                                const isVideo = img.fileName.endsWith('.mp4') || img.fileName.endsWith('.mov') || img.fileName.endsWith('.webm') || img.fileName.endsWith('.avi');
-                                
-                                return (
-                                  <div key={img.id} className="relative group rounded overflow-hidden bg-slate-955 border border-[var(--border-color)] aspect-video flex items-center justify-center">
-                                    {isVideo ? (
-                                      <video
-                                        src={`/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`}
-                                        className="w-full h-full object-cover"
-                                        controls
-                                      />
-                                    ) : (
-                                      <img
-                                        src={`/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`}
-                                        alt={img.fileName}
-                                        className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-all duration-300"
-                                        onClick={() => setPreviewImage({
-                                          src: `/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`,
-                                          title: img.fileName
-                                        })}
-                                      />
-                                    )}
-                                    
-                                    {/* Delete button (only when not delivered yet) */}
-                                    {!selectedOrder.isDelivered && (
-                                      <button
-                                        onClick={() => handleDeleteFile(img.id)}
-                                        className="absolute top-1 right-1 p-0.5 bg-red-650/80 hover:bg-red-600 rounded text-white shadow-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer z-10"
-                                      >
-                                        <Trash2 className="w-3 h-3" />
-                                      </button>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
+                          {renderPhaseGalleryTrigger(
+                            deliveredImages,
+                            'Material Delivery Photos',
+                            'No delivered item files uploaded yet.',
+                            !selectedOrder.isDelivered
                           )}
                         </div>
                       )}
@@ -2265,48 +2378,11 @@ export default function OperationsPage() {
                             </div>
 
                             {/* Installation Media Grid */}
-                            {installedImages.length === 0 ? (
-                              <div className="py-4 text-center text-[10px] text-[var(--text-muted)] bg-slate-955/10 rounded-lg">
-                                No installation completed files uploaded yet.
-                              </div>
-                            ) : (
-                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                {installedImages.map((img) => {
-                                  const isVideo = img.fileName.endsWith('.mp4') || img.fileName.endsWith('.mov') || img.fileName.endsWith('.webm') || img.fileName.endsWith('.avi');
-                                  
-                                  return (
-                                    <div key={img.id} className="relative group rounded overflow-hidden bg-slate-955 border border-[var(--border-color)] aspect-video flex items-center justify-center">
-                                      {isVideo ? (
-                                        <video
-                                          src={`/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`}
-                                          className="w-full h-full object-cover"
-                                          controls
-                                        />
-                                      ) : (
-                                        <img
-                                          src={`/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`}
-                                          alt={img.fileName}
-                                          className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-all duration-300"
-                                          onClick={() => setPreviewImage({
-                                            src: `/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`,
-                                            title: img.fileName
-                                          })}
-                                        />
-                                      )}
-                                      
-                                      {/* Delete button (only when not finished yet) */}
-                                      {!selectedOrder.isInstalled && (
-                                        <button
-                                          onClick={() => handleDeleteFile(img.id)}
-                                          className="absolute top-1 right-1 p-0.5 bg-red-650/80 hover:bg-red-600 rounded text-white shadow-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer z-10"
-                                        >
-                                          <Trash2 className="w-3 h-3" />
-                                        </button>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
+                            {renderPhaseGalleryTrigger(
+                              installedImages,
+                              'Solar Installation Photos',
+                              'No installation completed files uploaded yet.',
+                              !selectedOrder.isInstalled
                             )}
                           </div>
                         )}
@@ -2462,52 +2538,11 @@ export default function OperationsPage() {
                           </div>
 
                           {/* Meter Media Grid */}
-                          {meterImages.length === 0 ? (
-                            <div className="py-4 text-center text-[10px] text-slate-550 bg-slate-955/10 rounded-lg">
-                              No meter sealing paper uploaded yet. Upload required to complete stage.
-                            </div>
-                          ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                              {meterImages.map((img) => {
-                                const isPDF = img.fileName.endsWith('.pdf');
-                                
-                                return (
-                                  <div key={img.id} className="relative group rounded overflow-hidden bg-[var(--bg-main)] border border-[var(--border-color)] aspect-video flex items-center justify-center">
-                                    {isPDF ? (
-                                      <a
-                                        href={`/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="w-full h-full flex flex-col items-center justify-center p-2 text-red-400 hover:text-red-305 font-bold font-mono text-[9px] hover:bg-[var(--bg-card)]/35 transition-all"
-                                      >
-                                        <span>📄 PDF Document</span>
-                                        <span className="text-[8px] text-[var(--text-muted)] truncate max-w-full mt-1 font-semibold">{img.fileName}</span>
-                                      </a>
-                                    ) : (
-                                      <img
-                                        src={`/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`}
-                                        alt={img.fileName}
-                                        className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-all duration-300"
-                                        onClick={() => setPreviewImage({
-                                          src: `/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`,
-                                          title: img.fileName
-                                        })}
-                                      />
-                                    )}
-                                    
-                                    {/* Delete button (only when not confirmed yet) */}
-                                    {!selectedOrder.isMeterInstalled && (
-                                      <button
-                                        onClick={() => handleDeleteFile(img.id)}
-                                        className="absolute top-1 right-1 p-0.5 bg-red-650/80 hover:bg-red-600 rounded text-white shadow-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer z-10"
-                                      >
-                                        <Trash2 className="w-3 h-3" />
-                                      </button>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
+                          {renderPhaseGalleryTrigger(
+                            meterImages,
+                            'Net Meter Sealing Paper',
+                            'No meter sealing paper uploaded yet. Upload required to complete stage.',
+                            !selectedOrder.isMeterInstalled
                           )}
                         </div>
                       </div>
@@ -2663,48 +2698,11 @@ export default function OperationsPage() {
                           </div>
 
                           {/* Commission Media Grid */}
-                          {commissionedImages.length === 0 ? (
-                            <div className="py-4 text-center text-[10px] text-slate-550 bg-slate-955/10 rounded-lg">
-                              No commissioning proof uploaded yet.
-                            </div>
-                          ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                              {commissionedImages.map((img) => {
-                                const isVideo = img.fileName.endsWith('.mp4') || img.fileName.endsWith('.mov') || img.fileName.endsWith('.webm') || img.fileName.endsWith('.avi');
-                                
-                                return (
-                                  <div key={img.id} className="relative group rounded overflow-hidden bg-slate-955 border border-[var(--border-color)] aspect-video flex items-center justify-center">
-                                    {isVideo ? (
-                                      <video
-                                        src={`/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`}
-                                        className="w-full h-full object-cover"
-                                        controls
-                                      />
-                                    ) : (
-                                      <img
-                                        src={`/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`}
-                                        alt={img.fileName}
-                                        className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-all duration-300"
-                                        onClick={() => setPreviewImage({
-                                          src: `/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`,
-                                          title: img.fileName
-                                        })}
-                                      />
-                                    )}
-                                    
-                                    {/* Delete button */}
-                                    {!selectedOrder.isCommissioned && (
-                                      <button
-                                        onClick={() => handleDeleteFile(img.id)}
-                                        className="absolute top-1 right-1 p-0.5 bg-red-650/80 hover:bg-red-600 rounded text-white shadow-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer z-10"
-                                      >
-                                        <Trash2 className="w-3 h-3" />
-                                      </button>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
+                          {renderPhaseGalleryTrigger(
+                            commissionedImages,
+                            'Plant Commissioning Photos',
+                            'No commissioning proof uploaded yet.',
+                            !selectedOrder.isCommissioned
                           )}
                         </div>
                       </div>
@@ -2819,7 +2817,7 @@ export default function OperationsPage() {
                   </div>
 
                   {/* RIGHT COLUMN: Client Inspector Panel (Takes 1/3 space) */}
-                  <div className="lg:col-span-1 space-y-6 lg:border-l lg:border-[var(--border-color)]/80 lg:pl-6">
+                  <div className={`${opsModalTab === 'client' ? 'block' : 'hidden'} lg:block lg:col-span-1 space-y-5 sm:space-y-6 lg:border-l lg:border-[var(--border-color)]/80 lg:pl-6`}>
                     
                     {/* Client Details Section */}
                     <div className="space-y-4">
@@ -3062,6 +3060,167 @@ export default function OperationsPage() {
               </div>
 
             </div>
+          </div>
+        );
+      })(), portalNode)}
+
+      {/* Phase-Wise Site Photo Gallery Modal (Map Territory Style) */}
+      {portalNode && phaseGallery && selectedOrder && phaseGallery.images[phaseGallery.index] && createPortal((() => {
+        const currentImg = phaseGallery.images[phaseGallery.index];
+        const mediaUrl = `/api/v1/orders/${selectedOrder.id}/installation-images/${currentImg.id}`;
+        const isVideo = /\.(mp4|mov|webm|avi)$/i.test(currentImg.fileName);
+        const isPdf = /\.pdf$/i.test(currentImg.fileName);
+        const hasMultiple = phaseGallery.images.length > 1;
+
+        const handlePrev = () => {
+          setPhaseGallery((prev) => prev ? { ...prev, index: prev.index > 0 ? prev.index - 1 : prev.images.length - 1 } : null);
+        };
+        const handleNext = () => {
+          setPhaseGallery((prev) => prev ? { ...prev, index: prev.index < prev.images.length - 1 ? prev.index + 1 : 0 } : null);
+        };
+
+        return (
+          <div
+            className="fixed inset-0 z-[99999] bg-black/95 backdrop-blur-md flex flex-col justify-between animate-fade-in"
+            onClick={() => setPhaseGallery(null)}
+          >
+            {/* Top Bar */}
+            <div
+              className="flex items-center justify-between gap-2 px-3.5 py-3 sm:px-5 sm:py-4 border-b border-white/10 bg-black/60 shrink-0"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="min-w-0">
+                <h4 className="text-xs sm:text-sm font-bold !text-white uppercase tracking-wider truncate">
+                  {phaseGallery.title}
+                </h4>
+                <span className="text-[10px] sm:text-xs font-mono text-white/70">
+                  {phaseGallery.index + 1} of {phaseGallery.images.length} • {currentImg.fileName}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {phaseGallery.canDelete && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const deletedId = currentImg.id;
+                      await handleDeleteFile(deletedId);
+                      setPhaseGallery((prev) => {
+                        if (!prev) return null;
+                        const remaining = prev.images.filter((i) => i.id !== deletedId);
+                        if (remaining.length === 0) return null;
+                        return { ...prev, images: remaining, index: Math.min(prev.index, remaining.length - 1) };
+                      });
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 !text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    title="Delete this file"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Delete</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPhaseGallery(null)}
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 !text-white cursor-pointer transition-colors"
+                  title="Close"
+                >
+                  <X className="w-4 h-4 sm:w-5 sm:h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Center Media Viewer */}
+            <div className="flex-1 relative flex items-center justify-center p-3 sm:p-6 min-h-0">
+              {hasMultiple && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); handlePrev(); }}
+                  className="absolute left-2 sm:left-5 z-10 p-2 sm:p-3 rounded-full bg-black/70 hover:bg-black border border-white/20 !text-white cursor-pointer transition-all"
+                  title="Previous"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+
+              <div className="max-w-full max-h-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+                {isVideo ? (
+                  <video
+                    src={mediaUrl}
+                    controls
+                    autoPlay
+                    className="max-w-full max-h-[70vh] rounded-xl border border-white/15 shadow-2xl"
+                  />
+                ) : isPdf ? (
+                  <div className="bg-slate-900 border border-white/20 rounded-xl p-6 text-center space-y-3">
+                    <p className="text-sm font-bold !text-white">📄 {currentImg.fileName}</p>
+                    <a
+                      href={mediaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6FAF4F] hover:bg-[#5ea140] !text-white rounded-lg text-xs font-bold"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Open PDF Document</span>
+                    </a>
+                  </div>
+                ) : (
+                  <img
+                    src={mediaUrl}
+                    alt={currentImg.fileName}
+                    className="max-w-full max-h-[72vh] rounded-xl border border-white/15 object-contain shadow-2xl"
+                  />
+                )}
+              </div>
+
+              {hasMultiple && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); handleNext(); }}
+                  className="absolute right-2 sm:right-5 z-10 p-2 sm:p-3 rounded-full bg-black/70 hover:bg-black border border-white/20 !text-white cursor-pointer transition-all"
+                  title="Next"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+
+            {/* Bottom Thumbnail Strip */}
+            {hasMultiple && (
+              <div
+                className="flex items-center justify-start sm:justify-center gap-2 px-4 py-3 border-t border-white/10 bg-black/70 overflow-x-auto shrink-0"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {phaseGallery.images.map((img, idx) => {
+                  const isCurrent = idx === phaseGallery.index;
+                  const thumbUrl = `/api/v1/orders/${selectedOrder.id}/installation-images/${img.id}`;
+                  const thumbVid = /\.(mp4|mov|webm|avi)$/i.test(img.fileName);
+                  const thumbPdf = /\.pdf$/i.test(img.fileName);
+
+                  return (
+                    <button
+                      key={img.id}
+                      type="button"
+                      onClick={() => setPhaseGallery((prev) => prev ? { ...prev, index: idx } : null)}
+                      className={`w-14 h-10 sm:w-16 sm:h-11 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                        isCurrent ? 'border-[#6FAF4F] scale-105 shadow-md' : 'border-white/20 opacity-60 hover:opacity-100'
+                      }`}
+                    >
+                      {thumbVid ? (
+                        <div className="w-full h-full bg-slate-900 flex items-center justify-center text-[#6FAF4F]">
+                          <Camera className="w-3.5 h-3.5" />
+                        </div>
+                      ) : thumbPdf ? (
+                        <div className="w-full h-full bg-slate-900 flex items-center justify-center text-red-400 text-[9px] font-bold">
+                          PDF
+                        </div>
+                      ) : (
+                        <img src={thumbUrl} alt={img.fileName} className="w-full h-full object-cover" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         );
       })(), portalNode)}
@@ -3361,67 +3520,104 @@ export default function OperationsPage() {
       )}
       {/* WebRTC Camera Modal */}
       {portalNode && cameraModal.isOpen && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 px-4 backdrop-blur-sm">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-5 shadow-2xl max-w-md w-full space-y-4 text-center text-white animate-fade-in-up">
-            <div className="flex justify-between items-center pb-2 border-b border-[var(--border-color)]">
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">Capture Proof Photo</span>
+        <div className="fixed inset-0 z-[9999] flex items-stretch sm:items-center justify-center bg-black sm:bg-black/85 p-0 sm:px-4 sm:backdrop-blur-sm overflow-hidden">
+          <div className="bg-black sm:bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-xl p-0 sm:p-5 shadow-none sm:shadow-2xl w-full h-[100dvh] sm:h-auto sm:max-w-md flex flex-col sm:block justify-between sm:space-y-4 text-center text-white animate-fade-in-up relative">
+            <div className="flex justify-between items-center px-4 py-3 sm:px-0 sm:py-0 sm:pb-2 border-b border-white/10 sm:border-[var(--border-color)] bg-black/80 sm:bg-transparent z-10 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCameraModal(prev => ({ ...prev, isOpen: false }))}
+                aria-label="Back"
+                className="sm:hidden p-2 -ml-1 rounded-full bg-white/10 text-white active:scale-95 transition-all cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <span className="text-xs font-bold uppercase tracking-wider !text-white sm:!text-[var(--text-primary)]">Capture Proof Photo</span>
+              <div className="w-8 sm:hidden" />
               <button 
                 type="button" 
                 onClick={() => setCameraModal(prev => ({ ...prev, isOpen: false }))}
-                className="text-[var(--text-secondary)] hover:text-white cursor-pointer"
+                className="hidden sm:block text-[var(--text-secondary)] hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             
-            <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center">
-              {capturedPhoto ? (
+            <div className="flex-1 sm:flex-none relative w-full sm:aspect-video overflow-hidden rounded-none sm:rounded-lg bg-black sm:bg-[var(--bg-main)] border-0 sm:border sm:border-[var(--border-color)] flex items-center justify-center">
+              {capturedPhoto && (
                 <img 
                   src={capturedPhoto} 
                   alt="Captured Preview" 
                   className="w-full h-full object-contain"
                 />
-              ) : (
-                <video 
-                  ref={videoRef}
-                  autoPlay 
-                  playsInline 
-                  className="w-full h-full object-cover"
-                />
               )}
+              <video 
+                ref={videoRef}
+                autoPlay 
+                playsInline 
+                className={capturedPhoto ? 'hidden' : 'w-full h-full object-cover'}
+              />
             </div>
 
-            <div className="flex gap-3 justify-center pt-2">
+            <div className="relative flex gap-3 justify-center items-center px-4 py-5 sm:p-0 sm:pt-2 bg-black/85 sm:bg-transparent border-t border-white/10 sm:border-0 shrink-0">
               {capturedPhoto ? (
                 <>
                   <button
                     type="button"
                     onClick={retakePhoto}
-                    className="w-1/2 py-2 bg-[var(--bg-card)] hover:bg-slate-750 text-slate-350 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer"
+                    className="w-1/2 py-2.5 sm:py-2 bg-slate-200 hover:bg-slate-300 dark:bg-white/15 dark:hover:bg-white/25 !text-slate-900 dark:!text-white border border-slate-300 dark:border-white/20 rounded-xl sm:rounded-lg text-xs font-bold transition-all cursor-pointer"
                   >
                     Retake
                   </button>
                   <button
                     type="button"
                     onClick={confirmPhoto}
-                    className="w-1/2 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-emerald-500/10"
+                    className="w-1/2 py-2.5 sm:py-2 bg-[#6FAF4F] hover:bg-[#5ea140] !text-white rounded-xl sm:rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-[#6FAF4F]/20"
                   >
                     Use Photo
                   </button>
                 </>
               ) : (
                 <>
+                  {/* Mobile native-like shutter bar */}
+                  <div className="flex sm:hidden items-center justify-center w-full relative">
+                    <button
+                      type="button"
+                      onClick={() => setCameraModal(prev => ({ ...prev, isOpen: false }))}
+                      className="absolute left-1 text-xs font-semibold text-white/85 px-3 py-1.5 rounded-full bg-white/10 active:scale-95 transition-all cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={capturePhoto}
+                      aria-label="Capture Photo"
+                      className="w-16 h-16 rounded-full border-4 border-white/90 p-1 flex items-center justify-center active:scale-90 transition-transform cursor-pointer shadow-lg"
+                    >
+                      <span className="w-full h-full rounded-full bg-white block" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleCameraFacing}
+                      aria-label="Switch Camera"
+                      title={cameraFacing === 'environment' ? 'Switch to Front Camera' : 'Switch to Back Camera'}
+                      className="absolute right-1 p-3 rounded-full bg-white/15 text-white active:scale-90 transition-all cursor-pointer"
+                    >
+                      <SwitchCamera className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  {/* Desktop buttons */}
                   <button
                     type="button"
                     onClick={() => setCameraModal(prev => ({ ...prev, isOpen: false }))}
-                    className="w-1/3 py-2 bg-[var(--bg-card)] hover:bg-slate-750 text-[var(--text-secondary)] hover:text-slate-250 rounded-lg text-xs cursor-pointer"
+                    className="hidden sm:block w-1/3 py-2 bg-[var(--bg-card)] hover:bg-slate-750 text-[var(--text-secondary)] hover:text-slate-250 rounded-lg text-xs cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={capturePhoto}
-                    className="w-2/3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-emerald-500/10 flex items-center justify-center gap-1.5"
+                    className="hidden sm:flex w-2/3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow-md shadow-emerald-500/10 items-center justify-center gap-1.5"
                   >
                     <Camera className="w-4 h-4" />
                     <span>Capture Photo</span>

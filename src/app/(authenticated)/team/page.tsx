@@ -40,6 +40,7 @@ import {
   Smartphone,
   Globe,
   ShieldAlert,
+  ArrowLeft,
 } from 'lucide-react';
 import AccessControlManager from '@/components/AccessControlManager';
 import CustomDropdown from '@/components/CustomDropdown';
@@ -2517,7 +2518,7 @@ export default function TeamManagementPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center">
-        <Loader2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 animate-spin" />
+        <Loader2 className="w-8 h-8 sm:w-12 sm:h-12 text-emerald-600 dark:text-emerald-400 animate-spin" />
       </div>
     );
   }
@@ -2568,12 +2569,12 @@ export default function TeamManagementPage() {
 
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 sm:space-y-6 animate-fade-in">
       {/* Title Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-xl font-bold text-[var(--text-primary)] tracking-wide">{titleText}</h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">
+          <h1 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-wide">{titleText}</h1>
+          <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5 sm:mt-1">
             {activeTab === 'members'
 
               ? (isAdminOrDirectorOrSalesHead
@@ -2582,12 +2583,12 @@ export default function TeamManagementPage() {
               : 'Interactive visual tree of company reporting relationships.'}
           </p>
         </div>
-        <div className="flex gap-2 flex-wrap items-center">
+        <div className="flex gap-2 flex-wrap items-center w-full sm:w-auto">
           {activeTab === 'members' && canAddTeamMember && (
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="py-2.5 px-4 bg-[#4F7D32] hover:bg-[#436A2B] text-white !text-white rounded-lg font-bold text-xs shadow-md flex items-center gap-1.5 transition-all w-fit cursor-pointer border border-transparent"
+              className="w-full sm:w-fit justify-center py-2.5 px-4 bg-[#4F7D32] hover:bg-[#436A2B] text-white !text-white rounded-lg font-bold text-xs shadow-md flex items-center gap-1.5 transition-all cursor-pointer border border-transparent"
             >
               <Plus className="w-4 h-4 text-white !text-white" />
               <span className="text-white !text-white">Add Team Member</span>
@@ -2597,10 +2598,10 @@ export default function TeamManagementPage() {
       </div>
 
       {/* Tab Selector */}
-      <div className="flex border border-[var(--border-color)] bg-[var(--bg-main)]/60 p-1 rounded-xl w-fit gap-1 shadow-inner">
+      <div className="grid grid-cols-3 sm:flex border border-[var(--border-color)] bg-[var(--bg-main)]/60 p-1 rounded-xl w-full sm:w-fit gap-1 shadow-inner">
         <button
           onClick={() => setActiveTab('members')}
-          className={`px-4 py-2 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+          className={`px-2 sm:px-4 py-2 rounded-lg font-bold text-[10px] sm:text-xs transition-all cursor-pointer text-center leading-tight ${
             activeTab === 'members'
               ? 'bg-[#4F7D32] text-white shadow-md'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/30'
@@ -2610,7 +2611,7 @@ export default function TeamManagementPage() {
         </button>
         <button
           onClick={() => setActiveTab('hierarchy')}
-          className={`px-4 py-2 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+          className={`px-2 sm:px-4 py-2 rounded-lg font-bold text-[10px] sm:text-xs transition-all cursor-pointer text-center leading-tight ${
             activeTab === 'hierarchy'
               ? 'bg-[#4F7D32] text-white shadow-md'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/30'
@@ -2621,7 +2622,7 @@ export default function TeamManagementPage() {
         {(user?.role === 'admin' || user?.role === 'director' || user?.department?.name === 'IT') && (
           <button
             onClick={() => setActiveTab('permissions')}
-            className={`px-4 py-2 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+            className={`px-2 sm:px-4 py-2 rounded-lg font-bold text-[10px] sm:text-xs transition-all cursor-pointer text-center leading-tight ${
               activeTab === 'permissions'
                 ? 'bg-[#4F7D32] text-white shadow-md'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/30'
@@ -2655,7 +2656,7 @@ export default function TeamManagementPage() {
       {activeTab === 'members' && (
         <>
           {/* Directory Search and Department Filter */}
-      <div className="flex flex-col md:flex-row items-center gap-4 bg-[var(--bg-card)]/60 border border-[var(--border-color)] p-4 rounded-xl shadow-xl">
+      <div className="flex flex-col md:flex-row items-center gap-2.5 sm:gap-4 bg-[var(--bg-card)]/60 border border-[var(--border-color)] p-3 sm:p-4 rounded-xl shadow-xl">
         <div className="relative flex-1 w-full">
           <input
             type="text"
@@ -2698,8 +2699,8 @@ export default function TeamManagementPage() {
 
       {/* Bulk Actions Control Bar */}
       {isAdminOrDirectorOrSalesHead && selectedUserIds.length > 0 && (
-        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] p-4 rounded-xl flex items-center justify-between shadow-xl animate-fade-in">
-          <div className="flex items-center gap-3">
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] p-3 sm:p-4 rounded-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shadow-xl animate-fade-in">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <span className="w-6 h-6 rounded-full bg-[#4F7D32] text-white font-bold text-xs flex items-center justify-center font-mono">
               {selectedUserIds.length}
             </span>
@@ -2710,7 +2711,7 @@ export default function TeamManagementPage() {
             <button
               onClick={() => handleBulkAction('activate')}
               disabled={bulkActionLoading}
-              className="py-1.5 px-3 bg-[#4F7D32]/10 hover:bg-[#4F7D32]/20 border border-[#4F7D32]/30 text-[#4F7D32] dark:text-[#7bb05c] font-bold text-xs rounded-lg flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              className="flex-1 sm:flex-none justify-center py-1.5 px-2.5 sm:px-3 bg-[#4F7D32]/10 hover:bg-[#4F7D32]/20 border border-[#4F7D32]/30 text-[#4F7D32] dark:text-[#7bb05c] font-bold text-xs rounded-lg flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
               <UserCheck className="w-3.5 h-3.5" />
               <span>Activate</span>
@@ -2718,7 +2719,7 @@ export default function TeamManagementPage() {
             <button
               onClick={() => handleBulkAction('deactivate')}
               disabled={bulkActionLoading}
-              className="py-1.5 px-3 bg-[var(--bg-card)] hover:bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] font-bold text-xs rounded-lg flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              className="flex-1 sm:flex-none justify-center py-1.5 px-2.5 sm:px-3 bg-[var(--bg-card)] hover:bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] font-bold text-xs rounded-lg flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
               <UserX className="w-3.5 h-3.5" />
               <span>Deactivate</span>
@@ -2726,7 +2727,7 @@ export default function TeamManagementPage() {
             <button
               onClick={() => handleBulkAction('delete')}
               disabled={bulkActionLoading}
-              className="py-1.5 px-3 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs rounded-lg flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              className="flex-1 sm:flex-none justify-center py-1.5 px-2.5 sm:px-3 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs rounded-lg flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete</span>
@@ -2736,7 +2737,7 @@ export default function TeamManagementPage() {
       )}
 
       {/* Users table card */}
-      <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl overflow-hidden shadow-xl">
+      <div className="md:bg-[var(--bg-card)] md:border md:border-[var(--border-color)] md:rounded-xl md:overflow-hidden md:shadow-xl">
         {/* Lookup Card View - only shown when Employee ID lookup search is active */}
         {empSearchInput.trim() ? (
           <>
@@ -2813,7 +2814,8 @@ export default function TeamManagementPage() {
             )}
           </>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[1000px]">
             <thead>
               <tr className="border-b border-[var(--border-color)] bg-[var(--bg-card)]/40 text-[var(--text-secondary)] text-[11px] font-bold uppercase tracking-wider">
@@ -3016,6 +3018,173 @@ export default function TeamManagementPage() {
             </tbody>
           </table>
           </div>
+
+          {/* Mobile Members Cards */}
+          <div className="flex flex-col gap-2.5 md:hidden">
+            {displayedMembers.length === 0 ? (
+              <div className="p-8 text-center text-xs text-[var(--text-muted)] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl">
+                No team members found.
+              </div>
+            ) : (
+              displayedMembers.map((member) => {
+                const roleConfig = { label: getRoleLabel(member.role), class: getRoleClass(member.role) };
+                const desName = member.designation?.name?.trim();
+                const deptName = member.department?.name?.trim();
+                let designationLabel = '';
+                if (desName) {
+                  designationLabel = (deptName && !desName.toLowerCase().startsWith(deptName.toLowerCase()))
+                    ? `${deptName} ${desName}`
+                    : desName;
+                } else if (deptName && member.role) {
+                  const rawRoleLabel = getRoleLabel(member.role);
+                  designationLabel = !rawRoleLabel.toLowerCase().startsWith(deptName.toLowerCase()) ? `${deptName} ${rawRoleLabel}` : rawRoleLabel;
+                } else {
+                  designationLabel = member.designation?.name || roleConfig.label;
+                }
+
+                return (
+                  <div
+                    key={member.id}
+                    className={`p-3.5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl space-y-2.5 shadow-sm ${
+                      !member.isActive ? 'opacity-60' : ''
+                    } ${selectedUserIds.includes(member.id) ? 'border-[#4F7D32] bg-[#4F7D32]/5' : ''}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {isAdminOrDirectorOrSalesHead && member.id !== user?.id && (
+                          <input
+                            type="checkbox"
+                            checked={selectedUserIds.includes(member.id)}
+                            onChange={() => handleSelectUser(member.id)}
+                            className="w-4 h-4 rounded border-[var(--border-color)] accent-[#4F7D32] shrink-0 cursor-pointer"
+                          />
+                        )}
+                        {member.photograph ? (
+                          <img
+                            src={`/api/v1/users/${member.id}/photograph`}
+                            alt={member.name}
+                            className="w-9 h-9 rounded-full object-cover border border-[var(--border-color)] shrink-0"
+                            onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+                          />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center text-[#4F7D32] shrink-0">
+                            <User className="w-4 h-4" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenProfile(member)}
+                              className="font-bold text-[var(--text-primary)] hover:text-[#4F7D32] text-sm text-left truncate cursor-pointer"
+                            >
+                              {member.name}
+                            </button>
+                            {member.id === user?.id && (
+                              <span className="text-[8px] bg-[#4F7D32]/15 text-[#4F7D32] border border-[#4F7D32]/30 rounded px-1 font-extrabold uppercase">
+                                You
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[10px] font-mono text-[var(--text-muted)] block">
+                            {member.employeeId || 'No ID'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`text-[9px] font-extrabold px-2 py-0.5 rounded-md border shrink-0 ${
+                          member.isActive
+                            ? 'bg-[#4F7D32]/10 text-[#4F7D32] dark:text-[#7bb05c] border-[#4F7D32]/20'
+                            : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
+                        }`}
+                      >
+                        {member.isActive ? 'Active' : 'Deactivated'}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-md capitalize ${roleConfig.class}`}>
+                        {designationLabel}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-color)]/50 text-[11px]">
+                      <div className="min-w-0">
+                        <span className="text-[9px] uppercase text-[var(--text-muted)] font-bold block">Supervisor</span>
+                        <span className="font-semibold text-[var(--text-primary)] truncate block">
+                          {member.supervisor?.name || 'Unassigned'}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[9px] uppercase text-[var(--text-muted)] font-bold block">Tenure</span>
+                        <span className="font-semibold text-[var(--text-primary)] block">
+                          {calculateYearsInCompany(member.joiningDate)}
+                        </span>
+                      </div>
+                      <div className="min-w-0 text-right">
+                        <span className="text-[9px] uppercase text-[var(--text-muted)] font-bold block">Location</span>
+                        <span className="font-semibold text-[var(--text-primary)] truncate block">
+                          {member.workingLocation || 'Not Set'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-color)]/50">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenProfile(member)}
+                        className="px-2.5 py-1 bg-[#4F7D32] hover:bg-[#436A2B] text-white rounded-md font-bold text-[10px] inline-flex items-center gap-1 cursor-pointer shadow-sm"
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>View Profile</span>
+                      </button>
+
+                      <div className="flex items-center gap-1.5">
+                        {hasPermission('logs:view') && (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenActivityLogs(member)}
+                            className="p-1.5 rounded-lg bg-[var(--bg-main)] text-[var(--text-secondary)] border border-[var(--border-color)] cursor-pointer"
+                            title="View Activity Logs"
+                          >
+                            <History className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        {canEditPermissionsAndRole && member.id !== user?.id && (isCurrentUserAdmin || canModifySupervisor(member)) && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleActive(member)}
+                              className={`p-1.5 rounded-lg border cursor-pointer ${
+                                member.isActive
+                                  ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
+                                  : 'bg-[#4F7D32]/10 text-[#4F7D32] border-[#4F7D32]/20'
+                              }`}
+                              title={member.isActive ? 'Deactivate Account' : 'Reactivate Account'}
+                            >
+                              {member.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                            </button>
+                            {!member.isActive && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteUser(member)}
+                                className="p-1.5 rounded-lg border bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 cursor-pointer"
+                                title="Permanently Delete User"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+          </>
         )}
         </div>
       </>
@@ -3450,34 +3619,44 @@ export default function TeamManagementPage() {
       {/* ============================================================== */}
       {/* Add User Modal Dialog */}
       {isMounted && showAddModal && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md px-4 overflow-y-auto">
-          <div className="w-full max-w-3xl bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden animate-fade-in-up">
-            <div className="p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)]/20 flex justify-between items-center">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">Register New Team Member</h3>
-              <button onClick={closeAddModal} className="text-[var(--text-secondary)] hover:text-white cursor-pointer">
+        <div className="fixed inset-0 z-[9999] flex items-stretch sm:items-center justify-center bg-[var(--bg-main)] sm:bg-black/80 sm:backdrop-blur-md p-0 sm:px-4 overflow-y-auto">
+          <div className="w-full h-[100dvh] sm:h-auto sm:max-w-3xl bg-[var(--bg-main)] sm:bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl overflow-hidden animate-fade-in-up flex flex-col">
+            <div className="p-3.5 sm:p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] sm:bg-[var(--bg-card)]/20 flex justify-between items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={closeAddModal}
+                  aria-label="Back"
+                  className="sm:hidden p-2 -ml-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] truncate">Register New Team Member</h3>
+              </div>
+              <button onClick={closeAddModal} className="hidden sm:block text-[var(--text-secondary)] hover:text-white cursor-pointer shrink-0">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {formError && (
-              <div className="mx-6 mt-4 p-4 rounded-lg bg-red-950/50 border border-red-800 text-red-200 text-xs font-semibold">
+              <div className="mx-3.5 sm:mx-6 mt-3 sm:mt-4 p-3 sm:p-4 rounded-lg bg-red-950/50 border border-red-800 text-red-200 text-xs font-semibold">
                 {formError}
               </div>
             )}
 
-            <form onSubmit={handleAddSubmit} className="max-h-[80vh] overflow-y-auto">
+            <form onSubmit={handleAddSubmit} className="flex-1 sm:flex-none sm:max-h-[80vh] overflow-y-auto">
 
               
 
                             {/* ─── Photo + Identity Section ─── */}
 
-                            <div className="p-6 space-y-5">
+                            <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-5">
 
               
 
                               {/* Photo Upload */}
 
-                              <div className="flex items-center gap-5 p-4 bg-[#4F7D32]/5 border border-[#4F7D32]/15 rounded-2xl">
+                              <div className="flex items-center gap-3.5 sm:gap-5 p-3 sm:p-4 bg-[#4F7D32]/5 border border-[#4F7D32]/15 rounded-2xl">
 
                                 <div className="relative flex-shrink-0">
 
@@ -3757,25 +3936,17 @@ export default function TeamManagementPage() {
 
                                   <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Department</label>
 
-                                  <select
-
+                                  <CustomSelect
                                     value={form.departmentId}
-
-                                    onChange={(e) => setForm({ ...form, departmentId: e.target.value, reportsTo: "" })}
-
-                                    className="block w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] focus:border-emerald-600/50 rounded-xl text-[var(--text-primary)] text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600/30 transition-all"
-
-                                  >
-
-                                    <option value="">No Department / Shared</option>
-
-                                    {departmentsList.map((dept) => (
-
-                                      <option key={dept.id} value={dept.id}>{dept.name}</option>
-
-                                    ))}
-
-                                  </select>
+                                    onChange={(val) => setForm({ ...form, departmentId: val, reportsTo: "" })}
+                                    options={[
+                                      { value: '', label: 'No Department / Shared' },
+                                      ...departmentsList.map((dept) => ({
+                                        value: String(dept.id),
+                                        label: dept.name,
+                                      })),
+                                    ]}
+                                  />
 
                                 </div>
 
@@ -3837,33 +4008,19 @@ export default function TeamManagementPage() {
 
                                   <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Direct Supervisor</label>
 
-                                  <select
-
+                                  <CustomSelect
                                     value={form.reportsTo}
-
-                                    onChange={(e) => setForm({ ...form, reportsTo: e.target.value })}
-
-                                    className="block w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] focus:border-emerald-600/50 rounded-xl text-[var(--text-primary)] text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600/30 transition-all"
-
-                                  >
-
-                                    <option value="">No Supervisor (Reports to Admin)</option>
-
-                                    {members
-
-                                      .filter((sup) => isEligibleSupervisor(sup, form.departmentId))
-
-                                      .map((sup) => (
-
-                                        <option key={sup.id} value={sup.id}>
-
-                                          {sup.name} {sup.department?.name ? `(${sup.department.name})` : ""}
-
-                                        </option>
-
-                                      ))}
-
-                                  </select>
+                                    onChange={(val) => setForm({ ...form, reportsTo: val })}
+                                    options={[
+                                      { value: '', label: 'No Supervisor (Reports to Admin)' },
+                                      ...members
+                                        .filter((sup) => isEligibleSupervisor(sup, form.departmentId))
+                                        .map((sup) => ({
+                                          value: String(sup.id),
+                                          label: `${sup.name}${sup.department?.name ? ` (${sup.department.name})` : ""}`,
+                                        })),
+                                    ]}
+                                  />
 
                                 </div>
 
@@ -3968,29 +4125,39 @@ export default function TeamManagementPage() {
       {/* ============================================================== */}
       {/* View User Modal Dialog / Edit Own Profile Modal */}
       {isMounted && selectedMember && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md px-4 overflow-y-auto">
-          <div className="w-full max-w-4xl bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden animate-fade-in-up">
-            <div className="p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)]/20 flex justify-between items-center">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                {selectedMember.id === user?.id ? 'My profile settings' : 'Team Member Profile'}
-              </h3>
-              <button onClick={closeProfileModal} className="text-[var(--text-secondary)] hover:text-white cursor-pointer">
+        <div className="fixed inset-0 z-[9999] flex items-stretch sm:items-center justify-center bg-[var(--bg-main)] sm:bg-black/80 sm:backdrop-blur-md p-0 sm:px-4 overflow-y-auto">
+          <div className="w-full h-[100dvh] sm:h-auto sm:max-w-4xl bg-[var(--bg-main)] sm:bg-[var(--bg-card)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-2xl shadow-none sm:shadow-2xl overflow-hidden animate-fade-in-up flex flex-col sm:max-h-[90vh]">
+            <div className="p-3.5 sm:p-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] sm:bg-[var(--bg-card)]/20 flex justify-between items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={closeProfileModal}
+                  aria-label="Back"
+                  className="sm:hidden p-2 -ml-1 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-primary)] active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] truncate">
+                  {selectedMember.id === user?.id ? 'My profile settings' : 'Team Member Profile'}
+                </h3>
+              </div>
+              <button onClick={closeProfileModal} className="hidden sm:block text-[var(--text-secondary)] hover:text-white cursor-pointer shrink-0">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {selectedMember.id === user?.id ? (
               /* OWN PROFILE EDITING VIEW */
-              <form onSubmit={handleSaveOwnProfile}>
-                <div className="p-6 space-y-6">
+              <form onSubmit={handleSaveOwnProfile} className="flex-1 overflow-y-auto">
+                <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-6">
                   {updateError && (
-                    <div className="p-4 rounded-lg bg-red-950/50 border border-red-800 text-red-200 text-xs font-semibold">
+                    <div className="p-3 sm:p-4 rounded-lg bg-red-950/50 border border-red-800 text-red-200 text-xs font-semibold">
                       {updateError}
                     </div>
                   )}
 
                   {/* Profile Picture Upload Section */}
-                  <div className="flex items-center gap-4 p-4 bg-[var(--bg-card)]/20 border border-[var(--border-color)] rounded-xl">
+                  <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-[var(--bg-card)]/20 border border-[var(--border-color)] rounded-xl">
                     <div className="relative w-16 h-16 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center overflow-hidden">
                       {editPhotoPreviewUrl || editPhotoPath ? (
                         <img
@@ -4018,7 +4185,7 @@ export default function TeamManagementPage() {
                         onChange={handleEditPhotoUpload}
                         className="hidden"
                       />
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <label
                           htmlFor="edit-photo-input"
                           className="py-1.5 px-3 bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--border-color)] text-[var(--text-primary)] rounded-lg text-xs font-semibold flex items-center gap-1.5 w-fit cursor-pointer transition-all"
@@ -4045,8 +4212,8 @@ export default function TeamManagementPage() {
                   </div>
 
                   {/* Own Information Form Fields */}
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4 text-xs">
+                  <div className="space-y-3.5 sm:space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
                       <div>
                         <span className="block text-[var(--text-muted)] font-semibold uppercase tracking-wider text-[9px] mb-1">Full Name</span>
                         {isCurrentUserAdmin ? (
@@ -4236,16 +4403,16 @@ export default function TeamManagementPage() {
               </form>
             ) : (isAdminOrDirectorOrSalesHead || canModifySupervisor(selectedMember)) ? (
               /* EDIT OTHER MEMBER'S PROFILE VIEW (Admins, Directors, Sales Heads only) */
-              <form onSubmit={handleSaveMemberDetails}>
-                <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+              <form onSubmit={handleSaveMemberDetails} className="flex-1 flex flex-col min-h-0">
+                <div className="p-3.5 sm:p-6 space-y-4 flex-1 sm:flex-none sm:max-h-[70vh] overflow-y-auto">
                   {updateMemberError && (
-                    <div className="p-4 rounded-lg bg-red-950/50 border border-red-800 text-red-200 text-xs font-semibold">
+                    <div className="p-3 sm:p-4 rounded-lg bg-red-950/50 border border-red-800 text-red-200 text-xs font-semibold">
                       {updateMemberError}
                     </div>
                   )}
 
                   {/* Profile Picture Upload Section */}
-                  <div className="flex items-center gap-4 p-4 bg-[var(--bg-card)]/20 border border-[var(--border-color)]/80 rounded-xl">
+                  <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-[var(--bg-card)]/20 border border-[var(--border-color)]/80 rounded-xl">
                     <div className="relative w-16 h-16 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center overflow-hidden">
                       {editMemberPhotoPreviewUrl || editMemberForm.photograph ? (
                         <img
@@ -4273,7 +4440,7 @@ export default function TeamManagementPage() {
                         onChange={handleEditMemberPhotoUpload}
                         className="hidden"
                       />
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <label
                           htmlFor="edit-member-photo-input"
                           className="py-1.5 px-3 bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--border-color)] text-[var(--text-primary)] rounded-lg text-xs font-semibold flex items-center gap-1.5 w-fit cursor-pointer transition-all"
@@ -4413,17 +4580,18 @@ export default function TeamManagementPage() {
                       {canEditPermissionsAndRole && (
                         <div className="space-y-1.5">
                           <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Department</label>
-                          <select
+                          <CustomSelect
                             value={editMemberForm.departmentId}
                             disabled={selectedMember?.role === 'admin' || selectedMember?.role?.startsWith('admin:')}
-                            onChange={(e) => setEditMemberForm({ ...editMemberForm, departmentId: e.target.value })}
-                            className="block w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] focus:border-emerald-600/50 rounded-xl text-[var(--text-primary)] text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600/30 transition-all disabled:opacity-50"
-                          >
-                            <option value="">No Department / Shared</option>
-                            {departmentsList.map((dept) => (
-                              <option key={dept.id} value={dept.id}>{dept.name}</option>
-                            ))}
-                          </select>
+                            onChange={(val) => setEditMemberForm({ ...editMemberForm, departmentId: val })}
+                            options={[
+                              { value: '', label: 'No Department / Shared' },
+                              ...departmentsList.map((dept) => ({
+                                value: String(dept.id),
+                                label: dept.name,
+                              })),
+                            ]}
+                          />
                         </div>
                       )}
                       {canEditPermissionsAndRole && (
@@ -4440,20 +4608,19 @@ export default function TeamManagementPage() {
                       )}
                       <div className="space-y-1.5">
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Direct Supervisor</label>
-                        <select
+                        <CustomSelect
                           value={editMemberForm.reportsTo}
-                          onChange={(e) => setEditMemberForm({ ...editMemberForm, reportsTo: e.target.value })}
-                          className="block w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] focus:border-emerald-600/50 rounded-xl text-[var(--text-primary)] text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600/30 transition-all"
-                        >
-                          <option value="">No Supervisor (Reports to Admin)</option>
-                          {members
-                            .filter((sup) => isEligibleSupervisor(sup, editMemberForm.departmentId, selectedMember.id))
-                            .map((sup) => (
-                              <option key={sup.id} value={sup.id}>
-                                {sup.name} {sup.department?.name ? `(${sup.department.name})` : ''}
-                              </option>
-                            ))}
-                        </select>
+                          onChange={(val) => setEditMemberForm({ ...editMemberForm, reportsTo: val })}
+                          options={[
+                            { value: '', label: 'No Supervisor (Reports to Admin)' },
+                            ...members
+                              .filter((sup) => isEligibleSupervisor(sup, editMemberForm.departmentId, selectedMember.id))
+                              .map((sup) => ({
+                                value: String(sup.id),
+                                label: `${sup.name}${sup.department?.name ? ` (${sup.department.name})` : ''}`,
+                              })),
+                          ]}
+                        />
                       </div>
                       <div className="space-y-1.5">
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
